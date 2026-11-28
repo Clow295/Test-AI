@@ -1,0 +1,52 @@
+#lg-panel{position:fixed;top:0;right:0;bottom:0;width:430px;z-index:99999;background:#1b1830;color:#e8e6f5;font:13px/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow-y:auto;border-left:2px solid #4a4380;box-sizing:border-box;padding:0 0 40px}
+#lg-panel *{box-sizing:border-box}
+#lg-panel h1{margin:0;padding:10px 12px;font-size:15px;background:#2a2550;position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center}
+#lg-panel h1 small{font-weight:400;opacity:.7;font-size:11px}
+#lg-panel section{margin:10px 10px 0;border:1px solid #3d3870;border-radius:8px;background:#221e3e}
+#lg-panel section>h2{margin:0;padding:7px 10px;font-size:13px;background:#332d62;border-radius:8px 8px 0 0;cursor:pointer;user-select:none}
+#lg-panel section.closed>h2{border-radius:8px}
+#lg-panel section.closed>.body{display:none}
+#lg-panel .body{padding:8px 10px}
+#lg-panel .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+#lg-panel label{display:flex;align-items:center;gap:5px}
+#lg-panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+#lg-panel .sl{display:flex;flex-direction:column;gap:1px;margin:3px 0}
+#lg-panel .sl span{display:flex;justify-content:space-between}
+#lg-panel .sl b{color:#ffd966}
+#lg-panel input[type=range]{width:100%}
+#lg-panel input[type=number],#lg-panel select,#lg-panel input[type=text]{background:#15122a;color:#e8e6f5;border:1px solid #4a4380;border-radius:4px;padding:3px 5px;width:70px}
+#lg-panel input[type=text]{width:100%}
+#lg-panel button{background:#4d44a8;color:#fff;border:0;border-radius:5px;padding:5px 9px;cursor:pointer;font:inherit}
+#lg-panel button:hover{background:#6458d6}
+#lg-panel button.alt{background:#2f6b4f}
+#lg-panel button.alt:hover{background:#3b8a65}
+#lg-panel button.warn{background:#8a3b4a}
+#lg-panel button:disabled{opacity:.45;cursor:default}
+#lg-panel .drop{border:2px dashed #5a52a0;border-radius:8px;padding:10px;text-align:center;color:#b6b1e0}
+#lg-panel .drop.over{background:#3a3470}
+#lg-panel canvas.prev{display:block;margin:6px auto;max-width:100%;image-rendering:pixelated;border:1px solid #4a4380;background:#fff}
+#lg-panel .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+#lg-panel .stat div{background:#15122a;border-radius:5px;padding:3px 5px;text-align:center}
+#lg-panel .stat b{display:block;font-size:15px;color:#ffd966}
+#lg-panel .notes{margin:4px 0 0;padding-left:16px;color:#b6b1e0;font-size:12px}
+#lg-panel .pal{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
+#lg-panel .pal i{display:inline-block;min-width:26px;height:20px;border-radius:4px;border:1px solid #0006;font-style:normal;font-size:10px;text-align:center;line-height:20px;color:#000a;text-shadow:0 0 2px #fff8}
+#lg-panel .status{margin:6px 0;padding:6px 8px;border-radius:6px;background:#15122a;font-size:12px;white-space:pre-wrap}
+#lg-panel .status.ok{border-left:4px solid #3fbf7f}
+#lg-panel .status.bad{border-left:4px solid #e0556b}
+#lg-panel .status.busy{border-left:4px solid #e0b43f}
+#lg-panel .strip{display:grid;gap:5px;margin:6px 0;max-height:300px;overflow:auto;padding:4px;background:#15122a;border-radius:6px}
+#lg-panel .lane{display:flex;flex-direction:column;gap:3px;align-items:stretch}
+#lg-panel .lane .hd{text-align:center;font-size:11px;opacity:.7}
+#lg-panel .chip{position:relative;height:26px;border-radius:5px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;color:#000b;text-shadow:0 0 3px #fff9}
+#lg-panel .chip.hid{opacity:.55;filter:saturate(.7)}
+#lg-panel .chip.sel{border-color:#fff;box-shadow:0 0 0 2px #ffd966}
+#lg-panel .chip.pair{border-color:#ff5d8f;box-shadow:0 0 0 2px #ff5d8f88}
+#lg-panel .chip small{position:absolute;right:2px;top:-1px;font-size:9px;color:#fff;text-shadow:0 0 2px #000}
+#lg-panel .chip.front{outline:2px solid #ffffff55}
+#lg-panel table{border-collapse:collapse;width:100%;font-size:12px}
+#lg-panel td,#lg-panel th{border:1px solid #3d3870;padding:2px 5px;text-align:center}
+#lg-panel .log{max-height:140px;overflow:auto;font-size:11px;color:#b6b1e0;background:#15122a;border-radius:6px;padding:5px 8px;white-space:pre-wrap}
+#lg-panel hr{border:0;border-top:1px solid #3d3870;margin:8px 0}
+#lg-panel .hint{color:#9a95c8;font-size:11px}
+body.lg-on #app{transition:none}

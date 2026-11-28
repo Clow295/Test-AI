@@ -1,0 +1,12 @@
+private/
+node_modules/
+# dữ liệu tải về / sinh ra (tái tạo được); riêng out/bake (gói 1000 màn, bake ~2 giờ) KHÔNG ignore
+tools/playtest/.cache/
+tools/playtest/out/
+tools/levelgen/out/assets/
+tools/levelgen/out/verify*/
+tools/levelgen/out/shots/
+tools/levelgen/out/*.log
+tools/levelgen/out/dbg*
+tools/levelgen/out/lglib.js
+tools/levelgen/out/levels/

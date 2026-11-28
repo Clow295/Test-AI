@@ -1,0 +1,11 @@
+# picture-refine — tăng số màu + chia mảng quá to bằng đường kẻ
+
+`python3 tools/picture-refine/refine_pictures.py --src ~/Desktop/CrystalFill_Pictures --out ~/Desktop/CrystalFill_Pictures_v2 [--max-region 48] [--k-add 4] [--k-cap 12] [--skip 1-5,7,21,51,66,81] [--diag 1] [--thr-scale 1.0] [--limit N]`
+
+- Đọc `<src>/native/Lxxxx_*.png` (1 px = 1 ô), ghi `<out>/native`, `<out>/x8` (nearest ×8), `index.csv` (K, R, vùng lớn nhất, số vùng > X, số ô kẻ trước/sau), `pictures-entries.json` (dạng `BR.PICTURES`: `[file,W,H,'hex…',rows,'','user']`). KHÔNG ghi đè `<src>`. Không cần numpy (chỉ Pillow).
+- Luật: vùng liền màu (theo luật game, `CONFIG.diagonal` = nối cả chéo) có > `--max-region` ô được chia lặp (≤ 5 vòng) bằng Voronoi theo đường đi trong vùng, ranh giới = đường kẻ dày 1 ô, vá không rò chéo. Màu đường kẻ = bản TỐI cùng tông của màu nền, KHÔNG trùng bất kỳ màu nào kề vùng (trùng thì nối các mảnh lại — lỗi từng gặp). Màu mới chỉ thêm khi đủ xa màu sẵn có, ngân sách `K0 + k-add`, trần mềm `k-cap`. Các mảnh của một vùng gốc luân phiên 2 sắc độ nếu còn ngân sách. Màn hướng dẫn (`--skip`) giữ nguyên.
+- `game_check.cjs <thư mục có pictures-entries.json> [X]`: chạy tranh qua ĐƯỜNG XỬ LÝ CỦA GAME (`BR.Pictures.get`: gộp màu theo màn, thêm lề nền, nối chéo) và báo K / R / vùng lớn nhất / diện tích vùng > X trước–sau. Nên chạy sau mỗi lần đổi tham số.
+- Giới hạn đã biết (số trong `docs/WORKLOG.md` 2026-11-27): (1) game tự THÊM LỀ NỀN cho ~22% tranh (`padPockets`, vuông hoá) → lề đó là vùng to nằm ngoài PNG, tool không chia được; (2) màn ≤ 50 bị luật gộp màu gần nhau của game (`colorMergeFor` 0,14 / 0,10) nuốt một phần màu mới (≈ 20 / 29 màn mất ≥ 1 màu); (3) đổi tranh ⇒ khoá màn đổi ⇒ gói `level-pack.js` / bố cục chỉnh tay của màn đó không còn khớp, phải sinh / bake lại.
+
+## Cấu hình theo bậc (mặc định `--tiered level_tiers.json`)
+easy/normal: `--max-region 48 --k-add 4` · hard/super: `--hard-max-region 96 --hard-k-add 2` · tut: bỏ qua. Lý do (đo bằng `tools/levelgen/lab/pic/pics-compare.cjs`, 58 màn): xử lý mạnh đồng đều làm hard quá khó (ẩu − đích +20 điểm), nhẹ thì +3; easy/normal được lợi (normal ẩu − đích −8 → 0). `level_tiers.json` xuất từ game (`BR.getLevelDef(n).tier`); chạy lại nếu bảng bậc đổi.

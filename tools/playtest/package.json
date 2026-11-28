@@ -1,0 +1,16 @@
+{
+  "name": "crystalfill-playtest",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Playtest toolkit for Crystal Fill (https://crystal-fill.pages.dev/): headless logic bots over all levels + scripted mechanic cases + Playwright browser E2E",
+  "scripts": {
+    "fetch": "node fetch-game.cjs",
+    "logic": "node logic.cjs",
+    "cases": "node cases.cjs",
+    "e2e": "node e2e.cjs",
+    "all": "node run-all.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
