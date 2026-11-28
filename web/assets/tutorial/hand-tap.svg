@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 128 150" width="128" height="150">
+  <g class="tap" stroke="#141414" stroke-width="5.5" stroke-linecap="round" fill="none">
+    <line x1="22" y1="-2" x2="13" y2="-9"/>
+    <line x1="39" y1="-6" x2="39" y2="-14"/>
+    <line x1="56" y1="-2" x2="65" y2="-9"/>
+  </g>
+</svg>

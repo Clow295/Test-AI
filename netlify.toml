@@ -1,0 +1,5 @@
+# Site tĩnh đã dựng sẵn trong web/ — không có bước build, Netlify chỉ phát hành thư mục này.
+# Netlify: Add new site → Import an existing project → chọn repo này; mọi thiết lập tự lấy từ file này.
+[build]
+  publish = "web"
+  command = ""

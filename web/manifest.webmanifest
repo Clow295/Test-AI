@@ -1,0 +1,15 @@
+{
+  "name": "Crystal Fill",
+  "short_name": "Crystal Fill",
+  "description": "Fill the pixel picture with crystal carts.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcc290",
+  "theme_color": "#807267",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

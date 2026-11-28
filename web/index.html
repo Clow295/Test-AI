@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <!-- v0.9.15 điện thoại: màu thanh trình duyệt = nền game; thêm vào màn hình chính → mở toàn màn hình như app (iOS: nội dung lên cả
+         dưới thanh trạng thái, khung game tự lùi vào vùng an toàn — js/screen-fit.js; Android: manifest.webmanifest)
+         (v0.9.16: màu dải trên ảnh mặt bàn) -->
+    <meta name="theme-color" content="#807267" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Crystal Fill" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <meta name="game-build" content="0.1.0(v180)" />
+    <title>Crystal Fill</title>
+    <link rel="stylesheet" href="css/font.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/editor.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- v0.9.16 nền bàn gỗ: #bg sau canvas, #bg-strip trên canvas = dải đáy sau thanh booster (css/style.css › .bg-layer); v0.9.21 mặt bàn dài, chạy theo camera -->
+      <div id="bg"><div class="bg-layer"></div></div>
+      <canvas id="game"></canvas>
+      <div id="bg-strip"><div class="bg-layer"></div></div>
+      <div id="bg-top"><div class="bg-layer"></div></div>
+
+      <!-- HUD: màu theo hình mẫu người chơi gửi (v0.7); v0.8.8 bố cục theo wireframe — một hàng: coin + nút "+" · LEVEL · cài đặt. -->
+      <div id="hud">
+        <div id="coins" class="pill"><span id="coin-text">0</span></div>
+        <!-- v0.9.11 (người chơi: "đổi chỗ coin cho icon setting… icon setting thay bằng asset này để màu tím giống booster"): nút
+             cài đặt góc trái trên = ảnh nút tròn người chơi gửi đổi sang tím (Asset\Settings Button.png → tools/build-settings-icon.ps1) -->
+        <button id="btn-menu" class="round" aria-label="Menu"><img class="gear" src="assets/home/gear.png" alt="" draggable="false" /></button>
+        <div id="lvl" class="pill"><span class="hard-badge">HARD</span><span id="lvl-text">Level 1</span></div>
+      </div>
+
+      <!-- Icon booster + coin: assets/*.png, tách từ "Booster Icon.png" bằng tools/build-assets.ps1. Nút booster chỉ có icon + số lượt (v0.6 bỏ chữ tên booster).
+           v0.9.7: thứ tự nút = thứ tự mở (CONFIG.boosterUnlock, thanh mở dần từ trái sang phải) — UI.init xếp lại theo config. -->
+      <div id="boosters">
+        <!-- v0.9.10: Thêm ô → Chọn xe (icon "Glossy Purple Booster Gems.png" người chơi gửi cho booster thay Thêm ô) -->
+        <button class="booster" data-b="pick" aria-label="Pick &amp; Pour: pour any cart on any area of its color"><img class="ico" src="assets/booster-pick.png" alt="" draggable="false" /><span class="cnt">0</span></button>
+        <button class="booster" data-b="shuffle" aria-label="Swap: randomly shuffle every cart in the queue"><img class="ico" src="assets/booster-shuffle.png" alt="" draggable="false" /><span class="cnt">0</span></button>
+        <button class="booster" data-b="hand" aria-label="Grab: pick any cart"><img class="ico" src="assets/booster-hand.png" alt="" draggable="false" /><span class="cnt">0</span></button>
+        <button class="booster" data-b="fill" aria-label="Magnet: fill one whole color"><img class="ico" src="assets/booster-fill.png" alt="" draggable="false" /><span class="cnt">0</span></button>
+      </div>
+
+      <div id="toast"></div>
+      <div id="hard-flash"></div>
+      <div id="splash"><i class="sp-band"></i><img class="skull hard" src="assets/skull-hard.png" alt="" draggable="false" /><img class="skull super" src="assets/skull-super.png" alt="" draggable="false" /><b>HARD</b></div>
+      <div id="loading" data-i18n="Loading level…">Loading level…</div>
+      <!-- v0.9.33 màn hình chính: js/ui.js › showHome, css/style.css › #home -->
+      <div id="home" class="hidden"></div>
+      <!-- v0.9.48 màn hình mua coin: js/ui.js › showCoinShop, css/style.css › #cshop -->
+      <div id="cshop" class="hidden"></div>
+      <!-- v0.9.86 bộ sưu tập (sổ tranh đã giải, 9 tranh / trang, nút lật trang): js/ui.js › showCollection, css/style.css › #coll, ảnh assets/collection/ (tools/build-panels-ui.ps1 -Only collection) -->
+      <div id="coll" class="hidden"></div>
+      <!-- v0.9.58 thanh điều hướng dưới đáy, chung cho màn hình chính + màn hình mua coin: js/ui.js › nav, css/style.css › #nav, ảnh assets/nav/ (tools/build-panels-ui.ps1 -Only nav) -->
+      <div id="nav" class="hidden">
+        <i class="nav-band"></i>
+        <!-- v0.9.160 (người chơi: "dùng thanh icon home, shop, collection (cả icon, hiệu ứng, ect) ở màn hình Home của bên dự án fuse beads bếch sang dự án này dùng"): đúng thanh của bản
+             Fuse beads v0.10.19 — mỗi ô: nút nổi (.nav-bg), quầng sáng, nơ đỏ (assets/nav/bow-*.png), icon (home.png, shop.png, book.png), nhãn chữ (label-*.png); ảnh chép từ assets/nav/ của
+             bản đó (icon nhà / quầy hàng + nơ cắt bằng skill cắt asset ở bản đó, tools/build-bead-nav.ps1). (v0.9.128 – v0.9.158: huy hiệu vuông badge-*.png, rồi icon rời icon-*.png + huy hiệu vàng) -->
+        <button class="nav-tab" data-tab="shop" aria-label="Shop"><i class="nav-bg"></i><i class="nav-glow"></i><img class="nav-bow" src="assets/nav/bow-shop.png" alt="" draggable="false" /><img class="nav-ico" src="assets/nav/shop.png" alt="" draggable="false" /><img class="nav-label" src="assets/nav/label-shop.png" alt="" draggable="false" /></button>
+        <button class="nav-tab" data-tab="home" aria-label="Home"><i class="nav-bg"></i><i class="nav-glow"></i><img class="nav-bow" src="assets/nav/bow-home.png" alt="" draggable="false" /><img class="nav-ico" src="assets/nav/home.png" alt="" draggable="false" /><img class="nav-label" src="assets/nav/label-home.png" alt="" draggable="false" /></button>
+        <!-- v0.9.86 (người chơi: "làm thêm tính năng Collection ở phần icon khóa ở bảng home… hiệu ứng nút như 2 nút home và shop, icon thì dùng icon này"): ổ khoá → quyển sổ Bộ sưu tập -->
+        <button class="nav-tab" data-tab="coll" aria-label="Collection"><i class="nav-bg"></i><i class="nav-glow"></i><img class="nav-bow" src="assets/nav/bow-coll.png" alt="" draggable="false" /><img class="nav-ico" src="assets/nav/book.png" alt="" draggable="false" /><img class="nav-label" src="assets/nav/label-coll.png" alt="" draggable="false" /></button>
+      </div>
+      <div id="overlay" class="overlay hidden"></div>
+      <!-- v0.9.13 màn hình loading lúc mới vào game: ảnh "Crystal Fill" + thanh gem người chơi gửi (tools/build-loading.ps1 tách
+           thanh thành khung trống / dải vàng / viên gem) — js/boot-loading.js cho thanh chạy tới khi màn đầu tiên dựng xong.
+           v0.9.120 logo mới "Crystal Fill · Sort Puzzle" là lớp ảnh riêng (ảnh nền đã xoá logo cũ), js/boot-loading.js đặt theo cỡ màn -->
+      <div id="boot">
+        <img class="boot-art" src="assets/loading-bg.jpg" alt="" draggable="false" />
+        <img class="boot-logo" src="assets/loading-logo.png" alt="" draggable="false" />
+        <div class="boot-bar">
+          <img class="frame" src="assets/loading-bar.png" alt="" draggable="false" />
+          <img class="fill" src="assets/loading-fill.png" alt="" draggable="false" />
+          <div class="knob"><img src="assets/loading-gem.png" alt="" draggable="false" /><i class="spark"></i></div>
+        </div>
+        <div class="boot-text"><b data-i18n="Loading">Loading</b> <span>0%</span></div>
+      </div>
+    </div>
+    <!-- v0.9.15 điện thoại xoay ngang: nhắc xoay dọc (js/screen-fit.js thêm body.turn) -->
+    <div id="rotate"><div class="phone"></div><p data-i18n="Rotate your phone to portrait to play">Rotate your phone to portrait to play</p></div>
+    <!-- v0.9.48 Horus SDK (quảng cáo, mua hàng, lưu, analytics; tự vá vài hàm WebView cũ): nạp trước mọi code game, cầu nối js/horus.js -->
+    <script src="horus-sdk/horus-sdk.js"></script>
+    <!-- v0.9.15 khung game theo từng máy (vùng an toàn, tỉ lệ khung) — chạy trước màn loading -->
+    <script src="js/screen-fit.js"></script>
+    <!-- v0.9.180 đợt 12 khoá trang: không cuộn / trôi trên điện thoại (người chơi: "chơi trên điện thoại bị lỗi này (bản online nhé) tìm hiểu vì sao") — chạy sớm, trước màn loading -->
+    <script src="js/scroll-lock.js"></script>
+    <script src="js/boot-loading.js"></script>
+    <!-- v0.9.180 đợt 14 (D516): config.js (chỉ là số liệu, không cần three.js) nạp trước three.js để khởi động Horus SDK sớm nhất có thể — chờ app trả lời chồng lên lúc trang
+         còn nạp / chạy three.js và các file sau (js/sdk-start.js; js/horus.js › start dùng lại). Vẫn sau screen-fit.js: lần khớp khung đầu dùng số mặc định như cũ -->
+    <script src="js/config.js"></script>
+    <script src="js/sdk-start.js"></script>
+
+    <!-- three.js r159 (bản UMD, để mở file trực tiếp không cần server) -->
+    <script src="vendor/three.min.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/i18n-data.js"></script>
+    <script src="js/util.js"></script>
+    <!-- 1000 tranh (tools/build-pictures.ps1) + bảng độ khó (chỉnh trong game: Bảng độ khó) -->
+    <script src="js/pictures.js"></script>
+    <script src="js/difficulty-data.js"></script>
+    <script src="js/difficulty.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/generator.js"></script>
+    <script src="js/level-pack.js"></script>
+    <!-- v0.9.181 đợt 16 (D526): định dạng level JSON v1 (Level online) — màn có sẵn ⇄ file level_<n>.json, kiểm tra, màn đè -->
+    <script src="js/level-json.js"></script>
+    <!-- v0.9: chỉnh tay (bố cục xe, góc nhìn, ánh sáng) — dữ liệu đi kèm game + phần lưu / dựng màn -->
+    <script src="js/edits-data.js"></script>
+    <script src="js/level-edit.js"></script>
+    <script src="js/levelgen.js"></script>
+    <script src="js/save.js"></script>
+    <script src="js/lives.js"></script>
+    <script src="js/sfx-data.js"></script>
+    <script src="js/music-data.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/haptic.js"></script>
+    <script src="js/gem-texture.js"></script>
+    <script src="js/box-texture.js"></script>
+    <script src="js/cart-texture.js"></script>
+    <script src="js/obstacle-texture.js"></script>
+    <script src="js/obstacle-texture-2.js"></script>
+    <script src="js/render-core.js"></script>
+    <script src="js/render-board.js"></script>
+    <script src="js/render-pieces.js"></script>
+    <script src="js/fx.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/tutorial.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/edit-tool.js"></script>
+    <!-- v0.9.180 đợt 10: lưu ván đang chơi dở (Settings › SAVE PROGRESS) — đóng gói / dựng lại trạng thái ván (BR.Resume) -->
+    <script src="js/resume.js"></script>
+    <!-- v0.9.181 đợt 17 (D530): chữ khen combo (Good! / Great! / Excellent!…) — luật đếm combo + lớp chữ trên board (BR.Combo), nạp trước game.js -->
+    <script src="js/combo.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/drag.js"></script>
+    <!-- v0.9.10: booster Chọn xe + ô chờ khoá chờ xem quảng cáo; v0.9.20: cảnh xem toàn bộ hàng xe -->
+    <script src="js/queue-view.js"></script>
+    <script src="js/booster-pick.js"></script>
+    <script src="js/ad-slot.js"></script>
+    <script src="js/daily.js"></script>
+    <!-- v0.9.181 đợt 15 (D524): thông báo nhắc chơi local của Horus (lives / daily / comeback) -->
+    <script src="js/notify.js"></script>
+    <!-- v0.9.180 đợt 8: tracking theo sheet Data (BR.Track) — nạp trước horus.js; mọi event đi qua BR.Horus.log -->
+    <script src="js/tracking.js"></script>
+    <!-- Game Log (Dev Settings › 📜 Game Log): tools/build-settings.json › gameLog = false thì bản build bỏ file này + dòng này (nạp trước horus.js để Horus.log ghi được ngay) -->
+    <script src="js/game-log.js"></script>
+    <script src="js/horus.js"></script>
+    <!-- v0.9.112 pop-up bán gói (chỗ bật, giới hạn mỗi ngày / mỗi lần mở game) -->
+    <script src="js/offers.js"></script>
+    <!-- v0.9.181 công cụ Dev: 🎁 Thử pop-up gói IAP (BR.DevIap) + 📈 Đo FPS (BR.DevFps) — Dev Settings -->
+    <script src="js/dev-tools.js"></script>
+    <script src="js/autotest.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
