@@ -14,12 +14,12 @@
   const TIERS = ['tut', 'easy', 'normal', 'hard', 'super'];
   const TOP_KEYS = new Set(['format', 'level', 'name', 'tier', 'difficulty', 'picture', 'board', 'carts', 'gen', 'info', 'note']);
   const PIC_KEYS = new Set(['w', 'h', 'colors', 'rows', 'set']);
-  const BOARD_KEYS = new Set(['ices', 'blasters', 'shelves']);
+  const BOARD_KEYS = new Set(['ices', 'blasters', 'shelves', 'voids', 'opens']); // [BR playtest] + voids, opens
   const CARTS_KEYS = new Set(['columns', 'list', 'solution', 'seed', 'failRate', 'planSlots', 'planLimit', 'genMs']);
   const CART_KEYS = new Set(['color', 'gems', 'col', 'row', 'mystery', 'link', 'linkOrder', 'at']);
   // các khoá def KHÔNG thuộc công thức tạo màn (gen) — phần còn lại của def = Difficulty.params
   const BASE_KEYS = new Set(['id', 'number', 'salt', 'name', 'pic', 'difficulty', 'tier', 'tierName', 'hard', 'superHard', 'intro', 'hint', 'tutScript', 'carts', 'lvSig', 'online']);
-  const MAX_SIDE = 48;
+  const MAX_SIDE = 64; // [BR playtest] tranh BR tới 45×56
   const MAX_COLS = 5;
   const MAX_CARTS = 200;
 
@@ -184,6 +184,8 @@
       solution: Array.isArray(C.solution) ? C.solution.map((m) => (m.length === 1 ? [m[0]] : [m[0], m[1] == null || m[1] < 0 ? -1 : f(m[1])])) : [],
     };
     if (B.shelves && B.shelves.length) it.shelves = B.shelves.map((s) => s.slice());
+    if (B.voids && B.voids.length) it.voids = B.voids.map(f); // [BR playtest]
+    if (B.opens && B.opens.length) it.opens = B.opens.map(f); // [BR playtest]
     return it;
   }
 
@@ -455,7 +457,7 @@
     const B = json.board || {};
     return hash(canon({
       format: json.format == null ? 1 : json.format, tier: json.tier, difficulty: json.difficulty, picture: json.picture,
-      board: { ices: B.ices || [], blasters: B.blasters || [], shelves: B.shelves || [] }, carts: json.carts || null, gen: json.gen || null,
+      board: Object.assign({ ices: B.ices || [], blasters: B.blasters || [], shelves: B.shelves || [] }, B.voids && B.voids.length ? { voids: B.voids } : {}, B.opens && B.opens.length ? { opens: B.opens } : {}), carts: json.carts || null, gen: json.gen || null, // [BR playtest] voids, opens
     }));
   }
   const same = (a, b) => playHash(a) === playHash(b);

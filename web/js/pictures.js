@@ -4,7 +4,7 @@
  * (v0.9.181 đợt 15, tools/set-level-pictures.py: phần tử thứ 8 'exact' = tranh ngang giữ đúng cỡ, không thêm hàng nền — tools/pictures-new.txt "!exact", màn 4–6)
  * bộ: '18x18' = tranh bộ 18×18 thay tranh màn (tools/pictures-18x18.txt) · '800' / 'exports' = hai bộ tranh mới v0.9.12
  * (tools/pictures-new.txt: 112 màn) — tranh vẽ sẵn đúng cỡ ô, dùng nguyên (không cắt / thu).
- * Ngày tạo: 2026-11-27 23:00 (dựng bằng tools/studio) · 1000 màn · thư mục: F:\Game AI- Block Reveal\PNG Library\PNG Library */
+ * Ngày tạo: 2026-11-29 00:55 (dựng bằng tools/studio) · 1000 màn · thư mục: F:\Game AI- Block Reveal\PNG Library\PNG Library */
 (function () {
   const BR = (window.BR = window.BR || {});
   BR.PICTURES = [

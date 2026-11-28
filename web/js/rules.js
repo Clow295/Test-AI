@@ -495,6 +495,25 @@
   function createState(layout) {
     const board = createBoard(layout.W, layout.H, layout.colors, layout.palette.length, layout.openRows, layout.diagonal,
       { ices: layout.ices, blasters: layout.blasters });
+    /* [BR playtest] layout.voids = ô vô hiệu của Block Reveal! (ô "không có khối", ô dưới tường): tô sẵn từ đầu, KHÔNG mở ô kề, không cần gem. */
+    if (layout.voids && layout.voids.length) {
+      for (const i of layout.voids) {
+        if (board.filled[i]) continue;
+        if (board.open[i] && !board.lock[i]) board.openCount[board.colors[i]]--;
+        board.filled[i] = 1;
+        board.filledCount++;
+        board.remain[board.colors[i]]--;
+        board.open[i] = 1;
+      }
+    }
+    /* [BR playtest] layout.opens = ô mở sẵn THÊM của BR (color_active ngoài 2 hàng đáy: màn 3 mở 3 hàng, vài màn mở thêm một hàng). */
+    if (layout.opens && layout.opens.length) {
+      for (const i of layout.opens) {
+        if (board.open[i]) continue;
+        board.open[i] = 1;
+        if (!board.filled[i] && !board.lock[i]) board.openCount[board.colors[i]]++;
+      }
+    }
     const blocks = {};
     for (const bl of layout.blocks) {
       blocks[bl.id] = {
@@ -633,7 +652,7 @@
     if (any) return true;
     if (!isFront(st, id) || !shelfReady(st, blk)) return false; // (v0.9.76: xe kệ ở tầng chưa lên thì chưa chơi được)
     const p = partnerInQueue(st, blk);
-    return !p || isFront(st, p.id) || rightBehind(st, id, p);
+    return !p || isFront(st, p.id) || rightBehind(st, id, p) || !!(BR.CONFIG && BR.CONFIG.linkAnywhere); // [BR playtest] xe nối kéo từ giữa cột kề
   }
 
   // Lý do không nhấc được (để báo cho người chơi)
@@ -680,6 +699,14 @@
 
   // Xe đổ xong biến mất; cặp xích (v0.9.32): đợi cả 2 hết gem, còn xe dư thì cả 2 ở lại (stay: Pieces.fill giữ xe hết gem trên hình, về ô chờ cùng xe kia).
   function finishBlocks(st, ids, events) {
+    if (BR.CONFIG && BR.CONFIG.linkBreak) { // [BR playtest] xích đứt sau lượt đổ: xe hết gem biến mất, xe còn gem (phần dư) ở lại riêng
+      for (const x of ids) {
+        const blk = st.blocks[x];
+        if (blk.link != null) { const q = st.blocks[blk.link]; if (q) q.link = null; blk.link = null; }
+        if (blk.count > 0) { for (const e of events) if (e.type === 'fill' && e.blockId === x) e.stay = true; } else { blk.where = 'gone'; events.push({ type: 'done', blockId: x }); }
+      }
+      return;
+    }
     if (ids.some((x) => st.blocks[x].count > 0)) {
       for (const e of events) if (e.type === 'fill') e.stay = true;
       return;
@@ -841,6 +868,10 @@
       if (o.park || !validCell(b, o.at) || b.colors[o.at] !== first.color || b.filled[o.at] || b.lock[o.at]) return null;
     }
     const ids = groupIds(st, id);
+    if (o.park && !fromSlot && BR.CONFIG && BR.CONFIG.linkBreak) { // [BR playtest] cất một xe nối = cắt xích, chỉ xe đó vào ô chờ
+      if (first.link != null) { const q = st.blocks[first.link]; if (q) q.link = null; first.link = null; }
+      return park(st, [id]);
+    }
     if (o.park) return fromSlot ? null : park(st, ids);
     if (!o.free && !canPour(st, ids)) return null;
     const at = validCell(st.board, o.at) ? o.at : null;

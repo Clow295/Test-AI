@@ -2642,6 +2642,8 @@
       ices: (it.ices || []).map((a) => (a.length > 2 ? { count: a[0], cells: a[1], color: a[2] } : { count: a[0], cells: a[1] })),
       blasters: (it.blasters || []).map((a) => ({ color: a[0], ammo: a[1], cells: a[2] })),
       blocks, columns: it.columns, seed: it.seed,
+      voids: it.voids || [], // [BR playtest]
+      opens: it.opens || [], // [BR playtest] ô mở sẵn thêm
       shelves: (it.shelves || []).map((cs) => ({ cols: cs })),
       solution: it.solution.map((m) => (m.length === 1 ? { id: m[0], park: true } : { id: m[0], at: m[1] < 0 ? null : m[1] })),
       planSlots: it.planSlots, planLimit: it.planLimit, failRate: it.failRate, genMs: it.genMs, fromStore: true,
