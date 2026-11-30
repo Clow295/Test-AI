@@ -692,6 +692,7 @@
     },
     // Tới lượt tự mở bảng No Ads (gọi ngay sau một quảng cáo xen giữa): true = đã ghi là hiện, người gọi mở bảng
     noAdsOfferDue(now) {
+      if (!(BR.CONFIG.noAdsOffer && BR.CONFIG.noAdsOffer.on)) return false; // [BR playtest] bảng No Ads tự mở: tắt (CONFIG.noAdsOffer.on = 0)
       const d = BR.Save.data;
       const st = SDK.monetize.offerState(d);
       const ctx = { now, runs: d.wins, day: SDK.liveops.dayKey(now), dayNo: SDK.liveops.dayIndex(d.meta, now) + 1, interToday: d.interDay ? d.interDay.n : 0, noAds: !!d.noAds };
@@ -1046,7 +1047,7 @@
       const day = SDK ? SDK.liveops.dayKey(now) : new Date(now).toDateString();
       if (!d.failOffer || d.failOffer.day !== day) d.failOffer = { day, n: 0 };
       const o = d.failOffer;
-      if (o.bought) return 0;
+      if (o.bought && !BR.CONFIG.brParity) return 0; // [BR playtest] End Game Offer: không giới hạn lần mua (usage_limit −1)
       let left = o.at ? o.at + F.mins * 60000 - now : 0;
       if (left <= 0 && show && o.n < F.perDay) {
         o.n++;

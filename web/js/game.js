@@ -153,12 +153,18 @@
       // thử ngay trên màn chơi (Tutorial.beginBooster: chỉ nút booster + bàn tay chạm; Bốc khối / Tô màu thêm một khung chọn
       // xe / chọn màu). Dùng xong mới tính là đã xem — bỏ dở thì lần sau vào màn này hiện lại.
       // v0.9.8: Thêm ô không mở ở đây mà đợi lúc ô chờ đầy (maybeSlotTut).
-      const nb = this.newBooster(this.levelNo);
-      if (nb) {
-        this.boosterIntro(nb, null, () => this.introRest(def));
-        return;
-      }
-      this.introRest(def);
+      const proceed = () => {
+        const nb = this.newBooster(this.levelNo);
+        if (nb) {
+          this.boosterIntro(nb, null, () => this.introRest(def));
+          return;
+        }
+        this.introRest(def);
+      };
+      const genF = this.gen;
+      // [BR playtest] popup "tính năng mới" của BR (14 mốc: màn 7, 13, 20, 26, 41, 61, 81, 101, 121, 141, 171, 201, 251, 301 — js/br-config.js › BRFeatures), một lần mỗi bản lưu
+      if (BR.CONFIG.brParity && BR.BRFeatures && BR.BRFeatures.show(this.levelNo, () => { if (genF !== this.gen) return; this.startTime = performance.now(); proceed(); })) return;
+      proceed();
     },
 
     /* Bảng "BOOSTER MỚI" + hướng dẫn dùng thử booster nb (v0.9.6 / v0.9.7). Lần đầu có ít nhất CONFIG.boosterGift lượt; dùng
@@ -222,6 +228,7 @@
         BR.Save.save();
         return;
       }
+      if (BR.CONFIG.brParity) return; // [BR playtest] BR không có gợi ý chữ lúc vào màn (chỉ hướng dẫn màn 1 + popup tính năng mới)
       // Cách điều khiển mới (kéo thả) báo một lần cho mọi người chơi, kể cả ai đã chơi bản chạm;
       // gợi ý riêng của màn (nếu có) hiện ngay sau đó.
       const tips = [];
@@ -742,6 +749,15 @@
           case 'iceBreak':
             await BR.BoardView.iceBreak(ev.ice, ev.cells);
             break;
+          case 'plankOpen': // [BR playtest] búa đập: tấm ván gỗ vỡ (js/br-mech.js)
+            if (BR.Mech) await BR.Mech.view.plankOpen(ev);
+            break;
+          case 'keyHit':
+          case 'lockOpen':
+          case 'lockGone':
+          case 'hammerHit':
+            if (BR.Mech) BR.Mech.view.onEvent(ev, st);
+            break;
           case 'reshuffle':
             await P.shuffleAnim(st);
             break;
@@ -873,7 +889,8 @@
       // v0.9.80 (người chơi: "từ lần 2 trở đi revive tốn 1800 xu (lần 1 là 900 xu)"): mọi lần thêm ô hàng trên (ô 6, 7, 8) đều 1.800
       // v0.9.181 đợt monet (D552, sheet › Pre lose: "Hoặc trả 900 xu để revive thêm 1 ô (áp dụng cho mọi lần)"): CONFIG.revive.cost = 900 → lần nào cũng 900 (bảng dùng ảnh out-of-space.png "900")
       const more = !st.adLocked && (st.upper || 0) < (st.reviveUpper || 0) && BR.Rules.canReviveUpper(st, st.reviveUpper); // (v0.9.181 đợt 18 D535: trần tổng 7 ô — bản lưu cũ reviveUpper 3 cũng không mời ô thứ 8)
-      const cost = more ? (BR.CONFIG.revive || {}).cost || BR.CONFIG.continueCost : BR.CONFIG.continueCost;
+      const KP = BR.CONFIG.brParity && BR.CONFIG.keepPlaying; // [BR playtest] Keep Playing: giá theo bậc 900 → 1.900 → … (KeepPlayingSettingsSO); CF chỉ có 2 lần hồi sinh nên dùng 2 bậc đầu
+      const cost = KP ? KP.ladder[Math.min(st.upper || 0, KP.ladder.length - 1)] : more ? (BR.CONFIG.revive || {}).cost || BR.CONFIG.continueCost : BR.CONFIG.continueCost;
       /* v0.9.10: không còn booster Thêm ô. v0.9.11 (người chơi: "bỏ hẳn logic slot thứ 6… slot thứ 5 này được chọn giữa xem ad
        * hoặc tốn 900 coin"): còn ô khoá (xe thừa đang nằm trên đó) → mở ô đó bằng quảng cáo / coin để chơi tiếp; hết ô khoá hoặc
        * hết nước đi → chỉ còn chơi lại (không mở thêm ô nào khác). */

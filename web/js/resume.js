@@ -27,7 +27,7 @@
       const L = layout || {};
       const blocks = (L.blocks || []).map((b) => [b.id, b.color, b.count, b.col, b.link == null ? -1 : b.link, b.mystery ? 1 : 0, b.depth || 0]);
       const obst = [(L.ices || []).map((x) => [x.cells, x.count, x.color == null ? -1 : x.color]), (L.blasters || []).map((x) => [x.cells, x.ammo, x.color])];
-      const s = JSON.stringify([L.W, L.H, str(Array.from(L.colors || [], (c) => String.fromCharCode(48 + c))), blocks, L.columns, L.slotCount, obst, (L.shelves || []).map((x) => x.cols), L.openRows, !!L.diagonal, L.freeSlot || 0]);
+      const s = JSON.stringify([L.W, L.H, str(Array.from(L.colors || [], (c) => String.fromCharCode(48 + c))), blocks, L.columns, L.slotCount, obst, (L.shelves || []).map((x) => x.cols), L.openRows, !!L.diagonal, L.freeSlot || 0].concat((L.keys && L.keys.length) || (L.planes && L.planes.length) || (L.tails && Object.keys(L.tails).length) || (L.blocks || []).some((b) => b.gate) ? [[L.keys, L.planes, L.tails, (L.blocks || []).map((b) => b.gate || '')]] : [])); // [BR playtest] cổng / chìa / ván vào chữ ký bố cục
       return BR.util.hashString(s).toString(36) + '.' + s.length;
     },
 
@@ -43,6 +43,7 @@
         slots: st.slots.slice(),
         pending: (st.pending || []).slice(),
         shelves: (st.shelves || []).map((s) => s.tier),
+        mech: BR.Mech ? BR.Mech.pack(st) : null, // [BR playtest] cổng khoá / búa, ván gỗ, chìa
         board: {
           N: b.N, filled: str(b.filled), open: str(b.open), lock: str(b.lock),
           remain: Array.from(b.remain), openCount: Array.from(b.openCount), filledCount: b.filledCount,
@@ -77,6 +78,7 @@
         st0.slots = p.slots.slice();
         st0.pending = p.pending.slice();
         (st0.shelves || []).forEach((s, k) => { s.tier = p.shelves[k]; });
+        if (p.mech && BR.Mech) BR.Mech.restore(st0, p.mech); // [BR playtest]
         Object.assign(st0, p.misc);
         return st0;
       } catch (e) {

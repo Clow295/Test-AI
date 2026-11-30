@@ -1,0 +1,6 @@
+ok   mốc stuck: [false,true] → [false,true] (không còn đổi mốc 82,9 % lấy mốc 34,3 %) · cỡ xe 22,10,28,10 → 10,50,10
+ok   phần dư 1–2 gem: 0 → 0 với costSlack 1000 (cỡ xe 24,10,26 → 10,50)
+ok   kệ: cột kệ [2,2] xe, tầng 1 → 1
+ok   chốt giờ: không hạn giờ (undefined / Infinity / 1e9) → [25,25,25,25] dù đồng hồ nhảy giữa chừng
+ok   hạn giờ thật: dừng sớm khi chạm chốt → [25,25,24,26]
+đạt 5 kiểm tra

@@ -21,6 +21,10 @@
   BR.CONFIG.linkAnywhere = true;
   /* BR cắt xích khi xe vào ô chờ (HolderManager.TryPlaceBlock → ClearLink): cất một xe nối chỉ đưa xe đó vào ô chờ; xe đổ xong biến mất riêng. */
   BR.CONFIG.linkBreak = true;
+  /* TẠM TẮT tự sinh bố cục theo thuật toán (2026-11-30): bản này chỉ chơi bố cục GỐC của BR + bot đo màn. false → Generator.generateBase từ chối dựng màn
+   * không có bố cục gốc, LevelGen.generate(Sync) từ chối, các nút Sinh / Sinh hàng loạt / Làm mượt trong Studio bị khoá (xem apply_br_engine.mjs mục 5).
+   * Bật lại: đổi thành true (hoặc xoá dòng này) — các bản vá chỉ chặn khi autoGen === false. Bot đo (Generator.evaluate, LevelGen.evaluate / measure / predict) vẫn chạy. */
+  BR.CONFIG.autoGen = false;
 
   const memo = new Map(); // n -> { json, def }
   const flipCell = (c, w, h) => (c == null || c < 0 ? c : (h - 1 - Math.floor(c / w)) * w + (c % w)); // ô: hàng đáy ⇄ hàng trên (tự nghịch đảo)
@@ -31,7 +35,7 @@
     const p = DATA.pools[row[0]];
     if (!p) return null;
     const C = p.carts;
-    const carts = { columns: C.columns, list: C.list };
+    const carts = Object.assign({ columns: C.columns, list: C.list }, C.tails ? { tails: C.tails } : {}); // tails: búa cuối cột (js/br-mech.js)
     if (!(o && o.noSolution) && C.solution && C.solution.length) {
       carts.solution = C.solution;
       if (C.planSlots != null) carts.planSlots = C.planSlots;
@@ -39,7 +43,7 @@
     return {
       format: 1, level: n, name: p.name, tier: row[1], difficulty: row[2],
       picture: p.picture,
-      board: Object.assign({ ices: p.board.ices, blasters: p.board.blasters, shelves: [], voids: p.voids }, p.opens && p.opens.length ? { opens: p.opens } : {}),
+      board: Object.assign({ ices: p.board.ices, blasters: p.board.blasters, shelves: [], voids: p.voids }, p.board.keys ? { keys: p.board.keys } : {}, p.board.planes ? { planes: p.board.planes } : {}, p.opens && p.opens.length ? { opens: p.opens } : {}, p.closes && p.closes.length ? { closes: p.closes } : {}),
       carts,
     };
   }
@@ -53,7 +57,8 @@
       if (json) {
         def = LJ.toDef(json, n);
         def.intro = null; // bảng "cơ chế mới" và kịch bản hướng dẫn của CF: bỏ (bố cục xe là của BR)
-        def.tutScript = null;
+        def.tutScript = n === 1 ? 'br1' : null; // màn 1 = 6 bước kéo của BR (js/tutorial.js › SCRIPTS.br1, bản vá apply_br_engine.mjs mục 6); màn khác không có kịch bản CF
+        def.hint = null; // gợi ý chữ của CF
         def.brLevel = true;
       }
       e = def ? { json, def } : null;

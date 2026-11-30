@@ -1,0 +1,34 @@
+{
+  "id": "bot-persona-v2-2026-11-30",
+  "status": "temporarily-approved",
+  "approvedDate": "2026-11-30",
+  "createdUtc": "2026-11-30T03:02:54.903798+00:00",
+  "personaConfigMatchesValidatedBaseline": true,
+  "historicalJourneyFingerprint": "6308e69f9e5d5a00f46efa8a97469df45f57ce8e7bc968e26554af4e7293d497",
+  "sourceDifferencesSinceHistoricalRun": [
+    "/home/longvv/Project/crystal-fill-sort-puzzle/js/generator.js"
+  ],
+  "files": {
+    "BOT_CONFIG_FROZEN_2026-11-30.md": "912bd94f520a916936cbc10510c7a1612b6cdddc86ca80ea3d3ceb33c561bc68",
+    "personas-effective.json": "f9a27e333603e92b3b6af789fe365d73c978fa1533456f1c9bfbdf80bd4ec750",
+    "report/persona/v2/actions/PERSONA_SIM_v2.md": "f5c99e423186a15057b526fe9e930edb73098bf1f3c9be8751d307d182e59ed0",
+    "report/persona/v2/actions/persona-sim.json": "e531823588458444761c11fee8e0f4ad8f4fca830da8371e22b761bd987e75b3",
+    "report/persona/v2/actions/validation.json": "02f5e89fd5fcf12d623c52fe09743bb669f6e190d37e1ad413f55cfb6782966f",
+    "report/persona/v2/pure-difficulty.json": "568d693f2fbb4b4de9d15bd3fb30d5e8c6352d7752e5b0daccbcb160956ed3ec",
+    "report/persona/v2/pure-difficulty.md": "9020f86baf1d8b33ecf749a1783f1f2137d81bb03e875e39832836a624d1e10d",
+    "report/persona/v2/resume-test.json": "40c26ae9027ec3ad28de1e3c278cd627fb5ac9deeca598c982b34feee2e5b1e9",
+    "report/persona/v2/validation.json": "a5d7e8c6aa71d2a0b4402ff55456360e337aa5fd9fb10ef92c15dd1f815d198f",
+    "run-config.json": "68ea842c1723ba428a9fe7b43b3e017af6208c67b66febff08d10ac60cf92e19",
+    "tools/levelgen/lab/persona/README.md": "4567278cd7629ed0d5b37eee85e5f77b91b802fea87c9246906dff07a7b71ce1",
+    "tools/levelgen/lab/persona/model.cjs": "e8b4b87ec927527088784471e5aea9ed64db80a34997514e1a996757c8adf011",
+    "tools/levelgen/lab/persona/persona-sim.cjs": "2289dd26770a430f8e76dbb2bbc17c9265cbd4021de0e95b3f6d8f1a98405fd2",
+    "tools/levelgen/lab/persona/personas.json": "1aef5be57ab77e669d0a922c03e1ba1592f16048ef7585d0445e56d8827b609b",
+    "tools/levelgen/lab/persona/pure-difficulty.cjs": "68673995dd681324dae4df4b414bb33580a5db6c928e4719ca8a6ac93b2deb53",
+    "tools/levelgen/lab/persona/regression-test.cjs": "c28f482c2dcae623d444e84864cf849a2a0f31f0f97398f021dd95a4e1967e58",
+    "tools/levelgen/lab/persona/report.cjs": "5d321765faeb3e5273352fe60d871376f67c375eac4bb457e0c0200e304f7e4f",
+    "tools/levelgen/lab/persona/resume-test.cjs": "08685e546b12094e26223ec7de54d223ca0fbd7c09140491a5d0e8dfb55a838a",
+    "tools/playtest/lib/bots.cjs": "3adbb4087b70d5069148e72fe1a98cfad68ac9d406f452be9bce93dcb3c3d886",
+    "tools/playtest/lib/game-loader.cjs": "0424617f7ed6fecbd2e5b65cc6caa82895936d650c67f0333d57a1c135f1a9e8",
+    "tools/playtest/lib/invariants.cjs": "065b3733d01264a9260fba370b0a7649c4f8b3b4b5a874e5891fc5179701041e"
+  }
+}

@@ -6,8 +6,8 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openpyxl
 from openpyxl.worksheet.properties import PageSetupProperties
-from data import level_stats
-from consts import SHEET_MAIN, SHEET_SIM
+from data import level_stats, CFG
+from consts import SHEET_MAIN, SHEET_SIM, SIM_FIRST, SIM_LAST
 import blocks_a
 import blocks_b
 import blocks_c
@@ -17,6 +17,11 @@ WIDTHS = {"A": 40, "B": 26, "C": 36, "D": 26, "E": 28, "F": 26, "G": 20, "H": 16
 
 def main(out):
     S = level_stats()
+    # both dumps must come from the same game build, and cover exactly the 100 packed levels the shipped app has (tools/build-app.ps1 -Levels 100; levelLoop.end = 100).
+    # (S["level_count"] = BR.LEVEL_COUNT of the dev tree = 1000 pictures; the app ships only the first 100.)
+    assert S["version"] == CFG["version"], f"level data ({S['version']}) and config dump ({CFG['version']}) are from different game versions: re-run both dumps (README.md)"
+    assert S["levels"] == CFG["levelLoop"]["end"] == SIM_LAST - SIM_FIRST + 1, \
+        f"level count mismatch: data {S['levels']}, levelLoop.end {CFG['levelLoop']['end']}, sim rows {SIM_LAST - SIM_FIRST + 1}"
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = SHEET_MAIN

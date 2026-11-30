@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { createGame } = require('../../../../playtest/lib/game-loader.cjs');
+const BR = createGame('/home/longvv/Project/crystal-fill-sort-puzzle', ['levelgen', 'edit-tool']);
+const { Generator: G, LevelGen: L } = BR;
+const n = Number(process.argv[2] || 40);
+const def = G.applyShape(BR.getLevelDef(n), { cartStep: 5, cartRuns: true, cartMin: 25, cartMax: 60 });
+const result = L.generateSync(def, { init: 4, iters: 2, raceN: 8, batch: 4, finalN: 8, finalMax: 12 });
+assert.equal(L.check(result.layout, def).errs.length, 0);
+const html = BR.EditTool.shapeReport(result, def);
+assert.match(html, /chia hết 5:/);
+assert.match(html, /cặp cùng màu liền nhau:/);
+assert.doesNotMatch(html, /Không đo được/);
+console.log('shapeReport trên ứng viên LevelGen thật:', html.replace(/<[^>]+>/g, ' ').trim());

@@ -87,3 +87,63 @@ Nhật ký theo ngày, mới nhất ở trên. Chi tiết kỹ thuật ở [tool
 - (cùng ngày, sau) Đo lại ảnh hưởng của TRANH khi cố định thứ tự xe (`lab/pic/cf-pic-order.cjs`, 300 tranh × 2 màn × 3 thứ tự): với thứ tự ngẫu nhiên, tranh ảnh hưởng MẠNH kể cả bot giỏi (K ρ 0,48/0,40/0,36; thua theo K ≤5 → 0,13, ≥10 → 0,55; lateShare, deepShare, top1 cũng mạnh); với thứ tự aligned thì tranh chỉ còn ảnh hưởng bot ẩu. SỬA kết luận 'tranh ảnh hưởng ít' trước đó (máy sinh bù qua bố cục). Mục 6.6 của `private/PICTURE_RULES_FOR_LEVELGEN.md`. Chưa commit.
 - (cùng ngày, sau nữa) Can thiệp trực tiếp tỉ lệ màu lộ muộn dưới thứ tự xe cố định (`cf-pic-order.cjs` OPEN=1, 150 tranh × 2 màn): hạ lateShare 0,68 → 0,50 giảm thua ≈ 12 điểm ở cả ẩu / người / giỏi dưới thứ tự ngẫu nhiên, ≈ 0 dưới aligned. Giải mâu thuẫn với e3 (thứ tự mặc định của máy sinh tự bám độ sâu). Mục 6.7 của `private/PICTURE_RULES_FOR_LEVELGEN.md`. Chưa commit.
 - (cùng ngày, sau nữa) Thử chỉnh số màu ở 2 hàng đáy (openColors 0/1/2/5) trong pipeline có máy sinh, 38 màn hard + super: số màn vào dải không đổi (hard 4–5/12, super 9–11/26) → máy sinh bù qua thứ tự xe; không đưa openColors vào preset tranh (mục 6.8). Chưa commit.
+
+## 2026-11-28 — Kiểm lại sheet kinh tế với game thật (người dùng: "check lại game, xem đã đúng config trong game chưa")
+- Sheet dựng 11-26 lệch repo game (nhãn 0.9.180 → 0.9.182): nút xem AD bảng thắng nay `winAd {from 4, mult 2}` (trước x3 từ màn 3), hồi sinh mọi lần 900 (trước lần 2+ = 1800, không còn nắp ô 5), `daily.on = 0`, `abInter` đã xoá, Magnet chỉ bán gói x3; giá booster / IAP / SKU không đổi (13/13 SKU khớp `horus-game.json`).
+- Tier màn: lấy thẳng `BR.Difficulty.tierOf` (79 Normal / 12 Hard / 9 Super Hard), không còn CF-X (lệch 28/100 màn sau các commit "Update level"). Dữ liệu từng màn = `level-data.json` của `tools/export-level-design-vi.py` → `private/economy/cf_level_data_latest.json`; `data.py` / `build_economy_sheet.py` sửa theo, thêm kiểm cùng phiên bản + 100 màn.
+- Số mới: Gold/Cycle 4.000 (cũ) / 4.780 (hiện tại) / 9.560 (xem AD x2); kho Gold tại màn 100: 4.400 / 5.180 / 9.840 (đối chiếu độc lập 100 màn × 3 kịch bản, 0 lệch). WinRate ước 78,7 %, ∞ tim 76 Gold/phút (còn là giả định).
+- Lỗi công cụ ghi nhận, chưa sửa: `tools/export-level-design-vi.py` lỗi `KeyError: 'abInter'` ở bước ghi workbook (config 0.9.182 đã xoá `abInter`); phần Node ghi `level-data.json` xong trước đó nên vẫn dùng được. Chưa commit.
+- (cùng ngày, sau) Chủ dự án chốt TẠM kịch bản thưởng mới, CHƯA áp vào game: thưởng thắng màn Normal / Hard / Super Hard = 20 / 60 / 100 (tỉ lệ x1 / x3 / x5, tag trên nút Play), Gold khởi đầu 600 (`startCoins` 400 → 600) → hết 15 màn có 900 Gold = đúng 1 lần Hồi sinh; giá Gold (booster, hồi sinh, tim) giữ nguyên; booster chỉ bán gói 3 (bỏ mua lẻ). So với config hiện tại (kho Gold gồm khởi đầu, chơi chay): màn 10 = 0 %, màn 15 −10 %, màn 20 −12,5 %, màn 50 −22 %, màn 100 −27 % (3.800 vs 5.180); xem AD x2 từ màn 4: −13 % … −30 %. Đã thêm kịch bản vào tab "Giả định economy" (cột O–S, ô nhập O3:S3, bảng tổng hợp U–AC). Cần sửa khi áp vào game: `coinsPerWin` 40 → 20, `startCoins` 400 → 600, test khoá cứng `autotest.js:3374, 5316, 6280, 17426`. Chưa commit.
+
+
+## 2026-11-29 — Nghiệm thu telemetry local
+- Theo yêu cầu “check và tiếp tục tiến trình”, đã áp dụng bản vá first fail vào repo game (`js/game.js`, `js/tracking.js`), có lưu qua snapshot/resume. Parent đọc diff và chạy lại regression Node (PASS), syntax, diff-check, reverse-check patch đều đạt.
+- Giữ nguyên sửa đổi sẵn trong config/editor/generator; chưa commit/push/deploy, chưa đổi luật 5 ô/bake level. Chưa xác minh SDK/dashboard hoặc chạy lại browser E2E phần snapshot.
+- Mâu thuẫn spec cũ đã được ghi rõ trong mục Trạng thái thực thi: quit/retry có progress và field first fail nếu từng thua; `revives=state.upper` chỉ số ô thêm; chưa có event out_of_space/cờ tutorial mới. Review persona đang chạy, sẽ nghiệm thu riêng.
+
+
+## 2026-11-29 — Review phát hiện sai lệch harness persona v1
+- Review độc lập tìm được 8 nhóm lỗi: end phase thiếu plainEnd/afterAction; firstTry/near-miss trộn revive; timing ×2/interstitial; attribution churn; signature P06/guard; aggregate/tiers/units; NoAds miễn phí; CI ±6% sai. Xem ERRORS #44.
+- Tạm rút kết luận từ v1 về 4/5 ô, Normal và nguyên nhân churn. Đánh dấu đầu báo cáo và doc persona, giữ baseline cũ làm lịch sử.
+- Đã giao sửa harness + regression và baseline schema v2 ở thư mục riêng, đo difficulty thuần không cứu trợ/churn/ads theo từng tier, fingerprints source. Chưa đổi gameplay/bake, không ghi đè số liệu v1.
+
+
+## 2026-11-29 — Baseline persona v2 đã tạo, đang nghiệm thu độc lập
+- Harness đã sửa 8 nhóm findings, xuất riêng `report/persona/v2/`, giữ dữ liệu v1 làm lịch sử. Thêm lifecycle chung, OOS trước revive, timing ads dùng Horus/SDK thật, nhãn exitPoint, sums/counts, Wilson và dấu vân tay source.
+- Parent đọc code model/pure-difficulty và README, chạy lại `node tools/levelgen/lab/persona/regression-test.cjs`: 10 nhóm PASS, gồm parity 300 attempt. Parent tính lại từng SHA256 trong hai dataset persona/pure: không có file lệch, cùng digest `98fca8d0c68a8d7e80846d96381e3e5a1969da7ac5963b727b8b4f6fd1e87e69`.
+- Worker báo baseline 17 persona × 60 runs / 63.191 attempt; pure difficulty 80.000 attempt (4 mode × 100 màn × 200); guard/noMove/error = 0. Resume 800/800, malformed snapshot 1.000/1.000 từ validation.json; parent chưa chạy lại full batch vì chưa có lý do.
+- Lưu ý GDD dùng 0,75 × casual fail; ε=.75 theo action là đại lượng khác. Report xuất cả hai, không gọi là số người chơi đã hiệu chỉnh. Mẫu 200/level và nhiều phép so sánh chỉ phục vụ sàng lọc; chưa dùng để chốt chỉnh game.
+- Đã giao review độc lập v2 chỉ đọc; chờ kết quả để nghiệm thu cuối. Giới hạn: tutorial forced actions/holdsAuto, booster/purchase, P14 interrupt giữa ván chưa mô hình; timing/cảm xúc/churn là [GT]. Game giữ nguyên ngoài bản vá telemetry đã nghiệm thu; chưa bake/commit/push/deploy.
+
+
+## 2026-11-29 — Nghiệm thu độc lập v2 và sửa timing actions
+- Review độc lập PASS có giới hạn: pure-difficulty v2 dùng sàng lọc level theo thang bot; không phải bằng chứng human fail. Review tái tạo đầy đủ row L43 và kiểm lifecycle Game thật trong VM riêng 300 trial, khớp. Tám lỗi v1 đã đóng trong phạm vi công bố.
+- Review phát hiện timing journey tính từ Rules.moves gồm sweep. Parent sửa: đếm `actions` sau mỗi input bot thành công và trước afterAction; timing = actions × 2.4 × P.t + 6 [GT], moveTol dùng actions. `moves` vẫn giữ số nước luật. Fixture L5 seed 108107: 7 actions/8 moves; regression mới kiểm riêng. Không đổi fail-rate pure.
+- Baseline journey đang chạy lại ở `report/persona/v2/actions/`, không ghi đè snapshot cũ; report cũ không dùng để kết luận timing/churn. Fingerprint pure cũ là source lịch sử trước sửa timing, không còn khớp toàn bộ source harness hiện tại; không sửa metadata hồi tố.
+
+
+## 2026-11-30 — Checkpoint compact: đã cấu hình, chờ quan sát lifecycle thật
+- Đã triển khai utility/test và hợp đồng `/home/longvv/Project/game-design-ssot/shared/compact-checkpoint.md`; canonical ssot-build đã đồng bộ 3 bản cài bằng `--no-desktop`, active CLAUDE.md yêu cầu lưu ngữ nghĩa sau mỗi mốc.
+- Active settings giữ nguyên UserPromptSubmit decision-context, thêm PreCompact manual|auto và SessionStart compact, timeout 10 giây. Parent chạy lại 18 test PASS; kiểm JSON/cấu trúc/command/bảo toàn hook cũ PASS. Pipe-test dự án thật manual/auto/recall PASS; đã seed checkpoint đúng phiên trong private gitignore.
+- Gate quyền từ chối private/ mode 775; chỉ bỏ group-write thành 755 rồi lưu thành công, không đổi nội dung. Không đọc/copy transcript, raw summary hay khóa. Thiếu checkpoint hợp lệ ở dự án opt-in cố ý exit 2; phiên mới phải khởi tạo checkpoint riêng.
+- Đã rebuild SSOT registry: 521 entries. Strict check chưa đạt: 3 con trỏ Sand Loop thiếu tệp và 56 mục chưa phân loại; không sửa chéo dự án. Shared utility/reference không nằm trong phạm vi scanner nguồn game; đã nối từ SSOT overview, không đăng ký checkpoint private.
+- Chưa quan sát host chạy lifecycle compact thật; có thể cần mở /hooks hoặc restart để reload. Hook không force gọi skill/model, không cứu ngữ nghĩa chưa ghi. Human-inspired bot/playtest allocation mới vẫn pending; chưa có bằng chứng UX mới. Không chỉnh game/bake/commit/push.
+
+## 2026-11-29 — Hoàn tất nghiệm thu persona v2 sau sửa actions
+- Baseline journey hiện hành: `report/persona/v2/actions/PERSONA_SIM_v2.md`, dữ liệu `actions/persona-sim.json`, kiểm chứng `actions/validation.json`. Đã chạy đủ 17 persona × 60 runs L1–100: 63.425 attempts; 4.279 OOS = 2.380 terminal fail + 1.899 revive; guard/noMove/errors = 0. Parent kiểm tổng, actionSum ≤ Rules.movesSum, SHA256 từng source khớp (digest 6308e69f9e5d5a00f46efa8a97469df45f57ce8e7bc968e26554af4e7293d497).
+- 11 nhóm regression PASS; sửa actions không đổi luật. L43 rerun 4 mode × 200 giữ nguyên toàn bộ row pure baseline. Pure v2 được review độc lập chấp nhận sàng lọc bot; source hash lịch sử giữ nguyên. Review parity shared-helper đã đổi nhãn chính xác, kiểm độc lập Game lifecycle 300 trial do reviewer thực hiện.
+- Bộ nghiên cứu/bot/telemetry local đã hoàn tất trong phạm vi hiện tại. Chưa có telemetry người thật/SDK dashboard xác minh, timing/churn là giả thuyết; không dùng để tự động chỉnh game. Không còn batch/delegate chạy. Giữ 5 ô, chưa chỉnh/bake level, chưa commit/push/deploy.
+
+
+## 2026-11-30 — Người dùng chốt tạm config bot, lưu doc và backup
+- Quyết định người dùng: “tạm thời chốt config bot như vậy, backup lưu ra doc”. Giữ nguyên 16 persona + P00 và tham số hiện tại; không sửa runtime config.
+- Doc canonical: `docs/BOT_CONFIG_FROZEN_2026-11-30.md`, gồm thiết lập chạy, bảng persona, defaults/overrides đầy đủ, knobs inactive, bằng chứng/giới hạn và khôi phục.
+- Snapshot `backups/bot-persona-v2-2026-11-30/`; gói `backups/bot-persona-v2-2026-11-30.tar.gz` + SHA256. Đã kiểm đủ 21 payload file trong archive theo manifest. Có config gốc/effective, harness/dependencies và dữ liệu/báo cáo hiện hành; không chép game source/SDK/secret.
+- Config khớp params baseline. Manifest ghi khác biệt source sau lần đo; fingerprint lịch sử giữ nguyên. Không chạy lại mô phỏng hoặc đổi game; chưa commit/push/deploy. Không còn tác vụ nền của lượt này.
+- Không tạo checkpoint semantic theo session: không có trusted current parent session_id từ hook/filename metadata trong ngữ cảnh; không đoán session id từ thread hay dùng lại session khác. Quyết định đã lưu trong doc/WORKLOG/HANDOFF và memory.
+
+- Làm mới registry SSOT đã chạy; kiểm strict chưa đạt do 3 con trỏ thiếu ở sand-loop và 59 mục chưa phân loại trên các dự án. Con trỏ doc bot mới hợp lệ/đã phân loại; không tự sửa dữ liệu dự án khác. Backup riêng đã kiểm đầy đủ, không phụ thuộc trạng thái registry toàn cục.
+
+## 2026-11-30 — Doc FDD bot test persona
+- Viết `docs/FDD_BOT_TEST_PERSONA.md` theo yêu cầu người dùng: lý do thiết kế → mục tiêu → 17 profile bot → kết quả đạt được → tính xác thực để áp dụng. Chỉ tóm tắt và trỏ tới doc chốt, danh mục persona, báo cáo v2; số theo tier và các tỉ lệ P06/P00 tự tính lại từ `report/persona/v2/pure-difficulty.json` và bảng journey, đã ghi rõ trong doc.
+- Không đổi cấu hình bot, harness, game. Chưa commit/push. Registry SSOT chưa làm mới cho file này.

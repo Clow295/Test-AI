@@ -1,0 +1,571 @@
+{
+  "metadata": {
+    "config_version": "0.9.182",
+    "level_snapshot_sha256": "e00eae924af7446beb93f8cc45ede15acabc176beaa76f1d981d85204aced7f1",
+    "scope": "No spending; expected win-ad uptake; Collection all claimed once; no forced ad time, losses, hearts, gameplay effect, purchase propensity or revenue prediction. Bundle reference is not spendable wallet; 1each=reference only (Magnet x1 unavailable)."
+  },
+  "progression": [
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 15,
+      "wallet": 1100,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 30,
+      "wallet": 2060,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 50,
+      "wallet": 3260,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 100,
+      "wallet": 6380,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 170,
+      "wallet": 9800,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0,
+      "clears": 300,
+      "wallet": 16160,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 15,
+      "wallet": 1220.0,
+      "ad_bonus": 120.0,
+      "expected_win_videos": 3.0,
+      "video_minutes_30s": 1.5
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 30,
+      "wallet": 2370.0,
+      "ad_bonus": 310.0,
+      "expected_win_videos": 6.75,
+      "video_minutes_30s": 3.375
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 50,
+      "wallet": 3820.0,
+      "ad_bonus": 560.0,
+      "expected_win_videos": 11.75,
+      "video_minutes_30s": 5.875
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 100,
+      "wallet": 7545.0,
+      "ad_bonus": 1165.0,
+      "expected_win_videos": 24.25,
+      "video_minutes_30s": 12.125
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 170,
+      "wallet": 11820.0,
+      "ad_bonus": 2020.0,
+      "expected_win_videos": 41.75,
+      "video_minutes_30s": 20.875
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.25,
+      "clears": 300,
+      "wallet": 19770.0,
+      "ad_bonus": 3610.0,
+      "expected_win_videos": 74.25,
+      "video_minutes_30s": 37.125
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 15,
+      "wallet": 1340.0,
+      "ad_bonus": 240.0,
+      "expected_win_videos": 6.0,
+      "video_minutes_30s": 3.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 30,
+      "wallet": 2680.0,
+      "ad_bonus": 620.0,
+      "expected_win_videos": 13.5,
+      "video_minutes_30s": 6.75
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 50,
+      "wallet": 4380.0,
+      "ad_bonus": 1120.0,
+      "expected_win_videos": 23.5,
+      "video_minutes_30s": 11.75
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 100,
+      "wallet": 8710.0,
+      "ad_bonus": 2330.0,
+      "expected_win_videos": 48.5,
+      "video_minutes_30s": 24.25
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 170,
+      "wallet": 13840.0,
+      "ad_bonus": 4040.0,
+      "expected_win_videos": 83.5,
+      "video_minutes_30s": 41.75
+    },
+    {
+      "branch": "live",
+      "ad_rate": 0.5,
+      "clears": 300,
+      "wallet": 23380.0,
+      "ad_bonus": 7220.0,
+      "expected_win_videos": 148.5,
+      "video_minutes_30s": 74.25
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 15,
+      "wallet": 1580,
+      "ad_bonus": 480,
+      "expected_win_videos": 12,
+      "video_minutes_30s": 6.0
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 30,
+      "wallet": 3300,
+      "ad_bonus": 1240,
+      "expected_win_videos": 27,
+      "video_minutes_30s": 13.5
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 50,
+      "wallet": 5500,
+      "ad_bonus": 2240,
+      "expected_win_videos": 47,
+      "video_minutes_30s": 23.5
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 100,
+      "wallet": 11040,
+      "ad_bonus": 4660,
+      "expected_win_videos": 97,
+      "video_minutes_30s": 48.5
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 170,
+      "wallet": 17880,
+      "ad_bonus": 8080,
+      "expected_win_videos": 167,
+      "video_minutes_30s": 83.5
+    },
+    {
+      "branch": "live",
+      "ad_rate": 1,
+      "clears": 300,
+      "wallet": 30600,
+      "ad_bonus": 14440,
+      "expected_win_videos": 297,
+      "video_minutes_30s": 148.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 15,
+      "wallet": 1000,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 30,
+      "wallet": 1740,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 50,
+      "wallet": 2660,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 100,
+      "wallet": 5000,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 170,
+      "wallet": 7360,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0,
+      "clears": 300,
+      "wallet": 11760,
+      "ad_bonus": 0,
+      "expected_win_videos": 0,
+      "video_minutes_30s": 0.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 15,
+      "wallet": 1060.0,
+      "ad_bonus": 60.0,
+      "expected_win_videos": 3.0,
+      "video_minutes_30s": 1.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 30,
+      "wallet": 1935.0,
+      "ad_bonus": 195.0,
+      "expected_win_videos": 6.75,
+      "video_minutes_30s": 3.375
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 50,
+      "wallet": 3035.0,
+      "ad_bonus": 375.0,
+      "expected_win_videos": 11.75,
+      "video_minutes_30s": 5.875
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 100,
+      "wallet": 5785.0,
+      "ad_bonus": 785.0,
+      "expected_win_videos": 24.25,
+      "video_minutes_30s": 12.125
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 170,
+      "wallet": 8735.0,
+      "ad_bonus": 1375.0,
+      "expected_win_videos": 41.75,
+      "video_minutes_30s": 20.875
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.25,
+      "clears": 300,
+      "wallet": 14235.0,
+      "ad_bonus": 2475.0,
+      "expected_win_videos": 74.25,
+      "video_minutes_30s": 37.125
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 15,
+      "wallet": 1120.0,
+      "ad_bonus": 120.0,
+      "expected_win_videos": 6.0,
+      "video_minutes_30s": 3.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 30,
+      "wallet": 2130.0,
+      "ad_bonus": 390.0,
+      "expected_win_videos": 13.5,
+      "video_minutes_30s": 6.75
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 50,
+      "wallet": 3410.0,
+      "ad_bonus": 750.0,
+      "expected_win_videos": 23.5,
+      "video_minutes_30s": 11.75
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 100,
+      "wallet": 6570.0,
+      "ad_bonus": 1570.0,
+      "expected_win_videos": 48.5,
+      "video_minutes_30s": 24.25
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 170,
+      "wallet": 10110.0,
+      "ad_bonus": 2750.0,
+      "expected_win_videos": 83.5,
+      "video_minutes_30s": 41.75
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 0.5,
+      "clears": 300,
+      "wallet": 16710.0,
+      "ad_bonus": 4950.0,
+      "expected_win_videos": 148.5,
+      "video_minutes_30s": 74.25
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 15,
+      "wallet": 1240,
+      "ad_bonus": 240,
+      "expected_win_videos": 12,
+      "video_minutes_30s": 6.0
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 30,
+      "wallet": 2520,
+      "ad_bonus": 780,
+      "expected_win_videos": 27,
+      "video_minutes_30s": 13.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 50,
+      "wallet": 4160,
+      "ad_bonus": 1500,
+      "expected_win_videos": 47,
+      "video_minutes_30s": 23.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 100,
+      "wallet": 8140,
+      "ad_bonus": 3140,
+      "expected_win_videos": 97,
+      "video_minutes_30s": 48.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 170,
+      "wallet": 12860,
+      "ad_bonus": 5500,
+      "expected_win_videos": 167,
+      "video_minutes_30s": 83.5
+    },
+    {
+      "branch": "balanced",
+      "ad_rate": 1,
+      "clears": 300,
+      "wallet": 21660,
+      "ad_bonus": 9900,
+      "expected_win_videos": 297,
+      "video_minutes_30s": 148.5
+    }
+  ],
+  "coin_packs": [
+    {
+      "sku": "coins_pack_1",
+      "usd": 1.99,
+      "gold": 1000,
+      "gold_per_usd": 502.51256281407035,
+      "normal_bonus_video_equivalent": 50.0,
+      "mixed_bonus_video_equivalent": 30.891719745222932,
+      "late_loop_base_clear_equivalent": 29.66101694915254
+    },
+    {
+      "sku": "coins_pack_2",
+      "usd": 7.99,
+      "gold": 5500,
+      "gold_per_usd": 688.360450563204,
+      "normal_bonus_video_equivalent": 275.0,
+      "mixed_bonus_video_equivalent": 169.9044585987261,
+      "late_loop_base_clear_equivalent": 163.135593220339
+    },
+    {
+      "sku": "coins_pack_3",
+      "usd": 14.99,
+      "gold": 11500,
+      "gold_per_usd": 767.1781187458305,
+      "normal_bonus_video_equivalent": 575.0,
+      "mixed_bonus_video_equivalent": 355.2547770700637,
+      "late_loop_base_clear_equivalent": 341.1016949152542
+    },
+    {
+      "sku": "coins_pack_4",
+      "usd": 29.99,
+      "gold": 25000,
+      "gold_per_usd": 833.6112037345782,
+      "normal_bonus_video_equivalent": 1250.0,
+      "mixed_bonus_video_equivalent": 772.2929936305733,
+      "late_loop_base_clear_equivalent": 741.5254237288135
+    },
+    {
+      "sku": "coins_pack_5",
+      "usd": 49.99,
+      "gold": 45000,
+      "gold_per_usd": 900.1800360072014,
+      "normal_bonus_video_equivalent": 2250.0,
+      "mixed_bonus_video_equivalent": 1390.127388535032,
+      "late_loop_base_clear_equivalent": 1334.7457627118645
+    },
+    {
+      "sku": "coins_pack_6",
+      "usd": 99.99,
+      "gold": 100000,
+      "gold_per_usd": 1000.1000100010001,
+      "normal_bonus_video_equivalent": 5000.0,
+      "mixed_bonus_video_equivalent": 3089.171974522293,
+      "late_loop_base_clear_equivalent": 2966.101694915254
+    }
+  ],
+  "bundles": [
+    {
+      "id": "starter",
+      "usd": 1.99,
+      "gold": 1500,
+      "each_booster": 1,
+      "infinity_minutes": 30,
+      "inventory_reference_gold": 2800,
+      "gold_plus_inventory_reference": 4300,
+      "spendable_gold_per_usd": 753.7688442211055,
+      "normal_bonus_video_equivalent_gold_only": 75.0,
+      "mixed_bonus_video_equivalent_gold_only": 46.33757961783439
+    },
+    {
+      "id": "mini",
+      "usd": 9.99,
+      "gold": 7000,
+      "each_booster": 0,
+      "infinity_minutes": 60,
+      "inventory_reference_gold": 0.0,
+      "gold_plus_inventory_reference": 7000.0,
+      "spendable_gold_per_usd": 700.7007007007007,
+      "normal_bonus_video_equivalent_gold_only": 350.0,
+      "mixed_bonus_video_equivalent_gold_only": 216.24203821656053
+    },
+    {
+      "id": "grand",
+      "usd": 19.99,
+      "gold": 10000,
+      "each_booster": 3,
+      "infinity_minutes": 180,
+      "inventory_reference_gold": 8000.0,
+      "gold_plus_inventory_reference": 18000.0,
+      "spendable_gold_per_usd": 500.2501250625313,
+      "normal_bonus_video_equivalent_gold_only": 500.0,
+      "mixed_bonus_video_equivalent_gold_only": 308.9171974522293
+    },
+    {
+      "id": "venti",
+      "usd": 29.99,
+      "gold": 16000,
+      "each_booster": 6,
+      "infinity_minutes": 360,
+      "inventory_reference_gold": 16000.0,
+      "gold_plus_inventory_reference": 32000.0,
+      "spendable_gold_per_usd": 533.51117039013,
+      "normal_bonus_video_equivalent_gold_only": 800.0,
+      "mixed_bonus_video_equivalent_gold_only": 494.2675159235669
+    },
+    {
+      "id": "no_ads_pack",
+      "usd": 9.99,
+      "gold": 2000,
+      "each_booster": 3,
+      "infinity_minutes": 0,
+      "inventory_reference_gold": 8000.0,
+      "gold_plus_inventory_reference": 10000.0,
+      "spendable_gold_per_usd": 200.2002002002002,
+      "normal_bonus_video_equivalent_gold_only": 100.0,
+      "mixed_bonus_video_equivalent_gold_only": 61.783439490445865
+    },
+    {
+      "id": "fail_offer",
+      "usd": 1.99,
+      "gold": 1000,
+      "each_booster": 1,
+      "infinity_minutes": 0,
+      "inventory_reference_gold": 2800,
+      "gold_plus_inventory_reference": 3800,
+      "spendable_gold_per_usd": 502.51256281407035,
+      "normal_bonus_video_equivalent_gold_only": 50.0,
+      "mixed_bonus_video_equivalent_gold_only": 30.891719745222932
+    }
+  ]
+}

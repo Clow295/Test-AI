@@ -1,7 +1,7 @@
 """Sections: 4 IAP list + bundle value table, 5 Daily Reward, 6 Collection reward, 7 other economy config."""
 import re
 from xl import put, text, merge, banner, header_row
-from data import CFG, collection_boosters
+from data import CFG, collection_boosters, span
 from blocks_a import ADDR as A
 
 C = CFG
@@ -27,7 +27,7 @@ def iap_items():
                   "1 lần (non-consumable)", True, n["usd"], None))
     pos = {"starter": ("Shop (thẻ nổi bật) + pop-up Home", f"Từ lần thắng thứ {{fw}}; không đồng hồ; pop-up {o['starter']['perDay']}/ngày"),
            "mini": ("Shop + pop-up khi hết tim (đóng bảng mua tim mà vẫn hết)", f"Từ level {o['fromLevel']}; pop-up tối đa {o['mini']['perDay']}/ngày"),
-           "grand": ("Shop + pop-up vào màn Khó / Siêu khó (đủ 4 booster hoặc hết booster mà không đủ xu)", f"Từ level {o['fromLevel']}; pop-up {o['grand']['perDay']}/ngày"),
+           "grand": ("Shop + pop-up ở Home sau màn Khó / Siêu khó (đủ 4 booster hoặc hết booster mà không đủ xu); không hiện trên màn chơi", f"Từ level {o['fromLevel']}; pop-up {o['grand']['perDay']}/ngày"),
            "venti": ("Shop (tag MUST HAVE) + pop-up Home cho người đã từng mua", f"Từ level {o['fromLevel']}; pop-up mỗi {o['venti']['everyDays']} ngày")}
     for b in C["bundles"]:
         ps, cond = pos[b["id"]]
@@ -93,7 +93,7 @@ def section4(ws):
     for i, (name, (coin, inf, each, rev, ra)) in enumerate(comp.items()):
         r = COMP_FIRST + i
         put(ws, f"A{r}", name, "bundle", align="left")
-        put(ws, f"B{r}", f"=C{r}+D{r}*{A['HEART']}+E{r}*{A['GRAB']}+F{r}*{A['SWAP']}+G{r}*{A['PICK']}+H{r}*{A['MAG']}+I{r}*{A['REV1']}+J{r}*{A['RA_VALUE']}", "val", "int")
+        put(ws, f"B{r}", f"=C{r}+D{r}*{A['HEART']}+E{r}*{A['GRAB']}+F{r}*{A['SWAP']}+G{r}*{A['PICK']}+H{r}*{A['MAG']}+I{r}*{A['REV']}+J{r}*{A['RA_VALUE']}", "val", "int")
         put(ws, f"C{r}", coin, "input", "int")
         put(ws, f"D{r}", inf, "input", "int")
         for col in "EFGH":
@@ -112,9 +112,10 @@ def parse_step(s):
 
 
 def section5(ws):
-    banner(ws, 92, "5. DAILY REWARD — 1 quà miễn phí + 4 nấc xem quảng cáo, làm mới 0h mỗi ngày (khác FairShot: không có chu kỳ 7 ngày)")
-    header_row(ws, 93, ["Nấc", "Cách nhận", "Reward (config.daily)", "Loại", "Số lượng", "Value (Gold)", "Ghi chú"], 1, 32)
     D = C["daily"]
+    state = "đang BẬT" if D["on"] else "đang TẮT: CONFIG.daily.on = 0 (tắt mặc định), số dưới là thiết kế sẵn trong config"
+    banner(ws, 92, f"5. DAILY REWARD ({state}) — 1 quà miễn phí + 4 nấc xem quảng cáo, làm mới 0h mỗi ngày (khác FairShot: không có chu kỳ 7 ngày)")
+    header_row(ws, 93, ["Nấc", "Cách nhận", "Reward (config.daily)", "Loại", "Số lượng", "Value (Gold)", "Ghi chú"], 1, 32)
     steps = [("Quà miễn phí", "Không cần AD", D["free"] and f"coins:{D['free']}"), ("Nấc 1", "Xem 1 AD", D["s1"]), ("Nấc 2", "Xem 1 AD", D["s2"]),
              ("Nấc 3", "Xem 1 AD", D["s3"]), ("Nấc 4", "Xem 1 AD", D["s4"])]
     booster_steps = 0
@@ -189,19 +190,21 @@ def section7(ws):
     header_row(ws, 129, ["Hạng mục", "Giá trị", "", "", "Key trong config / ghi chú"], 1, 22)
     ws.merge_cells("B129:D129")
     ws.merge_cells("E129:K129")
-    s, a, ab, na, rv, fo = C["startBoosters"], C["ads"], C["abInter"], C["noAdsOffer"], C["revive"], C["failOffer"]
+    s, a, na, rv, fo, wa, lp = C["startBoosters"], C["ads"], C["noAdsOffer"], C["revive"], C["failOffer"], C["winAd"], C["levelLoop"]
     rows = [("Gold khởi đầu", f"{C['startCoins']} Gold", "startCoins"),
             ("Booster khởi đầu", ", ".join(f"{BNAME[k]} x{s[k]}" for k in BOOSTER_KEYS), "startBoosters; tặng thêm boosterGift = %d lượt khi mở khoá" % C["boosterGift"]),
-            ("Mở khoá booster theo level", ", ".join(f"{BNAME[k]} L{C['boosterUnlock'][k]}" for k in BOOSTER_KEYS), "boosterUnlock (mỗi booster mở ngay trước một màn Khó)"),
+            ("Mở khoá booster theo level", ", ".join(f"{BNAME[k]} L{C['boosterUnlock'][k]}" for k in BOOSTER_KEYS), "boosterUnlock"),
             ("Tim", f"Tối đa {C['lives']['max']}, hồi 1 tim / {C['lives']['regenMin']} phút, mua {C['lives']['cost']} Gold hoặc 1 AD", "lives; mất 1 tim khi thua màn"),
-            ("Ô chờ", f"{C['slotCount']} ô mở + nắp ô 5 từ L{C['adSlot']['from']}; {C['adSlot']['firstFree']} lần mở đầu miễn phí cả đời bản lưu", "adSlot, slotCount; mở sau đó = AD hoặc continueCost"),
-            ("Hồi sinh", f"Lần đầu của đời người chơi MIỄN PHÍ; sau đó {C['continueCost']} Gold (ô 5), {rv['cost']} Gold / AD cho mỗi ô hàng trên (tối đa {rv['upper']} ô)", "freeRevive, revive, continueCost"),
+            ("Ô chờ", f"{C['openSlots']} ô mở sẵn, không còn nắp mở bằng AD / Gold giữa màn (adSlot.count {C['adSlot']['count']}); ô 6, 7 chỉ mở bằng hồi sinh (trần {rv['max']} ô)", "openSlots, adSlot, revive.max"),
+            ("Hồi sinh", f"Lần chết thật đầu tiên MIỄN PHÍ (1 lần / bản lưu); sau đó mỗi lần {rv['cost']} Gold hoặc xem AD, +1 ô, tối đa {rv['upper']} lần / lượt chơi màn, lần kế = Level Failed", "freeRevive, revive.cost / upper / max, continueCost"),
             ("Special Revive Offer", f"${fo['usd']} từ L{fo['from']}, khung {fo['mins']} phút, {fo['perDay']}/ngày", "failOffer (nhãn No Ads %d%% OFF chỉ là tag)" % fo["noAdsOff"]),
-            ("Interstitial nhóm A", f"Từ run {a['interFromRun']}, mỗi {a['interEvery']} màn, cooldown {a['interCooldown']}s, warm-up {a['sessionWarmup']}s", "ads (rewardedGrace %ds; chỉ khi không xem AD x3)" % a["rewardedGrace"]),
-            ("Interstitial nhóm B (A/B)", f"{ab['split']}% người mới, từ run {ab['bFromRun']}, cooldown {ab['bCooldown']}s", "abInter (on=%d)" % ab["on"]),
+            ("Interstitial (sau khi thắng)", f"Từ màn {a['interFromRun']}, cách ≥ {a['interEvery']} màn, cooldown {a['interCooldown']}s (màn > {a['lateFrom']}: {a['interCooldownLate']}s), warm-up {a['sessionWarmup']}s, chặn {a['rewardedGrace']}s sau AD thưởng",
+             "ads; hiện trên bảng thắng sau hiệu ứng, TRƯỚC lựa chọn xem AD x%d (interOnX2Skip %d); không còn nhóm A/B (abInter đã xoá)" % (wa["mult"], a["interOnX2Skip"])),
+            ("Interstitial khi thua", f"Từ màn {a['failFrom']}, thua {a['failStreak']} lần liên tiếp cùng màn → cooldown {a['failCooldown']}s", "ads.failFrom / failStreak / failCooldown"),
             ("Bảng No Ads tự mở", f"Sau QC xen giữa thứ {na['firstAt']}; từ ngày {na['rampDay']} thêm lần 2 sau QC thứ {na['secondAt']}", "noAdsOffer"),
-            ("Pop-up gói", f"Từ L{C['offers']['fromLevel']}, tối đa {C['offers']['perSession']} pop-up / phiên", "offers"),
-            ("Win tự nhận (không CLAIM / x3)", f"Level ≤ {C['winAuto']['upTo']}", "winAuto"),
+            ("Pop-up gói", f"Từ L{C['offers']['fromLevel']}, tối đa {C['offers']['perSession']} pop-up / phiên; không hiện trên màn chơi", "offers"),
+            ("Bảng thắng", f"Màn ≤ {C['winAuto']['upTo']} tự nhận; màn {span(C['winAuto']['upTo'] + 1, wa['from'] - 1)} chỉ CLAIM; từ màn {wa['from']} thêm nút xem AD x{wa['mult']} (không giới hạn số lần)", "winAuto, winAd.from / mult"),
+            ("Số màn / vòng lặp", f"{C['levelLoop']['end']} màn; sau màn {lp['end']} lặp lại màn {lp['start']}–{lp['end']}", "levelLoop"),
             ("Rate Us", f"Sau L{C['rateUs']['afterLevel']}, tối đa {C['rateUs']['max']} lần, cách {C['rateUs']['gapDays']} ngày; không thưởng", "rateUs"),
             ("Gói tắt quảng cáo",f"Remove Ads ${C['removeAds']['usd']}; No Ads Pack ${C['noAds']['usd']}", "removeAds, noAds")]
     for i, (k, v, note) in enumerate(rows):

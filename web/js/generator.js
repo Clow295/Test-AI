@@ -2595,9 +2595,10 @@
       columns: layout.columns,
       ices: layout.ices.map((ic) => (ic.color == null ? [ic.count, ic.cells] : [ic.count, ic.cells, ic.color])), // (v0.9.76: màu khoá màu)
       blasters: layout.blasters.map((bl) => [bl.color, bl.ammo, bl.cells]),
-      blocks: layout.blocks.map((b) => [b.color, b.count, b.planAt, b.col, b.depth, b.mystery ? 1 : 0, b.link == null ? -1 : b.link, b.linkOrder || 0]),
+      blocks: layout.blocks.map((b) => [b.color, b.count, b.planAt, b.col, b.depth, b.mystery ? 1 : 0, b.link == null ? -1 : b.link, b.linkOrder || 0].concat(b.gate ? [b.gate] : [])), // [BR playtest] + gate
       solution: layout.solution.map((m) => (m.park ? [m.id] : [m.id, m.at == null ? -1 : m.at])),
       ...(layout.shelves && layout.shelves.length ? { shelves: layout.shelves.map((s) => s.cols) } : {}), // (v0.9.76: cột của từng kệ 2 tầng)
+      ...(layout.keys && layout.keys.length ? { keys: layout.keys } : {}), ...(layout.planes && layout.planes.length ? { planes: layout.planes } : {}), ...(layout.tails ? { tails: layout.tails } : {}), // [BR playtest]
     };
   }
 
@@ -2631,7 +2632,7 @@
     const CFG = BR.CONFIG;
     const blocks = it.blocks.map((a, i) => ({
       id: i, sIndex: i, color: a[0], count: a[1], planAt: a[2], col: a[3], depth: a[4],
-      mystery: !!a[5], link: a[6] < 0 ? null : a[6], linkOrder: a[7],
+      mystery: !!a[5], link: a[6] < 0 ? null : a[6], linkOrder: a[7], gate: a[8] || '', // [BR playtest] gate: cổng khoá / búa đứng ngay trước xe
     }));
     return {
       id: def.id, number: def.number, name: def.name, hard: !!def.hard, tier: def.tier || null, hint: def.hint || null,
@@ -2644,6 +2645,8 @@
       blocks, columns: it.columns, seed: it.seed,
       voids: it.voids || [], // [BR playtest]
       opens: it.opens || [], // [BR playtest] ô mở sẵn thêm
+      closes: it.closes || [], // [BR playtest] ô BR đóng lúc đầu (trong hàng đáy CF mở sẵn)
+      keys: it.keys || [], planes: (it.planes || []).map((p) => ({ hits: p.hits, cells: p.cells })), tails: it.tails || null, // [BR playtest] chìa / ván gỗ / búa cuối cột (js/br-mech.js)
       shelves: (it.shelves || []).map((cs) => ({ cols: cs })),
       solution: it.solution.map((m) => (m.length === 1 ? { id: m[0], park: true } : { id: m[0], at: m[1] < 0 ? null : m[1] })),
       planSlots: it.planSlots, planLimit: it.planLimit, failRate: it.failRate, genMs: it.genMs, fromStore: true,
@@ -2710,6 +2713,7 @@
   function generateBase(def, opts) {
     const o = opts || {};
     if (def.carts && BR.LevelJson) return BR.LevelJson.layoutOf(def); // v0.9.181 đợt 16 (D526 Level online): def từ file JSON (js/level-json.js › toDef) mang sẵn bố cục xe — dựng thẳng như màn trong gói
+    if (BR.CONFIG && BR.CONFIG.autoGen === false && !o.allowGen) throw new Error("[BR] Tự sinh bố cục đang TẠM TẮT ở bản Block Reveal! (màn = bố cục gốc của BR; chỉ còn bot đo). Bật lại: BR.CONFIG.autoGen = true trong js/br-levels.js."); // [BR playtest] không tự sinh màn không có bố cục gốc
     const key = genKey(def);
     if (cache[key]) return cache[key];
     const CFG = BR.CONFIG;

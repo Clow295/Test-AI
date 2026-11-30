@@ -1,0 +1,28 @@
+{
+ "meta": {
+  "root": "/home/longvv/Project/crystal-fill-sort-puzzle",
+  "version": "0.9.182",
+  "levels": [
+   1,
+   100
+  ],
+  "snaps": 18,
+  "seed": 1,
+  "made": "2026-11-28T18:50:02.655Z"
+ },
+ "tests": 1800,
+ "ok": 1800,
+ "fail": [],
+ "nullTamper": {
+  "tried": 1000,
+  "nulled": 1000,
+  "threw": 0
+ },
+ "sigUnstable": [],
+ "states": {
+  "playing": 679,
+  "failedBoard": 176,
+  "afterRevive": 119,
+  "won": 826
+ }
+}

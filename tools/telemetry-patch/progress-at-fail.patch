@@ -1,0 +1,62 @@
+diff --git a/js/game.js b/js/game.js
+index ca488d9..1680843 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -869,6 +869,8 @@
+       }
+       if (BR.Tutorial) BR.Tutorial.endLevel(); // v0.9.181 đợt 15: bảng thua sắp hiện → tắt ngay khung chữ / bàn tay
+       BR.Audio.fail();
++      // (telemetry progress-at-fail) lần Out of space thật đầu của lượt chơi: tiến độ ô đã tô + số ô chờ có xe (bài thua màn 1 đã return ở trên nên không tính)
++      if (BR.Track && st0 && st0.board) BR.Track.firstFail(st0.board.total ? Math.round((100 * st0.board.filledCount) / st0.board.total) : 0, st0.slots.filter((x) => x != null).length);
+       const s = BR.Save.stat(this.def.id);
+       if (!ev.resumed) s.fails++; // (v0.9.180 đợt 10: vào lại ván đã lưu ở bảng thua — lần thua này đã đếm)
+       BR.Save.save();
+diff --git a/js/tracking.js b/js/tracking.js
+index 1636fea..91d573b 100644
+--- a/js/tracking.js
++++ b/js/tracking.js
+@@ -201,6 +201,14 @@
+         BR.Horus.user({ highest_stage_start: n });
+       }
+     },
++    // (telemetry progress-at-fail, docs/TELEMETRY_SPEC_PROGRESS_AT_FAIL.md) lần Out of space ĐẦU của lượt chơi: tiến độ (0–100) + số ô chờ đang có xe; chỉ ghi một lần mỗi lượt.
++    firstFail(progress, slots) {
++      const p = this.play;
++      if (p && p.progFirst == null) {
++        p.progFirst = progress;
++        p.slotsFirst = slots;
++      }
++    },
+     // result: win | lose | quit | retry
+     gameEnd(result) {
+       const p = this.play;
+@@ -215,6 +223,12 @@
+         duration: Math.round(p.ms + (p.since != null ? now() - p.since : 0)), progress,
+       });
+       for (const k of BOOSTERS) if (p.used[k] > 0) o[k + '_used'] = p.used[k];
++      // (telemetry progress-at-fail) đã từng Out of space trong lượt này (thắng sau hồi sinh hoặc thua hẳn): tiến độ lần đầu, ô chờ, số lần hồi sinh. `progress` ở trên = tiến độ lúc kết thúc.
++      if (p.progFirst != null) {
++        o.prog_first = p.progFirst;
++        o.slots_first = p.slotsFirst;
++        o.revives = G && G.state ? G.state.upper || 0 : 0;
++      }
+       this.send('game_end', o);
+       // thắng màn cuối → vòng chơi mới (loop_number tăng; stage_number giữ số trên UI)
+       if (result === 'win' && p.stage.stage_number === BR.LEVEL_COUNT) trk().loop = (trk().loop || 0) + 1;
+@@ -253,7 +267,7 @@
+     snapPlay() {
+       const p = this.play;
+       if (!p) return null;
+-      return { id: p.id, stage: p.stage, loop: p.loop, type: p.type, plays: p.plays, ms: Math.round(p.ms + (p.since != null ? now() - p.since : 0)), used: Object.assign({}, p.used) };
++      return { id: p.id, stage: p.stage, loop: p.loop, type: p.type, plays: p.plays, ms: Math.round(p.ms + (p.since != null ? now() - p.since : 0)), used: Object.assign({}, p.used), progFirst: p.progFirst, slotsFirst: p.slotsFirst };
+     },
+     resumePlay(s) {
+       try {
+@@ -265,6 +279,7 @@
+           p = this.play = {
+             id: o.id || uuid(), stage: o.stage || this.stage(), loop: o.loop != null ? o.loop : trk().loop || 0, type: o.type || 'home',
+             plays: o.plays != null ? o.plays : G && G.def ? BR.Save.stat(G.def.id).plays : 0, ms: o.ms || 0, since: null, held: false, used: Object.assign({}, o.used),
++            progFirst: o.progFirst, slotsFirst: o.slotsFirst,
+           };
+         }
+         p.held = false;

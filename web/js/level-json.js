@@ -14,9 +14,9 @@
   const TIERS = ['tut', 'easy', 'normal', 'hard', 'super'];
   const TOP_KEYS = new Set(['format', 'level', 'name', 'tier', 'difficulty', 'picture', 'board', 'carts', 'gen', 'info', 'note']);
   const PIC_KEYS = new Set(['w', 'h', 'colors', 'rows', 'set']);
-  const BOARD_KEYS = new Set(['ices', 'blasters', 'shelves', 'voids', 'opens']); // [BR playtest] + voids, opens
-  const CARTS_KEYS = new Set(['columns', 'list', 'solution', 'seed', 'failRate', 'planSlots', 'planLimit', 'genMs']);
-  const CART_KEYS = new Set(['color', 'gems', 'col', 'row', 'mystery', 'link', 'linkOrder', 'at']);
+  const BOARD_KEYS = new Set(['ices', 'blasters', 'shelves', 'voids', 'opens', 'closes', 'keys', 'planes']); // [BR playtest] + voids, opens, closes, keys (chìa), planes (ván gỗ)
+  const CARTS_KEYS = new Set(['columns', 'list', 'solution', 'seed', 'failRate', 'planSlots', 'planLimit', 'genMs', 'tails']); // [BR playtest] + tails (búa cuối cột)
+  const CART_KEYS = new Set(['color', 'gems', 'col', 'row', 'mystery', 'link', 'linkOrder', 'at', 'gate']); // [BR playtest] + gate
   // các khoá def KHÔNG thuộc công thức tạo màn (gen) — phần còn lại của def = Difficulty.params
   const BASE_KEYS = new Set(['id', 'number', 'salt', 'name', 'pic', 'difficulty', 'tier', 'tierName', 'hard', 'superHard', 'intro', 'hint', 'tutScript', 'carts', 'lvSig', 'online']);
   const MAX_SIDE = 64; // [BR playtest] tranh BR tới 45×56
@@ -180,12 +180,16 @@
       columns,
       ices: (B.ices || []).map((ic) => (ic.color == null ? [ic.count, ic.cells.map(f)] : [ic.count, ic.cells.map(f), ic.color])),
       blasters: (B.blasters || []).map((bl) => [bl.color, bl.ammo, bl.cells.map(f)]),
-      blocks: list.map((c) => [c.color, c.gems, c.at != null && c.at >= 0 ? f(c.at) : null, c.col, c.row, c.mystery ? 1 : 0, c.link != null && c.link >= 0 ? c.link : -1, c.linkOrder || 0]),
+      blocks: list.map((c) => [c.color, c.gems, c.at != null && c.at >= 0 ? f(c.at) : null, c.col, c.row, c.mystery ? 1 : 0, c.link != null && c.link >= 0 ? c.link : -1, c.linkOrder || 0].concat(c.gate ? [c.gate] : [])), // [BR playtest] + gate
       solution: Array.isArray(C.solution) ? C.solution.map((m) => (m.length === 1 ? [m[0]] : [m[0], m[1] == null || m[1] < 0 ? -1 : f(m[1])])) : [],
     };
     if (B.shelves && B.shelves.length) it.shelves = B.shelves.map((s) => s.slice());
     if (B.voids && B.voids.length) it.voids = B.voids.map(f); // [BR playtest]
     if (B.opens && B.opens.length) it.opens = B.opens.map(f); // [BR playtest]
+    if (B.closes && B.closes.length) it.closes = B.closes.map(f); // [BR playtest]
+    if (B.keys && B.keys.length) it.keys = B.keys.map((cs) => cs.map(f)); // [BR playtest] chìa
+    if (B.planes && B.planes.length) it.planes = B.planes.map((p) => ({ hits: p.hits, cells: p.cells.map(f) })); // [BR playtest] ván gỗ
+    if (C.tails) it.tails = C.tails; // [BR playtest] búa cuối cột
     return it;
   }
 
@@ -457,7 +461,7 @@
     const B = json.board || {};
     return hash(canon({
       format: json.format == null ? 1 : json.format, tier: json.tier, difficulty: json.difficulty, picture: json.picture,
-      board: Object.assign({ ices: B.ices || [], blasters: B.blasters || [], shelves: B.shelves || [] }, B.voids && B.voids.length ? { voids: B.voids } : {}, B.opens && B.opens.length ? { opens: B.opens } : {}), carts: json.carts || null, gen: json.gen || null, // [BR playtest] voids, opens
+      board: Object.assign({ ices: B.ices || [], blasters: B.blasters || [], shelves: B.shelves || [] }, B.voids && B.voids.length ? { voids: B.voids } : {}, B.opens && B.opens.length ? { opens: B.opens } : {}, B.closes && B.closes.length ? { closes: B.closes } : {}, B.keys && B.keys.length ? { keys: B.keys } : {}, B.planes && B.planes.length ? { planes: B.planes } : {}), carts: json.carts || null, gen: json.gen || null, // [BR playtest] voids, opens, closes, keys, planes
     }));
   }
   const same = (a, b) => playHash(a) === playHash(b);

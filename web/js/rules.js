@@ -87,6 +87,15 @@
         b.blasters.push({ color: bl.color, ammo: bl.ammo, cells: bl.cells.slice(), gone: false });
         for (const i of bl.cells) b.lock[i] = 2;
       }
+      /* [BR playtest] ván gỗ (búa): ô dưới ván = khoá 3 tới khi tấm mở; nhóm ô chìa: tô trúng 1 ô là mở 1 khoá (js/br-mech.js) */
+      if (obst.planes && obst.planes.length) {
+        b.planes = obst.planes.map((p) => ({ cells: p.cells.slice(), hits: p.hits, done: 0 }));
+        for (const p of b.planes) for (const i of p.cells) b.lock[i] = 3;
+      }
+      if (obst.keys && obst.keys.length) {
+        b.keys = obst.keys.map((cs) => ({ cells: cs.slice(), hit: false }));
+        b.keyCredits = 0;
+      }
     }
     const rows = Math.min(H, openRows);
     for (let i = 0; i < rows * W; i++) {
@@ -110,6 +119,8 @@
       total: b.total,
       ices: b.ices.map((ic) => ({ cells: ic.cells, count: ic.count, broken: ic.broken, color: ic.color })),
       blasters: b.blasters.map((bl) => ({ color: bl.color, ammo: bl.ammo, cells: bl.cells, gone: bl.gone })),
+      ...(b.planes ? { planes: b.planes.map((p) => ({ cells: p.cells, hits: p.hits, done: p.done })) } : {}), // [BR playtest]
+      ...(b.keys ? { keys: b.keys.map((k) => ({ cells: k.cells, hit: k.hit })), keyCredits: b.keyCredits } : {}),
     };
   }
 
@@ -333,7 +344,7 @@
    * v0.9.76 khoá màu (ic.color — người chơi: "asset khóa thì dùng hộp băng luôn nhưng chữ ở trên nắp có khung nền (nền này sẽ là màu mà user cần sort…)"): hộp chỉ đếm gem ĐÚNG màu khoá.
    * Trả về những gì đã xảy ra (để phát hình). */
   function settleBoard(b, cells) {
-    const out = { shots: [], gone: [], ice: [], broken: [] };
+    const out = { shots: [], gone: [], ice: [], broken: [], keys: [] };
     if (cells.length) {
       for (let k = 0; k < b.ices.length; k++) {
         const ic = b.ices[k];
@@ -369,6 +380,15 @@
         for (const i of bl.cells) unlockCell(b, i); // (v0.9.92: chỉ mở khoá — ô mở / chưa tô, như ô dưới hộp băng vỡ)
         out.gone.push({ k, cells: bl.cells.slice() });
       }
+    }
+    /* [BR playtest] chìa: nhóm ô chìa có ≥ 1 ô đã tô (sau cả máy hút) → mở 1 khoá (js/br-mech.js › resolve) */
+    if (b.keys && b.keys.length && cells.length) {
+      b.keys.forEach((kg, k) => {
+        if (kg.hit || !kg.cells.some((i) => b.filled[i])) return;
+        kg.hit = true;
+        b.keyCredits++;
+        out.keys.push(k);
+      });
     }
     return out;
   }
@@ -480,6 +500,7 @@
     for (const x of s.broken) events.push({ type: 'iceBreak', ice: x.k, cells: x.cells });
     for (const x of s.shots) events.push({ type: 'shoot', blaster: x.k, cells: x.cells, ammo: x.ammo });
     for (const x of s.gone) events.push({ type: 'blasterGone', blaster: x.k, cells: x.cells });
+    for (const x of s.keys || []) events.push({ type: 'keyHit', key: x }); // [BR playtest]
   }
 
   function hasOpen(b, color) {
@@ -494,7 +515,7 @@
   // ---------------- Trạng thái ván ----------------
   function createState(layout) {
     const board = createBoard(layout.W, layout.H, layout.colors, layout.palette.length, layout.openRows, layout.diagonal,
-      { ices: layout.ices, blasters: layout.blasters });
+      { ices: layout.ices, blasters: layout.blasters, planes: layout.planes, keys: layout.keys });
     /* [BR playtest] layout.voids = ô vô hiệu của Block Reveal! (ô "không có khối", ô dưới tường): tô sẵn từ đầu, KHÔNG mở ô kề, không cần gem. */
     if (layout.voids && layout.voids.length) {
       for (const i of layout.voids) {
@@ -512,6 +533,14 @@
         if (board.open[i]) continue;
         board.open[i] = 1;
         if (!board.filled[i] && !board.lock[i]) board.openCount[board.colors[i]]++;
+      }
+    }
+    /* [BR playtest] layout.closes = ô trong openRows hàng đáy mà BR đóng lúc đầu (IsColorActive = 0): màn 111 / 313 chỉ mở hàng đáy, màn 186 hai ô góc phải. Mở dần theo ô kề như thường. */
+    if (layout.closes && layout.closes.length) {
+      for (const i of layout.closes) {
+        if (!board.open[i] || board.filled[i]) continue;
+        board.open[i] = 0;
+        if (!board.lock[i]) board.openCount[board.colors[i]]--;
       }
     }
     const blocks = {};
@@ -550,6 +579,7 @@
       st.slots[bl.depth] = bl.id;
       st.maxSlotsUsed++;
     }
+    if (BR.Mech) BR.Mech.init(st, layout); // [BR playtest] cổng khoá / búa của xe
     revealFronts(st, null);
     return st;
   }
@@ -565,6 +595,7 @@
       slots: st.slots.slice(),
       pending: st.pending.slice(),
       shelves: (st.shelves || []).map((s) => ({ cols: s.cols, tier: s.tier })),
+      ...(BR.Mech && st.gates ? BR.Mech.cloneOf(st) : {}), // [BR playtest]
     });
   }
 
@@ -585,6 +616,7 @@
   }
 
   function revealFronts(st, events) {
+    if (BR.Mech && st.gates) BR.Mech.resolve(st, events); // [BR playtest] búa lên đầu cột tự đập, khoá đã mở rơi, búa cuối cột
     for (const col of st.columns) {
       const id = col[0];
       if (id == null) continue;
@@ -599,6 +631,7 @@
   function removeFromQueue(st, id) {
     const col = st.columns[st.blocks[id].col];
     const k = col.indexOf(id);
+    if (k >= 0 && BR.Mech && st.gates) BR.Mech.handOver(st, id, st.blocks[id].col, col, k); // [BR playtest] cổng của xe rời cột chuyển sang xe sau
     if (k >= 0) col.splice(k, 1);
   }
 
@@ -649,8 +682,9 @@
     if (!blk || st.status !== 'playing') return false;
     if (blk.where === 'slot') return true;
     if (blk.where !== 'queue') return false;
-    if (any) return true;
-    if (!isFront(st, id) || !shelfReady(st, blk)) return false; // (v0.9.76: xe kệ ở tầng chưa lên thì chưa chơi được)
+    if (any) return !(BR.Mech && st.gates && BR.Mech.gated(st, id)); // [BR playtest] xe có cổng khoá / búa: booster không nhấc đi chỗ khác
+    if (!isFront(st, id) || !shelfReady(st, blk)) return false;
+    if (BR.Mech && st.gates && BR.Mech.blocked(st, id)) return false; // [BR playtest] đầu cột bị khoá chặn // (v0.9.76: xe kệ ở tầng chưa lên thì chưa chơi được)
     const p = partnerInQueue(st, blk);
     return !p || isFront(st, p.id) || rightBehind(st, id, p) || !!(BR.CONFIG && BR.CONFIG.linkAnywhere); // [BR playtest] xe nối kéo từ giữa cột kề
   }
@@ -663,6 +697,7 @@
     if (blk.where !== 'queue') return 'none';
     if (!isFront(st, id)) return 'buried';
     if (!shelfReady(st, blk)) return 'shelf';
+    if (BR.Mech && st.gates && BR.Mech.blocked(st, id)) return 'lock'; // [BR playtest]
     const p = partnerInQueue(st, blk);
     if (p && !isFront(st, p.id) && !rightBehind(st, id, p)) return 'partner';
     return 'ok';
@@ -692,6 +727,7 @@
       // path (v0.9.1): các ô phần dư men theo đường gem cùng màu để tới vùng mới (null = bay vòng / lượt tô đầu)
       events.push({ type: 'fill', blockId: blk.id, cells, countBefore: before, countAfter: blk.count, auto, path: path || null });
       settleEvents(s, events);
+      if (BR.Mech && st.gates) BR.Mech.resolve(st, events); // [BR playtest] chìa vừa tô → mở khoá
     }, free);
     // khối nối dây mà màu của nó chưa có ô mở: không tô gì, cả khối là phần dư
     if (!any) events.push({ type: 'fill', blockId: blk.id, cells: [], countBefore: blk.count, countAfter: blk.count, auto: false });
@@ -769,6 +805,10 @@
       return;
     }
     if (!hasMove(st)) {
+      if (BR.Mech && st.gates) { // [BR playtest] hết nước đi mà khoá chặn đầu cột → tự mở khoá (BR: ProcessStuckCheck › ResolveStuckAsync)
+        for (let g = 0; g < 30 && !hasMove(st) && BR.Mech.unstick(st, events); g++);
+        if (hasMove(st)) return;
+      }
       st.status = 'failed';
       st.failReason = 'stuck';
       st.pending = [];
@@ -1071,7 +1111,7 @@
    * null = khối không còn trong hàng đợi. */
   function grab(st, id) {
     const blk = st.blocks[id];
-    if (st.status !== 'playing' || !blk || blk.where !== 'queue' || blk.shelf >= 0) return null; // (v0.9.76: xe trên kệ 2 tầng không kéo lên được — tầng giữ nguyên)
+    if (st.status !== 'playing' || !blk || blk.where !== 'queue' || blk.shelf >= 0 || (BR.Mech && st.gates && BR.Mech.gated(st, id))) return null; // (v0.9.76: xe trên kệ 2 tầng không kéo lên được — tầng giữ nguyên)
     const ids = groupIds(st, id);
     for (const c of new Set(ids.map((x) => st.blocks[x].col))) {
       const col = st.columns[c];
@@ -1123,6 +1163,7 @@
     if (st.status !== 'playing') return null;
     const fixed = new Set();
     for (const sh of st.shelves || []) for (const c of sh.cols) fixed.add(c);
+    if (BR.Mech && st.gates) for (const c of BR.Mech.gatedCols(st)) fixed.add(c); // [BR playtest] cột có xe mang khoá / búa đứng yên
     const free = st.columns.map((_, j) => j).filter((j) => !fixed.has(j));
     const ids = [];
     for (const j of free) for (const id of st.columns[j]) ids.push(id);
@@ -1273,6 +1314,6 @@
     reachCount, ringCount, hasOpen, pour, colorLinked, linkedRoom, gemPath,
     createState, cloneState, canPlay, canPour, whyBlocked, groupIds, listActions, blocksLeft, hasMove, play, sweep, preview, shelfReady, liftShelves,
     superFill, addSlot, compactSlots, grab, shuffle, continueGame, reviveUpper, canReviveUpper, reviveSlot /* (wave 21 D560) */, usableSlots,
-    solve, verifySolution: solve,
+    solve, verifySolution: solve, unlockCell, // [BR playtest] unlockCell: js/br-mech.js
   };
 })();

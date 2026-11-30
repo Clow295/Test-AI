@@ -6060,6 +6060,12 @@ body.queue-view .ad-lid {
   --aw: 1050;
   --ah: 1440;
 }
+/* [BR playtest] lần hồi sinh thứ 2: ảnh tạm ghi 1,900 (bậc thứ 2 của Keep Playing) */
+.fl-panel[data-art='out-of-space-br2'] {
+  --art: url('../assets/fail/out-of-space-br2.png');
+  --aw: 1050;
+  --ah: 1440;
+}
 /* v0.9.164 (người chơi: "UI level fail này lấy lại khung mmaaux của UI you will lose 1 life rồi đổi chữ"): Level Failed cùng khung + chỗ nút với 2 bảng hỏi rời màn dưới */
 .fl-panel[data-art='level-failed'] {
   --art: url('../assets/fail/level-failed.png');

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "timingBasis": "successful bot actions, excluding automatic sweep moves; actions*2.4*t+6 [GT]",
+  "regressionGroups": 11,
+  "regressionPassed": true,
+  "personas": 17,
+  "runs": 60,
+  "attempts": 63425,
+  "oos": 4279,
+  "terminalFail": 2380,
+  "revives": 1899,
+  "actions": 2052233,
+  "rulesMoves": 2089988,
+  "guard": 0,
+  "noMove": 0,
+  "errors": 0,
+  "sourceFingerprint": "6308e69f9e5d5a00f46efa8a97469df45f57ce8e7bc968e26554af4e7293d497",
+  "sourceHashMismatches": [],
+  "pureL43RowUnchanged": true,
+  "pureBaseline": "../pure-difficulty.json",
+  "pureBaselineNote": "Historical fingerprint retained; independent review accepted pure bot screening. Actions timing fix does not affect rules/fail outcomes; L43 all modes 200 trials rerun matches exactly.",
+  "limitations": [
+    "[GT] fixed win-screen action timing, not faithful human timing",
+    "No purchases/NoAds/paid offers; no boosters/tutorial forced actions",
+    "P14 interruption occurs after simulated attempt, not a mid-game resume test",
+    "Wilson: Monte Carlo proportions, not human forecasts; clustered journey rows are dependent"
+  ],
+  "validatedAt": "2026-11-28T20:04:11.661Z"
+}

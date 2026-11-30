@@ -1,0 +1,2 @@
+PASS 7 lookahead checks (WIN/LOST/cycle/depth/budget/incomplete/game state)
+{"choices":2,"win":2,"lost":0,"unknown":0,"meaningfulProven":false,"outcomes":[{"outcome":"WIN","nodes":0},{"outcome":"WIN","nodes":1}]}

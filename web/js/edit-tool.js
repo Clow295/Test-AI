@@ -417,7 +417,7 @@
       const tabs = '<div class="et-tabs"><button data-a="tab" data-v="queue" class="' + (this.tab === 'queue' ? 'on' : '') + '">🚃 Xếp xe</button>' +
         '<button data-a="tab" data-v="look" class="' + (this.tab === 'look' ? 'on' : '') + '">💡 Hình &amp; ánh sáng</button>' +
         '<button data-a="tab" data-v="layout" class="' + (this.tab === 'layout' ? 'on' : '') + '">📐 Bố cục</button>' +
-        '<button data-a="tab" data-v="gen" class="' + (this.tab === 'gen' ? 'on' : '') + '">🎲 Tự sinh</button>' +
+        '<button data-a="tab" data-v="gen" class="' + (this.tab === 'gen' ? 'on' : '') + '">' + (BR.CONFIG && BR.CONFIG.autoGen === false ? '📈 Đo bot' : '🎲 Tự sinh') + '</button>' +
         '<button data-a="tab" data-v="patch" class="' + (this.tab === 'patch' ? 'on' : '') + '">🧩 Mảng màu</button>' +
         '<button data-a="tab" data-v="text" class="' + (this.tab === 'text' ? 'on' : '') + '">📝 Chữ hướng dẫn</button>' +
         '<button data-a="close" class="x" title="Đóng">✕</button></div>';
@@ -853,6 +853,20 @@
       } catch (e) { h += '<br><span class="warn">Không đo được lan màu: ' + esc(e.message) + '</span>'; }
       return h;
     },
+    /* [BR playtest] Tự sinh đang TẠM TẮT (BR.CONFIG.autoGen === false): tab chỉ còn dự đoán D̂ + bot đo màn đang chơi (LevelGen.measureAsync) — không sửa gì. */
+    botOnlyHtml(def, t, P, g) {
+      let h = '<p class="note"><b>Tự sinh bố cục đang tạm tắt</b> ở bản này: mọi màn dùng đúng bố cục <b>gốc của Block Reveal!</b>. Tab này chỉ còn <b>bot đo màn</b> — bot chơi thử màn đang mở, không đổi gì.</p>';
+      h += '<div class="et-stat">Màn <b>' + this.n + '</b> · <span style="color:' + t.color + '">' + t.name + '</span> · độ khó thiết kế <b>' + def.difficulty + '</b>' +
+        '<br>Dự đoán D̂ (không chạy bot): ' + (P ? '<b>' + P.d.toFixed(0) + '</b> / 100 (D̂ ' + P.D.toFixed(3) + ', ô chờ dư ' + P.features.slack + ', ' + P.features.C + ' cột)' : '–') + '</div>';
+      h += '<div class="et-btns">' + (g.running ? '<button data-a="gstop" class="ghost">■ Dừng</button>' : '<button data-a="gmeasure" class="green">📈 Đo D★ màn ' + this.n + ' (bot)</button>') + '</div>';
+      h += '<div class="et-stat et-gprog">' + esc(g.msg || '') + '</div>';
+      if (g.curve) {
+        h += '<div class="et-stat"><b>Đường thua theo mức ẩu ε</b> (màn ' + g.curve.n + ')<br>' +
+          g.curve.m.curve.map((p) => 'ε ' + p.eps + ': <b>' + this.pct(p.fail) + '</b>').join(' · ') +
+          '<br>D★ <b>' + g.curve.m.Dstar.toFixed(3) + '</b> → d★ <b>' + g.curve.m.dstar.toFixed(0) + '</b>/100 (nhãn BR ' + g.curve.design + ')</div>';
+      }
+      return h + '<p class="note">Thang bot, chưa phải thang người chơi: luật ô chờ / xe nối của bản này theo BR nhưng bot không biết các cơ chế CF không có (ống, khoá, búa…). D★ = diện tích dưới đường thua theo ε.</p>';
+    },
     genHtml() {
       const G = BR.Game;
       if (!BR.LevelGen) return '<p class="note">Chưa nạp js/levelgen.js.</p>';
@@ -866,6 +880,7 @@
         try { g.pred = BR.LevelGen.predict(lay); } catch (e) { g.pred = null; }
       }
       const P = g.pred;
+      if (BR.CONFIG && BR.CONFIG.autoGen === false) return this.botOnlyHtml(def, t, P, g);
       let h = '<p class="note">Tự sinh lại bố cục xe của <b>màn ' + this.n + '</b> bằng thuật toán dựng ngược + leo đồi (tất định: cùng màn + cùng “hạt” → cùng kết quả). ' +
         'Mục tiêu lấy từ độ khó thiết kế của màn. Kết quả chỉ được lưu khi bấm <b>Áp dụng</b>, và có thể về bản tự tạo ở tab Xếp xe.</p>';
       h += '<div class="et-stat">Màn <b>' + this.n + '</b> · <span style="color:' + t.color + '">' + t.name + '</span> · độ khó thiết kế <b>' + def.difficulty + '</b>' +
@@ -935,7 +950,7 @@
       h += tbl(rep);
       h += '<div class="et-btns"><label>Cho phép ngắt <select data-p="cut">' + [['0', '0% (mọi xe tô trọn mảng)'], ['0.05', '5%'], ['0.08', '8% (mặc định)'], ['0.15', '15%'], ['0.3', '30%']]
         .map(([v, l]) => '<option value="' + v + '"' + (s.cut === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-        '<button data-a="psmooth" class="green">🧩 Làm mượt màn ' + this.n + '</button></div>';
+        (BR.CONFIG && BR.CONFIG.autoGen === false ? '<button disabled title="Tạm tắt ở bản BR: không tự dọn xe, bố cục là bản gốc của BR">🧩 Làm mượt (tạm tắt)</button></div>' : '<button data-a="psmooth" class="green">🧩 Làm mượt màn ' + this.n + '</button></div>');
       h += '<div class="et-stat">' + esc(s.msg || '') + '</div>';
       if (s.cand && s.forN === this.n) {
         const c = s.rep;
@@ -978,6 +993,10 @@
       } else s.msg = 'Đã áp dụng cho màn ' + this.n + ' (lưu trên máy; Xuất edits-data.js để đưa vào bản build).';
       s.cand = null;
       this.syncLevel(true);
+    },
+    genOff() { // [BR playtest] bấm nút tự sinh khi đang tắt
+      this.genState().msg = "Tự sinh bố cục đang TẠM TẮT ở bản Block Reveal! (màn = bố cục gốc của BR; chỉ còn bot đo). Bật lại: BR.CONFIG.autoGen = true trong js/br-levels.js.";
+      this.render();
     },
     genProgress(text) {
       const g = this.genState();
@@ -1403,6 +1422,8 @@
         BR.LevelEdit.resetLook(LAYOUT_KEYS);
         BR.Game.relayout();
         this.render();
+      } else if (BR.CONFIG && BR.CONFIG.autoGen === false && /^(psmooth|papply|gstart|bstart|bundo|gapply|saapply|sabatch|shapepreset)$/.test(a)) {
+        this.genOff(); // [BR playtest] tự sinh tạm tắt
       } else if (a === 'psmooth') this.patchSmooth();
       else if (a === 'papply') this.patchApply();
       else if (a === 'gstart') this.genStart();

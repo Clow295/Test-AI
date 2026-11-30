@@ -86,9 +86,11 @@ function replay(BR, layout, onStep) {
   const R = BR.Rules;
   let moves = layout.solution;
   if (!moves) moves = R.solve(layout).moves;
+  // (review Codex 2026-11-29: lần chạy lại bằng Rules.solve phát callback lần nữa → bước bị đếm đôi; nay đệm bước của từng lượt và chỉ phát lượt được chọn)
   const run = (mv, plain) => {
     const st = plain ? R.createState(layout) : newState(BR, layout);
     let steps = 0;
+    const buf = [];
     for (const m of mv) {
       if (st.status !== 'playing') break;
       const pre = onStep ? R.cloneState(st) : null;
@@ -96,15 +98,16 @@ function replay(BR, layout, onStep) {
       if (!ev) continue;
       if (!plain) after(BR, st);
       steps++;
-      if (onStep) onStep({ pre, move: m, post: st, index: steps - 1 });
+      if (onStep) buf.push({ pre, move: m, post: R.cloneState(st), index: steps - 1 });
     }
-    return { st, steps };
+    return { st, steps, buf };
   };
   let r = run(moves, false);
   if (r.st.status !== 'won' && layout.solution) {
     const sv = R.solve(layout);
     if (sv.ok) r = run(sv.moves, false);
   }
+  if (onStep) for (const e of r.buf) onStep(e);
   return { won: r.st.status === 'won', steps: r.steps, st: r.st };
 }
 

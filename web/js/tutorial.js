@@ -203,6 +203,28 @@
 
   // ---------- Kịch bản ----------
   const SCRIPTS = {
+    /* [BR playtest] màn 1 của Block Reveal! (TutorialManager, LevelData_0 — tutorial_steps.csv T01–T06): 6 bước kéo bằng tay, KHÔNG chữ, KHÔNG làm tối. Mỗi bước: xe đầu cột `col` (chỉ xe đó nhấc được),
+     * bàn tay kéo tới ô (x, y — y tính từ đáy) của BR nếu ô đó đang mở đúng màu, không thì tới giữa vùng mở của màu đó; thả lên tranh chỗ nào hợp lệ cũng được. */
+    br1: {
+      steps: [[0, 0, 0], [1, 5, 1], [0, 2, 2], [0, 3, 4], [1, 7, 3], [1, 3, 8]].map(([col, x, y]) => ({
+        kind: 'act',
+        dim: false,
+        enter(r) {
+          const id = (st().columns[col] || [])[0];
+          if (id == null || !Rl().canPlay(st(), id, false) || !Rl().groupIds(st(), id).some((q) => isOpen(blk(q).color))) return false;
+          const bd = st().board;
+          const i = y * bd.W + x;
+          r.v.a = id;
+          r.v.at = bd.open[i] && !bd.filled[i] && !bd.lock[i] && bd.colors[i] === blk(id).color ? i : midCell(openCells(blk(id).color));
+          return r.v.at != null;
+        },
+        pick: (r, id) => id === r.v.a,
+        drop: (r, id, zone) => zone === 'board',
+        focus: (r) => [{ block: r.v.a }, { cells: [r.v.at] }],
+        hand: (r) => ({ from: { block: r.v.a }, to: { cell: r.v.at } }),
+        text: '',
+      })),
+    },
     /* v0.9.180 đợt 6 — làm lại màn 1–21 (người chơi duyệt 2026-11-17; kế hoạch ../review-v0.9.180/level-redesign/tutorial-plan.md): màn có bài lấy từ CONFIG.tutorial.scripts (BR.tutScriptMap):
      * 1 chỉ bàn tay, 3 lan truyền, 4 cất xe (không bắt), 9 nắp ô 5 (lần đầu miễn phí), 13 nhắc ô chờ; xe "?" 5 / xích 7 chỉ màn giới thiệu (+ bàn tay ở 7); bỏ minh hoạ thua màn 3. */
 
@@ -766,6 +788,7 @@
     // Các màn có hướng dẫn (để báo người chơi khi xem lại), kể cả màn mở booster (v0.9.6)
     // (v0.9.180 đợt 6: màn có bài theo cấu hình — BR.tutScriptMap; trước gắn cứng 1, 2, 3. Horus.interDue không chen quảng cáo ngay trước các màn này)
     levels() {
+      if (BR.CONFIG.brParity && BR.BRFeatures) return BR.BRFeatures.levels(); // [BR playtest]
       const u = BR.Difficulty.unlock();
       const b = Object.values(BR.CONFIG.boosterUnlock || {}).filter((n) => n > 0);
       const s = Object.keys(BR.tutScriptMap ? BR.tutScriptMap() : {}).map(Number);

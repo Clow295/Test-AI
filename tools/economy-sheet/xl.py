@@ -1,5 +1,6 @@
 """Tiny styling helpers; palette copied from FairShot_Economy_Monetization.xlsx ('Hệ thống monet hiện tại')."""
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 
 FILL = {"title": "A4C2F4", "head": "C9DAF8", "input": "FFF2CC", "calc": "B7E1CD", "val": "FCE8B2", "bundle": "F6F8F9", "warn": "F4CCCC"}
 _thin = Side(style="thin", color="999999")
@@ -45,5 +46,5 @@ def banner(ws, row, label, last_col="R"):
 
 def header_row(ws, row, labels, start_col=1, height=32):
     for i, lab in enumerate(labels):
-        put(ws, f"{chr(64 + start_col + i)}{row}", lab, "head", wrap=True)
+        put(ws, f"{get_column_letter(start_col + i)}{row}", lab, "head", wrap=True)
     ws.row_dimensions[row].height = height

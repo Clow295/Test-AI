@@ -904,8 +904,9 @@ function* generation(nOrDef, opts) {
 BR.LevelGen = {
   version: 1, DEFAULTS, specFor, loss,
   check: (layout, def) => checkLayout(BR, layout, def),
-  generateSync: (n, opts) => drain(generation(n, opts), opts && opts.cancel),
-  generate: (n, opts, onProgress) => sliced(generation(n, opts), opts && opts.cancel, onProgress),
+  // [BR playtest] tự sinh tạm tắt (BR.CONFIG.autoGen === false); đo / dự đoán / kiểm bên dưới vẫn chạy
+  generateSync: (n, opts) => { if (BR.CONFIG && BR.CONFIG.autoGen === false && !(opts && opts.allowGen)) throw new Error("[BR] Tự sinh bố cục đang TẠM TẮT ở bản Block Reveal! (màn = bố cục gốc của BR; chỉ còn bot đo). Bật lại: BR.CONFIG.autoGen = true trong js/br-levels.js."); return drain(generation(n, opts), opts && opts.cancel); },
+  generate: (n, opts, onProgress) => (BR.CONFIG && BR.CONFIG.autoGen === false && !(opts && opts.allowGen)) ? Promise.reject(new Error("[BR] Tự sinh bố cục đang TẠM TẮT ở bản Block Reveal! (màn = bố cục gốc của BR; chỉ còn bot đo). Bật lại: BR.CONFIG.autoGen = true trong js/br-levels.js.")) : sliced(generation(n, opts), opts && opts.cancel, onProgress),
   evaluate: (layout, kinds) => {
     if (Array.isArray(kinds)) { const ks = {}; kinds.forEach(k => { ks[k] = { half: 0.03 }; }); kinds = ks; }
     return drain(evaluateLayout(BR, layout, { kinds: kinds || { casual: {}, smart: {}, human: {}, spam: {} } }));

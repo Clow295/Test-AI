@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "query_id": "033576bb9cee",
+  "result": {
+    "answer": "The full standalone teardown articles are not present as independent source files in this notebook. However, their official teardown cards and summary texts are directly documented in the \"Shop Teardowns\" section of **Balance for 1,000 Levels: What the Sine Formulas Actually Draw** (by Michael Khripin / New Perk) [1, 2]. \n\nBelow are the **3 short verbatim supporting excerpts** from that source, followed by the distinction between the original text and the analytical inferences.\n\n---\n\n### Verbatim Excerpts from New Perk Shop Teardowns\n\n1. **Match Factory's Shop: Royal Match, Divided by 10**\n   > *\"Royal Match's coin ladder divided by 10, broken in euros: a €9.99 pack with no bonus, sold right under a €9.99 bundle that has the same coins plus 6 boosters.\"* [1]\n\n2. **What's Wrong With Yarn Loop's Game Shop?**\n   > *\"Yarn Loop copies Pixel Flow's shop, flaws included: Pack 3 gives the same 556 coins/€ as Pack 2, and the €22.99 Mega Bundle drops to ×1.11 value from the Big Bundle's ×1.28.\"* [2]\n\n3. **What's Wrong with Cake Sort's Game Shop?**\n   > *\"Cake Sort's coin ladder climbs cleanly to a 2.98 value index, but the Starter Pack has no urgency, VIP is missing from the shop and Ultra is exactly 2× Super for 2× the price.\"* [2]\n\n---\n\n### Distinguishing Original Text from Design Inferences\n\n*   **Original Text (The Explicit Source Facts):**\n    *   In *Match Factory*, a standalone coin pack (€9.99) had zero bonus coins and was placed directly beneath a bundle at the exact same price point (€9.99) containing identical coin quantities plus 6 boosters [1].\n    *   In *Yarn Loop*, Pack 3 failed to improve the exchange rate over Pack 2 (both giving 556 coins/€), and the larger Mega Bundle (€22.99) degraded in value multiplier (down to \\\\(\\times 1.11\\\\)) compared to the smaller Big Bundle (\\\\(\\times 1.28\\\\)) [2].\n    *   In *Cake Sort*, the coin progression ladder climbed up to a 2.98 value index, while the Ultra bundle was priced at exactly double the Super bundle for double the items [2].\n*   **Design Inferences (What this means for shop architecture):**\n    *   *Conditional Dominance:* Offering a bundle at the same price as a standalone coin pack with identical coins plus extra boosters completely cannibalizes the standalone SKU, making the purchase of pure coins irrational.\n    *   *Broken Value Ladders:* Failing to increase the coin-per-currency unit between tiers (Pack 2 vs. Pack 3) or reducing the relative value index on higher-priced bundles removes the incentive for upsells and confuses price anchoring.\n    *   *Volume Discounting:* Linear scaling (e.g., \\\\(2\\times\\\\) price for \\\\(2\\times\\\\) contents) fails to reward higher basket sizes, as players expect a rising efficiency curve across higher denominations.\n\n---\n\n💡 *If you'd like, we can map your planned shop SKUs into a comparative grid to check whether any coin packs or bundles accidentally suffer from these same conditional dominance or value-ladder flaws.*",
+    "question": "Use ONLY original New Perk shop teardown sources: What's Wrong with Cake Sort's Game Shop?, Match Factory's Shop: Royal Match, Divided by 10, What's Wrong With Yarn Loop's Game Shop? Give 3 short verbatim supporting excerpts (with source citation markers) about pack value progression and same-price bundle/coin comparisons. Distinguish original text from your inference. Do not use prior generated economy reports or internal project sheets. If excerpts cannot be retrieved say so; no invented benchmarks.",
+    "conversation_id": "a012425d-6238-496a-82e0-7e18b75ac85e",
+    "sources_used": [
+      "f4642b45-598d-4328-a044-1b1485ab52df"
+    ],
+    "citations": {
+      "1": "f4642b45-598d-4328-a044-1b1485ab52df",
+      "2": "f4642b45-598d-4328-a044-1b1485ab52df"
+    },
+    "references": [
+      {
+        "source_id": "f4642b45-598d-4328-a044-1b1485ab52df",
+        "citation_number": 1,
+        "cited_text": "Download the sample Michael Khripin has spent 25+ years in online games: LiveOps, monetization and\nproduction, including Wargaming R&D and LiveOps on Hero Wars Mobile at Nexters.\nAuthor of Game Shops: Ultimate Guidelines. Runs New Perk, a game shop and LiveOps\nconsultancy. More articles SHOP TEARDOWNS October 25, 2026 Match Factory's Shop: Royal\nMatch, Divided by 10 Royal Match's coin ladder divided by\n10, broken in euros: a €9.99 pack with\nno bonus, sold right under a €9.99\nbundle that has the same coins plus 6\nboosters."
+      },
+      {
+        "source_id": "f4642b45-598d-4328-a044-1b1485ab52df",
+        "citation_number": 2,
+        "cited_text": "SHOP TEARDOWNS April 16, 2026 What's Wrong With Yarn\nLoop's Game Shop? Yarn Loop copies Pixel Flow's shop,\nflaws included: Pack 3 gives the same\n556 coins/€ as Pack 2, and the €22.99\nMega Bundle drops to ×1.11 value from\nthe Big Bundle's ×1.28. Read the teardown → Read the teardown → SHOP TEARDOWNS April 7, 2026 What's Wrong with Cake\nSort's Game Shop? Cake Sort's coin ladder climbs cleanly\nto a 2.98 value index, but the Starter\nPack has no urgency, VIP is missing\nfrom the shop and Ultra is exactly 2×\nSuper for 2× the price."
+      }
+    ]
+  },
+  "error": null,
+  "error_details": null
+}

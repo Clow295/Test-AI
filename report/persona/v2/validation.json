@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "regression": {
+    "groups": 10,
+    "pass": true,
+    "parityTrials": 300
+  },
+  "determinism": {
+    "pass": true,
+    "levels": [
+      31,
+      35
+    ],
+    "runs": 2,
+    "persona": "P06_explorer"
+  },
+  "baseline": {
+    "attempts": 63191,
+    "oos": 4269,
+    "terminalFail": 2392,
+    "firstAttemptWithReviveWin": 1123,
+    "guard": 0,
+    "noMove": 0,
+    "errors": 0,
+    "runs": 60,
+    "personas": 17,
+    "elapsedMs": 172019,
+    "sourceFingerprint": "98fca8d0c68a8d7e80846d96381e3e5a1969da7ac5963b727b8b4f6fd1e87e69",
+    "sourceHashMismatches": []
+  },
+  "limitations": [
+    "Timing, churn, emotion and action seconds are [GT]",
+    "No purchase/NoAds/paid offers; boosters/tutorial forced gestures not modeled",
+    "P14 simulated between attempts; resume checked separately"
+  ],
+  "pureDifficulty": {
+    "trials": 80000,
+    "validTrials": 80000,
+    "guard": 0,
+    "noMove": 0,
+    "errors": 0,
+    "modes": 4,
+    "levels": 100,
+    "nPerModeLevel": 200,
+    "elapsedMs": 227284,
+    "targetComparison": {
+      "overlaps-target": 36,
+      "below-target": 60,
+      "not-applicable": 2,
+      "above-target": 2
+    },
+    "aboveTargetLevels": [
+      43,
+      65
+    ],
+    "sourceHashMismatches": []
+  },
+  "resume": {
+    "tests": 800,
+    "ok": 800,
+    "nullTamper": {
+      "tried": 1000,
+      "nulled": 1000,
+      "threw": 0
+    },
+    "sigUnstable": 0,
+    "states": {
+      "playing": 355,
+      "failedBoard": 57,
+      "afterRevive": 31,
+      "won": 357
+    }
+  },
+  "gameRepositoryUnchangedSinceRun": true,
+  "sourceFingerprint": "98fca8d0c68a8d7e80846d96381e3e5a1969da7ac5963b727b8b4f6fd1e87e69",
+  "validatedAt": "2026-11-28T19:56:30.236Z"
+}

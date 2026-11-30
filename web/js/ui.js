@@ -727,7 +727,7 @@
       const tab = document.querySelector('#nav [data-tab="coll"]');
       if (tab) this.collBadge(); // (v0.9.180 + còn trang đủ tranh chưa nhận thưởng; trước: chỉ khi chưa mở sổ lần nào)
       // (v0.9.180 đợt 6: giới thiệu sổ lúc về Home sau khi đủ trang 1 — thắng màn 9, CONFIG.ftue; về Home sớm hơn bằng Settings → Quit thì chưa giới thiệu)
-      if (d.collIntro || !this.collComplete(1)) return;
+      if (BR.CONFIG.brParity || d.collIntro || !this.collComplete(1)) return; // [BR playtest] BR không có bảng giới thiệu sổ
       clearTimeout(this.collIntroT);
       this.collIntroT = setTimeout(() => {
         if (d.collIntro || !this.homeOn || this.shopOn || this.collOn || this.buyEl || !this.overlay.classList.contains('hidden')) return;
@@ -1248,6 +1248,7 @@
     refreshRevive() {
       const t = this.overlay.querySelector('.rv-time');
       if (!t) return;
+      if (BR.CONFIG.brParity) { t.style.display = 'none'; return; } // [BR playtest] End Game Offer không có đồng hồ
       const s = Math.ceil(BR.Horus.failOfferLeft(Date.now(), false) / 1000);
       const text = Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
       if (t.textContent !== text) t.textContent = text;
@@ -1398,6 +1399,7 @@
      * — thanh tiến trình "còn x level nữa mở thứ mới" của video màn thắng tham khảo): mốc = màn mở booster mới (CONFIG.boosterUnlock) hoặc cơ chế mới (Difficulty.unlock — màn giới thiệu);
      * đoạn = từ mốc trước (màn 1 nếu chưa có) tới mốc kế: thắng màn n → đã qua n − from + 1 / to − from màn (đầy = màn kế mở thứ mới). Qua mốc cuối: không có thanh (null) */
     nextUnlock(n) {
+      if (BR.CONFIG.brParity) return null; // [BR playtest] BR không có thanh Next Unlock
       const at = [];
       // v0.9.180 đợt 8 (người chơi: "các thanh next unlock này, chỉ làm cho mechanic ở dưới và trên tranh thôi, không làm cho booster"): chỉ mốc cơ chế mới, bỏ mốc booster
       const bu = {};
@@ -1937,13 +1939,13 @@
       // buy no ads pack/no ads ở setting trong màn hình chơi"): thẻ thứ hai = Mini Pack (cùng cỡ thẻ Special); không còn No Ads Pack (→ nút trong Settings màn chơi) và gói khởi đầu ở đây.
       // Mọi gói ở đây mua xong là hồi sinh luôn ("Free Play On" — Horus.buyRevive)
       const MB = C.bundles.find((b) => b.id === 'mini');
-      if (can && MB) slides.push(Packs.oldCard('mini', 'data-a="mini" data-action="mini"', 'data-p="bundle" data-id="mini"', false, 'Buy the Mini Pack', '', Packs.freeOn()));
+      if (can && MB && !BR.CONFIG.brParity) slides.push(Packs.oldCard('mini', 'data-a="mini" data-action="mini"', 'data-p="bundle" data-id="mini"', false, 'Buy the Mini Pack', '', Packs.freeOn()));
       if (slides.length && BR.Track) BR.Track.iapShow({ placement: 'fail_popup', trigger: 'popup', show_type: 'pack', skus: [left > 0 ? F.sku : null, can && MB ? MB.sku : null].filter(Boolean) }); // v0.9.180 đợt 8 tracking: băng chuyền gói ở bảng Out of space
       const row = slides.length ? '<div class="rv-row"><div class="rv-view"><div class="rv-track">' + slides.map((x) => '<div class="rv-slide">' + x + '</div>').join('') + '</div></div>' +
         (slides.length > 1 ? '<div class="rv-dots">' + slides.map((x, k) => '<i' + (k ? '' : ' class="on"') + '></i>').join('') + '</div>' : '') + '</div>' : '';
       // v0.9.80 (người chơi: "Hồi sinh mỗi lần cho +1 slot thôi… từ lần 2 trở đi revive tốn 1800 xu"): ảnh lần 2+ = nút xanh "+1 slot" như lần 1, nút đỏ "1,800" (trước v0.9.80: "+3 slots")
       // v0.9.181 đợt monet (D552, sheet › Pre lose: "trả 900 xu để revive thêm 1 ô (áp dụng cho mọi lần)"): CONFIG.revive.cost = 900 = continueCost → lần nào cũng ảnh lần 1 ("900"); out-of-space-2 chỉ còn dùng khi cost > continueCost
-      const art = o.cost > BR.CONFIG.continueCost ? 'out-of-space-2' : 'out-of-space';
+      const art = BR.CONFIG.brParity ? (o.cost === BR.CONFIG.continueCost ? 'out-of-space' : 'out-of-space-br2') : o.cost > BR.CONFIG.continueCost ? 'out-of-space-2' : 'out-of-space'; // [BR playtest] br2 = ảnh tạm "1,900" (assets/fail/out-of-space-br2.png)
       this.show(
         '<div class="fl-panel' + (row ? ' rv-up' : '') + '" data-art="' + art + '"><img class="fl-art" src="assets/fail/' + art + '.png" alt="" draggable="false"><h2 class="sr">Out of space</h2>' +
           '<button class="fl-hit x" data-action="close" aria-label="Give up"></button>' +
