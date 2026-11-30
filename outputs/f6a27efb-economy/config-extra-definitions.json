@@ -1,0 +1,614 @@
+[
+  {
+    "file": "js/difficulty-data.js",
+    "variable": "BR.DIFFICULTY_DATA",
+    "group": "Độ khó và tiến trình level",
+    "description": "Bảng author mặc định: ngưỡng tier, mốc mechanic, luật pacing, scoring, tierGen và điểm độ khó từng màn; có thể bị bản chỉnh local ghi đè."
+  },
+  {
+    "file": "js/difficulty.js",
+    "variable": "RULES_DEFAULT",
+    "group": "Độ khó / fallback và mẫu công cụ",
+    "description": "Luật fallback khi dữ liệu author thiếu trường; không dùng thay cho difficulty-data đang có."
+  },
+  {
+    "file": "js/difficulty.js",
+    "variable": "SCORING_DEFAULT",
+    "group": "Độ khó / fallback và mẫu công cụ",
+    "description": "Trọng số chấm điểm thành phần màn trong công cụ, không phải xác suất thắng người thật."
+  },
+  {
+    "file": "js/difficulty.js",
+    "variable": "TEMPLATES",
+    "group": "Độ khó / fallback và mẫu công cụ",
+    "description": "Tên, mô tả và defaults các mẫu đường cong; bỏ hàm f khi trích JSON."
+  },
+  {
+    "file": "js/difficulty.js",
+    "variable": "MECHANICS",
+    "group": "Độ khó / fallback và mẫu công cụ",
+    "description": "Metadata hiển thị các mechanic theo thứ tự giới thiệu, không thay cho unlock trong data."
+  },
+  {
+    "file": "js/difficulty.js",
+    "variable": "TUT_VALUE",
+    "group": "Độ khó / fallback và mẫu công cụ",
+    "description": "Điểm hiển thị cố định của màn hướng dẫn.",
+    "unit": "điểm 0–100"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "LOOK_DEFAULT",
+    "group": "Giao diện / camera và ánh sáng",
+    "description": "Bộ góc nhìn, bố cục, scale và ánh sáng mặc định; LevelEdit.look có thể ghi đè."
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "HUD_FRAC",
+    "group": "Giao diện / chất lượng render",
+    "description": "Tỷ phần khung dành cho HUD.",
+    "unit": "tỷ lệ"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "QUALITY",
+    "group": "Giao diện / chất lượng render",
+    "description": "Preset chất lượng: độ phân giải và bóng đổ."
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "MAX_PIXELS",
+    "group": "Giao diện / chất lượng render",
+    "description": "Trần số điểm ảnh canvas để hạn chế tải thiết bị.",
+    "unit": "pixel"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "GEM_GAIN",
+    "group": "Giao diện / chất lượng render",
+    "description": "Hệ số sáng mặt gem.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "GEM_LIFT",
+    "group": "Giao diện / chất lượng render",
+    "description": "Mức nâng sáng mặt gem.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "GEM_TINT",
+    "group": "Giao diện / chất lượng render",
+    "description": "Tỷ lệ lớp sáng theo màu gem.",
+    "unit": "tỷ lệ"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "GEM_GLAZE",
+    "group": "Giao diện / chất lượng render",
+    "description": "Lớp sáng tối thiểu cho màu gem tối.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "GEM_KNEE",
+    "group": "Giao diện / chất lượng render",
+    "description": "Ngưỡng nén sáng mặt gem.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "VAC_GAIN",
+    "group": "Giao diện / chất lượng render",
+    "description": "Hệ số sáng máy hút.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "VAC_LIFT",
+    "group": "Giao diện / chất lượng render",
+    "description": "Mức nâng sáng máy hút.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "VAC_GLAZE",
+    "group": "Giao diện / chất lượng render",
+    "description": "Lớp sáng máy hút.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "VAC_PARTS",
+    "group": "Giao diện / chất lượng render",
+    "description": "Độ sáng vòi, dây, bánh máy hút.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-core.js",
+    "variable": "CRATE_BADGE",
+    "group": "Giao diện / chất lượng render",
+    "description": "Cỡ huy hiệu trên thùng.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/edits-data.js",
+    "variable": "BR.EDITS_DATA.look",
+    "group": "Giao diện / chỉnh tay trong bản build",
+    "description": "Bộ override camera/bố cục/ánh sáng đã author trong bản build; ưu tiên hơn LOOK_DEFAULT khi có dữ liệu."
+  },
+  {
+    "file": "js/edits-data.js",
+    "variable": "BR.EDITS_DATA.rev",
+    "group": "Giao diện / chỉnh tay trong bản build",
+    "description": "Revision bản chỉnh tay, dùng phát hiện cập nhật dữ liệu đi kèm game."
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "SFX_LEVEL",
+    "group": "Âm thanh",
+    "description": "Âm lượng chung hiệu ứng khi thanh Sound ở100%.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "HARD_VOL",
+    "group": "Âm thanh",
+    "description": "Âm lượng còi thông báo Hard mỗi sóng.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "SUPER_VOL",
+    "group": "Âm thanh",
+    "description": "Âm lượng còi thông báo Super Hard mỗi sóng.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "SORT_LOW",
+    "group": "Âm thanh",
+    "description": "Nốt MIDI gốc của chuỗi sort.",
+    "unit": "MIDI"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "SORT_TOP",
+    "group": "Âm thanh",
+    "description": "Giới hạn bước tăng cao độ sort.",
+    "unit": "bậc"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "GEM_NOTE",
+    "group": "Âm thanh",
+    "description": "Nốt gốc tiếng gem.",
+    "unit": "MIDI"
+  },
+  {
+    "file": "js/audio.js",
+    "variable": "SFX_VOL",
+    "group": "Âm thanh",
+    "description": "Âm lượng tương đối từng hiệu ứng đã cắt từ video.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/i18n.js",
+    "variable": "LANGS",
+    "group": "Ngôn ngữ",
+    "description": "Danh sách mã/tên và thứ tự ngôn ngữ hiện trong Settings."
+  },
+  {
+    "file": "js/haptic.js",
+    "variable": "GAP",
+    "group": "Rung phản hồi",
+    "description": "Khoảng cách tối thiểu giữa hai lần rung đơn.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/haptic.js",
+    "variable": "P",
+    "group": "Rung phản hồi",
+    "description": "Độ dài và pattern rung theo sự kiện; mảng xen kẽ rung/nghỉ.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/queue-view.js",
+    "variable": "PAN",
+    "group": "Booster / xem hàng xe",
+    "description": "Thời gian camera lia khi mở/đóng chế độ chọn xe.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/drag.js",
+    "variable": "DRAG_Z",
+    "group": "Tương tác kéo xe",
+    "description": "Độ cao xe khi cầm trên tay.",
+    "unit": "đơn vị thế giới"
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "MAX_ASPECT",
+    "group": "Giao diện / khung màn hình",
+    "description": "Tỷ lệ khung game điện thoại tối đa."
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "WIDE_ASPECT",
+    "group": "Giao diện / khung màn hình",
+    "description": "Tỷ lệ cảnh3D tối đa trên màn hình rộng."
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "UI_MIN",
+    "group": "Giao diện / khung màn hình",
+    "description": "Chiều rộng tối thiểu cột giao diện màn lớn.",
+    "unit": "điểm"
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "COL",
+    "group": "Giao diện / khung màn hình",
+    "description": "Tỷ lệ cột theo chiều cao fallback, CONFIG.look.uiColumn ghi đè."
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "COL_FROM",
+    "group": "Giao diện / khung màn hình",
+    "description": "Ngưỡng tỷ lệ bắt đầu dùng cột giao diện fallback."
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "PHONE_MAX",
+    "group": "Giao diện / khung màn hình",
+    "description": "Ngưỡng phân biệt điện thoại/máy tính bảng.",
+    "unit": "điểm"
+  },
+  {
+    "file": "js/screen-fit.js",
+    "variable": "TINT",
+    "group": "Giao diện / khung màn hình",
+    "description": "Màu nền/tint theo trạng thái UI."
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "QUEUE_STAGGER",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Trễ thêm mỗi hàng khi xe dồn.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "QUEUE_DRIVE",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Thời gian xe chạy lên một hàng.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "SLOT_RESIZE",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Thời gian thu nhỏ/trượt khi thêm ô hồi sinh cùng hàng.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "LID_OPEN",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Thời gian lật nắp kính xe.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "SHELF_LOW",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Vị trí tầng thấp của kệ xe.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "SHELF_FLASH",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Thời gian hiệu ứng kệ.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "VIEW_ROWS",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Số hàng hiện trong cảnh xem hàng xe.",
+    "unit": "hàng"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "DUSK",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Độ sáng xe ở ranh giới hàng6.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "NIGHT",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Độ sáng xe sau hàng6.",
+    "unit": "hệ số"
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "SPRITE_LABEL",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Vị trí/cỡ nhãn số trên sprite xe."
+  },
+  {
+    "file": "js/render-pieces.js",
+    "variable": "SPRITE_MYSTERY",
+    "group": "Giao diện / hàng xe và animation",
+    "description": "Vị trí/cỡ dấu hỏi trên xeẩn."
+  },
+  {
+    "file": "js/fx.js",
+    "variable": "FW_GAP",
+    "group": "Hiệu ứng thắng màn",
+    "description": "Khoảng cách giữa hai quả pháo.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/fx.js",
+    "variable": "FW_COLORS",
+    "group": "Hiệu ứng thắng màn",
+    "description": "Bảng màu pháo hoa."
+  },
+  {
+    "file": "js/fx.js",
+    "variable": "FW_SPOTS",
+    "group": "Hiệu ứng thắng màn",
+    "description": "Vị trí pháo hoa trên màn hình.",
+    "unit": "%"
+  },
+  {
+    "file": "js/fx.js",
+    "variable": "CRYSTAL",
+    "group": "Hiệu ứng thắng màn",
+    "description": "Bảng màu hiệu ứng tinh thể."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "SNAP_SAME",
+    "group": "Xử lý màu và tranh",
+    "description": "Ngưỡng hai màu tranh được coi là trùng nhau."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "SNAP_ALT",
+    "group": "Xử lý màu và tranh",
+    "description": "Sai lệch tối đa cho màu game thay thế màu tranh."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "SNAP_DETAIL",
+    "group": "Xử lý màu và tranh",
+    "description": "Trọng số giữ chi tiết so với độ lệch màu."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "SHOWN_GAP",
+    "group": "Xử lý màu và tranh",
+    "description": "Khoảng cách màu tối thiểu giữa các màu hiển thị."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "TILE_GAP",
+    "group": "Xử lý màu và tranh",
+    "description": "Khoảng cách màu tối thiểu với nền ô trống."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "OWN_GAP",
+    "group": "Xử lý màu và tranh",
+    "description": "Khoảng cách với họ màu riêng."
+  },
+  {
+    "file": "js/levels.js",
+    "variable": "QUICK_MIN_CELLS",
+    "group": "Xử lý màu và tranh",
+    "description": "Số ô tối thiểu cho vùng quick boxes.",
+    "unit": "ô"
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "HAND_T",
+    "group": "Hướng dẫn",
+    "description": "Chu kỳ bàn tay hướng dẫn kéo.",
+    "unit": "giây"
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "BLINK_HZ",
+    "group": "Hướng dẫn",
+    "description": "Tần số chớp trong bài số ô trên xe.",
+    "unit": "Hz"
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "HAND",
+    "group": "Hướng dẫn",
+    "description": "Thông số hình/vị trí bàn tay hướng dẫn."
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "HAND_INK",
+    "group": "Hướng dẫn",
+    "description": "Màu nét bàn tay."
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "SCRIPTS",
+    "group": "Hướng dẫn",
+    "description": "Kịch bản hướng dẫn từng bước theo màn; dữ liệu nội dung, không phải config economy."
+  },
+  {
+    "file": "js/tutorial.js",
+    "variable": "BOOSTER_SCRIPTS",
+    "group": "Hướng dẫn",
+    "description": "Kịch bản giới thiệu từng booster; dữ liệu nội dung."
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "ART",
+    "group": "Loading",
+    "description": "Kích thước ảnh loading và tọa độ đỉnh gem.",
+    "unit": "pixel"
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "LOGO",
+    "group": "Loading",
+    "description": "Tỷ lệ/logo loading."
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "RAMP_MS",
+    "group": "Loading",
+    "description": "Nhịp tiến độ khi game đang chuẩn bị.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "FINISH_MS",
+    "group": "Loading",
+    "description": "Thời gian thanh chạy nốt100%.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "HOLD_MS",
+    "group": "Loading",
+    "description": "Thời gian giữ ở100%.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "FADE_MS",
+    "group": "Loading",
+    "description": "Thời gian mờ màn loading.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/boot-loading.js",
+    "variable": "G",
+    "group": "Loading",
+    "description": "Hình học vị trí thanh/gem loading.",
+    "unit": "tỷ lệ"
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "DEFAULT_BANDS",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Dải lose mục tiêu và tolerance theo điểm độ khó; chỉ công cụ calibrate."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "HUMAN_EPS",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Mức epsilon của bot human dùng trong công cụ; không đại diện đo người thật."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "DEFAULTS",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Ngân sách/search mặc định của công cụ tạo level."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "P",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Tham số đường pacing tính bằng công cụ, không trực tiếp là config kinh tế."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "MODEL",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Hệ số mô hình dự báo độ khó trong công cụ; cần ghi nguồn và giới hạn."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "KNOBS",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Danh sách knob công cụ cho phép tinh chỉnh."
+  },
+  {
+    "file": "js/levelgen.js",
+    "variable": "HARDER_SIGN",
+    "group": "Công cụ tạo level / hiệu chỉnh",
+    "description": "Hướng tăng độ khó kỳ vọng của từng knob."
+  },
+  {
+    "file": "js/level-json.js",
+    "variable": "MAX_SIDE",
+    "group": "Level online / giới hạn dữ liệu",
+    "description": "Cạnh tranh tối đa được chấp nhận.",
+    "unit": "ô"
+  },
+  {
+    "file": "js/level-json.js",
+    "variable": "MAX_COLS",
+    "group": "Level online / giới hạn dữ liệu",
+    "description": "Số cột xe tối đa được chấp nhận.",
+    "unit": "cột"
+  },
+  {
+    "file": "js/level-json.js",
+    "variable": "MAX_CARTS",
+    "group": "Level online / giới hạn dữ liệu",
+    "description": "Số xe tối đa được chấp nhận.",
+    "unit": "xe"
+  },
+  {
+    "file": "js/level-json.js",
+    "variable": "FORMAT",
+    "group": "Level online / giới hạn dữ liệu",
+    "description": "Phiên bản schema levelJSON."
+  },
+  {
+    "file": "js/horus.js",
+    "variable": "AD_WAIT_MS",
+    "group": "Quảng cáo / kỹ thuật hiển thị",
+    "description": "Chờ tối đa khi bấm lúc quảng cáo đang tải.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/horus.js",
+    "variable": "AD_LIGHT_MS",
+    "group": "Quảng cáo / kỹ thuật hiển thị",
+    "description": "Timeout trả lại render buffer khi quảng cáo quá lâu.",
+    "unit": "ms"
+  },
+  {
+    "file": "js/horus.js",
+    "variable": "NOADS_OFFER",
+    "group": "Quảng cáo / kỹ thuật hiển thị",
+    "description": "Định danh/once của offer NoAds nội bộ; bỏ hàm when khi trích JSON."
+  },
+  {
+    "file": "js/tracking.js",
+    "variable": "MAX_NAME",
+    "group": "Telemetry / giới hạn",
+    "description": "Giới hạn độ dài tên sự kiện.",
+    "unit": "ký tự"
+  },
+  {
+    "file": "js/tracking.js",
+    "variable": "MAX_STR",
+    "group": "Telemetry / giới hạn",
+    "description": "Giới hạn độ dài giá trị chuỗi.",
+    "unit": "ký tự"
+  },
+  {
+    "file": "js/tracking.js",
+    "variable": "MAX_PARAMS",
+    "group": "Telemetry / giới hạn",
+    "description": "Giới hạn số tham số mỗi sự kiện.",
+    "unit": "tham số"
+  }
+]

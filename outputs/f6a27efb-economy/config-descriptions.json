@@ -1,0 +1,1951 @@
+{
+  "version": {
+    "description": "Nhãn phiên bản web của game."
+  },
+  "saveKey": {
+    "description": "Khóa lưu tiến trình trong localStorage."
+  },
+  "saveVersion": {
+    "description": "Phiên bản cấu trúc bản lưu.",
+    "unit": "phiên bản"
+  },
+  "openRows": {
+    "description": "Số hàng đáy mở sẵn khi vào màn.",
+    "unit": "hàng"
+  },
+  "slotCount": {
+    "description": "Số ô chờ dùng tạo màn/lời giải; khác số ô mở lúc chơi.",
+    "unit": "ô"
+  },
+  "openSlots": {
+    "description": "Số ô chờ mở sẵn lúc chơi.",
+    "unit": "ô"
+  },
+  "maxSlots": {
+    "description": "Trần ô cơ sở, không tính ô thêm qua revive.",
+    "unit": "ô"
+  },
+  "fullSlotsLose": {
+    "description": "Thua ngay khi ô chờ vừa đầy khi bật."
+  },
+  "diagonal": {
+    "description": "Gộp ô cùng màu chạm chéo vào một vùng khi bật."
+  },
+  "autoJump": {
+    "description": "Cho gem dư lan sang vùng cùng màu có đường nối trước khi vào ô chờ."
+  },
+  "autoSortMinCarts": {
+    "description": "Số xe tối thiểu của màn để bật tự sort cuối màn.",
+    "unit": "xe"
+  },
+  "coinsPerWin": {
+    "description": "Gold thưởng thắng màn thường.",
+    "unit": "Gold"
+  },
+  "coinsHard": {
+    "description": "Gold thưởng thắng Hard.",
+    "unit": "Gold"
+  },
+  "coinsSuper": {
+    "description": "Gold thưởng thắng Super Hard.",
+    "unit": "Gold"
+  },
+  "continueCost": {
+    "description": "Giá mở thêm ô để tiếp tục sau thất bại.",
+    "unit": "Gold/lần"
+  },
+  "webPaySheet": {
+    "description": "Cho bảng thanh toán web khi chạy web."
+  },
+  "privacyUrl": {
+    "description": "Đường dẫn chính sách quyền riêng tư."
+  },
+  "startCoins": {
+    "description": "Gold cấp một lần cho bản lưu mới.",
+    "unit": "Gold"
+  },
+  "shopCards": {
+    "description": "Kiểu thẻ shop: art dùng ảnh, compact dùng HTML gọn."
+  },
+  "boosterGift": {
+    "description": "Tồn kho tối thiểu khi mở booster; lấy max(tồn kho, giá trị), không cộng thêm.",
+    "unit": "lượt"
+  },
+  "defaultSpeed": {
+    "description": "Chỉ số preset fillSpeeds mặc định, tính từ 0.",
+    "unit": "index"
+  },
+  "previewDefault": {
+    "description": "Mặc định xem trước kết quả thả xe sau đoạn đầu."
+  },
+  "previewLevels": {
+    "description": "Tới màn này luôn bật xem trước.",
+    "unit": "level"
+  },
+  "pictureColorExact": {
+    "description": "Ngưỡng OKLab để dùng màu bảng thay màu gốc; 0 dùng quy màu cũ.",
+    "unit": "khoảng cách OKLab"
+  },
+  "pictureSquare": {
+    "description": "Thêm nền để tranh ngang thành vuông, không cắt nội dung."
+  },
+  "smallPicturesUpTo": {
+    "description": "Màn cuối được thu nhỏ tranh đầu game; 0 tắt.",
+    "unit": "level"
+  },
+  "tutorialShrink": {
+    "description": "Cho phép thu nhỏ tranh hướng dẫn."
+  },
+  "pictureMinRegion": {
+    "description": "Ngưỡng vùng nhỏ trong xử lý tranh; 0 giữ tất cả.",
+    "unit": "ô"
+  },
+  "keepDetails": {
+    "description": "Số chi tiết nhỏ tương phản rõ tối đa được giữ khi gộp vùng nhỏ.",
+    "unit": "chi tiết"
+  },
+  "paletteExtraFrom": {
+    "description": "Màn bắt đầu dùng paletteExtra.",
+    "unit": "level"
+  },
+  "shownGapUpTo": {
+    "description": "Tới màn này màu vẽ được đẩy cách nhau để dễ phân biệt.",
+    "unit": "level"
+  },
+  "devTools": {
+    "description": "Bật công cụ chọn màn và thống kê phát triển."
+  },
+  "slotGhosts": {
+    "description": "Bóng xe mờ ở ô chờ khi kéo; 0 đang tắt."
+  },
+  "levelLoop.end": {
+    "description": "Màn cuối bộ trước khi lặp.",
+    "unit": "level"
+  },
+  "levelLoop.start": {
+    "description": "Màn bắt đầu vòng lặp sau end.",
+    "unit": "level"
+  },
+  "adSlot.count": {
+    "description": "Số ô khóa giữa màn; 0 tắt, các thông số nắp còn cho bản lưu cũ.",
+    "unit": "ô"
+  },
+  "adSlot.from": {
+    "description": "Màn bắt đầu có nắp ô khóa nếu cơ chế được bật.",
+    "unit": "level"
+  },
+  "adSlot.seconds": {
+    "description": "Thời lượng quảng cáo giả khi thiếu SDK.",
+    "unit": "giây"
+  },
+  "adSlot.firstFree": {
+    "description": "Số lần mở nắp miễn phí cả đời bản lưu.",
+    "unit": "lần"
+  },
+  "tutFail.on": {
+    "description": "Bật hướng dẫn đầy ô chờ và hồi sinh."
+  },
+  "tutFail.upTo": {
+    "description": "Màn cuối còn chạy bài thua nếu chưa xem.",
+    "unit": "level"
+  },
+  "freeRevive.on": {
+    "description": "Miễn phí hồi sinh lần chết thật đầu, không bị tutorial tiêu mất."
+  },
+  "revive.upper": {
+    "description": "Số lần hồi sinh cộng ô tối đa mỗi attempt hiện tại.",
+    "unit": "lần/attempt"
+  },
+  "revive.cost": {
+    "description": "Gold mỗi lần hồi sinh sau lần miễn phí.",
+    "unit": "Gold/lần"
+  },
+  "revive.max": {
+    "description": "Trần tổng ô chờ sau hồi sinh.",
+    "unit": "ô"
+  },
+  "layout.band": {
+    "description": "Phần chiều cao dành cho dải tranh.",
+    "unit": "tỉ lệ chiều cao"
+  },
+  "layout.bandFrom": {
+    "description": "Mốc dải tranh: screen từ mép màn, hud từ đáy HUD."
+  },
+  "layout.minRows": {
+    "description": "Số hàng xe tối thiểu nhìn thấy màu.",
+    "unit": "hàng"
+  },
+  "layout.fullRows": {
+    "description": "Số hàng xe phải hiện trọn.",
+    "unit": "hàng"
+  },
+  "layout.rowShow": {
+    "description": "Chiều cao tối thiểu lộ ra của hàng sau fullRows.",
+    "unit": "tỉ lệ chiều cao xe"
+  },
+  "layout.rowsGap": {
+    "description": "Khoảng hở tối thiểu với mép che.",
+    "unit": "% bề ngang"
+  },
+  "layout.picClear": {
+    "description": "Thu nhỏ/dời tranh khi tranh chạm dãy ô chờ."
+  },
+  "lives.max": {
+    "description": "Số tim tối đa.",
+    "unit": "tim"
+  },
+  "lives.regenMin": {
+    "description": "Thời gian tự hồi một tim.",
+    "unit": "phút/tim"
+  },
+  "lives.cost": {
+    "description": "Giá mua một tim, không mua đầy tim.",
+    "unit": "Gold/tim"
+  },
+  "noAds.sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "noAds.usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "noAds.label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "noAds.coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "noAds.boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "removeAds.sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "removeAds.usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "removeAds.label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "failOffer.sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "failOffer.usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "failOffer.label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "failOffer.coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "failOffer.boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "failOffer.title": {
+    "description": "Tên gói hiển thị."
+  },
+  "failOffer.from": {
+    "description": "Màn tối thiểu mở Special Revive Offer.",
+    "unit": "level"
+  },
+  "failOffer.mins": {
+    "description": "Cửa sổ Special Revive Offer mỗi ngày.",
+    "unit": "phút"
+  },
+  "failOffer.perDay": {
+    "description": "Giới hạn mua Special Revive Offer mỗi ngày.",
+    "unit": "lần/ngày"
+  },
+  "failOffer.noAdsOff": {
+    "description": "Nhãn % giảm giá lịch sử, không tự đổi giá thanh toán.",
+    "unit": "%"
+  },
+  "coinPacks[0].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[0].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[0].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[0].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "coinPacks[1].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[1].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[1].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[1].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "coinPacks[2].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[2].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[2].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[2].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "coinPacks[3].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[3].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[3].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[3].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "coinPacks[4].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[4].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[4].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[4].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "coinPacks[5].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "coinPacks[5].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "coinPacks[5].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "coinPacks[5].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "bundles[0].id": {
+    "description": "Mã gói nội bộ để chọn offer."
+  },
+  "bundles[0].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "bundles[0].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "bundles[0].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "bundles[0].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "bundles[0].boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "bundles[0].infMin": {
+    "description": "Vô hạn tim khi mua.",
+    "unit": "phút"
+  },
+  "bundles[0].title": {
+    "description": "Tên gói hiển thị."
+  },
+  "bundles[0].icon": {
+    "description": "Mã biểu tượng thẻ gói."
+  },
+  "bundles[0].once": {
+    "description": "Giới hạn mua một lần khi bật."
+  },
+  "bundles[0].fromWins": {
+    "description": "Số lần thắng tối thiểu mở gói.",
+    "unit": "lần thắng"
+  },
+  "bundles[0].hours": {
+    "description": "Cửa sổ tồn tại sau mở; 0 không hết hạn.",
+    "unit": "giờ"
+  },
+  "bundles[0].promo": {
+    "description": "Cho gói tham gia hệ thống giới thiệu ưu đãi."
+  },
+  "bundles[1].id": {
+    "description": "Mã gói nội bộ để chọn offer."
+  },
+  "bundles[1].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "bundles[1].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "bundles[1].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "bundles[1].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "bundles[1].boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "bundles[1].infMin": {
+    "description": "Vô hạn tim khi mua.",
+    "unit": "phút"
+  },
+  "bundles[1].title": {
+    "description": "Tên gói hiển thị."
+  },
+  "bundles[1].art": {
+    "description": "Mã hình ảnh thẻ gói."
+  },
+  "bundles[1].band": {
+    "description": "Màu dải trang trí gói."
+  },
+  "bundles[2].id": {
+    "description": "Mã gói nội bộ để chọn offer."
+  },
+  "bundles[2].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "bundles[2].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "bundles[2].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "bundles[2].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "bundles[2].boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "bundles[2].infMin": {
+    "description": "Vô hạn tim khi mua.",
+    "unit": "phút"
+  },
+  "bundles[2].title": {
+    "description": "Tên gói hiển thị."
+  },
+  "bundles[2].art": {
+    "description": "Mã hình ảnh thẻ gói."
+  },
+  "bundles[2].band": {
+    "description": "Màu dải trang trí gói."
+  },
+  "bundles[3].id": {
+    "description": "Mã gói nội bộ để chọn offer."
+  },
+  "bundles[3].sku": {
+    "description": "Mã sản phẩm IAP dùng giao dịch."
+  },
+  "bundles[3].usd": {
+    "description": "Giá USD cấu hình; giá store có thể thay nhãn dự phòng.",
+    "unit": "USD"
+  },
+  "bundles[3].label": {
+    "description": "Nhãn giá dự phòng khi chưa có giá store."
+  },
+  "bundles[3].coins": {
+    "description": "Gold thực cấp khi mua.",
+    "unit": "Gold"
+  },
+  "bundles[3].boosters": {
+    "description": "Số lượt cấp cho MỖI loại booster.",
+    "unit": "lượt/loại"
+  },
+  "bundles[3].infMin": {
+    "description": "Vô hạn tim khi mua.",
+    "unit": "phút"
+  },
+  "bundles[3].title": {
+    "description": "Tên gói hiển thị."
+  },
+  "bundles[3].art": {
+    "description": "Mã hình ảnh thẻ gói."
+  },
+  "bundles[3].band": {
+    "description": "Màu dải trang trí gói."
+  },
+  "bundles[3].tag": {
+    "description": "Huy hiệu trên thẻ gói."
+  },
+  "bundles[3].promo": {
+    "description": "Cho gói tham gia hệ thống giới thiệu ưu đãi."
+  },
+  "ads.interFromRun": {
+    "description": "Màn thắng tối thiểu bắt đầu xét interstitial.",
+    "unit": "level"
+  },
+  "ads.interEvery": {
+    "description": "Số màn tối thiểu giữa hai interstitial sau thắng.",
+    "unit": "màn"
+  },
+  "ads.interCooldown": {
+    "description": "Cooldown interstitial giai đoạn thường.",
+    "unit": "giây"
+  },
+  "ads.sessionWarmup": {
+    "description": "Khoảng đầu phiên tránh interstitial thường.",
+    "unit": "giây"
+  },
+  "ads.rewardedGrace": {
+    "description": "Thời gian chặn interstitial sau rewarded.",
+    "unit": "giây"
+  },
+  "ads.interOnX2Skip": {
+    "description": "Chỉ xét interstitial khi bỏ x2 nếu bật; 0 xét trước lựa chọn x2."
+  },
+  "ads.lateFrom": {
+    "description": "Sau màn này dùng cooldown muộn.",
+    "unit": "level"
+  },
+  "ads.interCooldownLate": {
+    "description": "Cooldown interstitial sau lateFrom.",
+    "unit": "giây"
+  },
+  "ads.failFrom": {
+    "description": "Mốc level của luật interstitial sau thua.",
+    "unit": "level"
+  },
+  "ads.failStreak": {
+    "description": "Chuỗi thua cùng màn để bắt đầu xét interstitial.",
+    "unit": "lần thua"
+  },
+  "ads.failCooldown": {
+    "description": "Cooldown interstitial theo luật thua.",
+    "unit": "giây"
+  },
+  "ads.firstForce": {
+    "description": "Cho ad đầu bỏ qua một số bảo vệ đầu phiên/khoảng nghỉ."
+  },
+  "ads.interAfterFx": {
+    "description": "Độ trễ kiểm tra interstitial trên bảng thắng.",
+    "unit": "giây"
+  },
+  "ads.rvBackup": {
+    "description": "Placement rewarded có interstitial dự phòng khi thiếu/lỗi; win_coins_x3 là ID lịch sử."
+  },
+  "noAdsOffer.on": {
+    "description": "Bật popup No Ads theo số interstitial đã xem."
+  },
+  "noAdsOffer.firstAt": {
+    "description": "Số interstitial trong ngày để bật popup lần đầu.",
+    "unit": "lượt ads"
+  },
+  "noAdsOffer.secondAt": {
+    "description": "Số interstitial để bật popup lần hai khi đủ ngày.",
+    "unit": "lượt ads"
+  },
+  "noAdsOffer.rampDay": {
+    "description": "Ngày bắt đầu cho popup lần hai.",
+    "unit": "ngày kể từ cài"
+  },
+  "offers.on": {
+    "description": "Bật popup gói IAP theo ngữ cảnh."
+  },
+  "offers.fromLevel": {
+    "description": "Màn tối thiểu xét popup IAP.",
+    "unit": "level"
+  },
+  "offers.perSession": {
+    "description": "Popup IAP tối đa mỗi phiên.",
+    "unit": "popup/phiên"
+  },
+  "offers.launch": {
+    "description": "Xét popup khi mở game vào Home."
+  },
+  "offers.launchDelay": {
+    "description": "Chờ sau loading đóng trước popup mở game.",
+    "unit": "ms"
+  },
+  "offers.launchSeq": {
+    "description": "Cho nối Starter sau popup mở game nếu đủ điều kiện."
+  },
+  "offers.seqGap": {
+    "description": "Khoảng nghỉ giữa hai popup nối tiếp.",
+    "unit": "ms"
+  },
+  "offers.deferPlay": {
+    "description": "Hoãn popup phát sinh giữa màn tới Home."
+  },
+  "offers.starter.perDay": {
+    "description": "Giới hạn popup Starter mỗi ngày.",
+    "unit": "popup/ngày"
+  },
+  "offers.venti.everyDays": {
+    "description": "Khoảng ngày giữa popup Venti cho người từng mua.",
+    "unit": "ngày"
+  },
+  "offers.mini.perDay": {
+    "description": "Giới hạn popup Mini mỗi ngày.",
+    "unit": "popup/ngày"
+  },
+  "offers.grand.perDay": {
+    "description": "Giới hạn popup Grand mỗi ngày.",
+    "unit": "popup/ngày"
+  },
+  "rateUs.on": {
+    "description": "Bật lời mời đánh giá."
+  },
+  "rateUs.mode": {
+    "description": "Cách mở đánh giá; store đi trang store."
+  },
+  "rateUs.afterLevel": {
+    "description": "Màn thắng xong mới mời đánh giá.",
+    "unit": "level"
+  },
+  "rateUs.max": {
+    "description": "Số lần mời đánh giá tối đa.",
+    "unit": "lần"
+  },
+  "rateUs.gapDays": {
+    "description": "Khoảng cách hai lời mời.",
+    "unit": "ngày"
+  },
+  "rateUs.url": {
+    "description": "Link store dự phòng cho đánh giá."
+  },
+  "daily.on": {
+    "description": "Bật Daily Reward; hiện 0 = tắt mặc định."
+  },
+  "daily.fromLevel": {
+    "description": "Mốc tiến trình mở Daily Reward.",
+    "unit": "level"
+  },
+  "daily.free": {
+    "description": "Gold quà miễn phí hằng ngày.",
+    "unit": "Gold"
+  },
+  "daily.s1": {
+    "description": "Phần thưởng nấc ads 1, định dạng loại:số lượng."
+  },
+  "daily.s2": {
+    "description": "Phần thưởng nấc ads 2, định dạng loại:số lượng."
+  },
+  "daily.s3": {
+    "description": "Phần thưởng nấc ads 3; shuffle/pick đổi theo ngày chẵn/lẻ."
+  },
+  "daily.s4": {
+    "description": "Phần thưởng nấc ads 4, định dạng loại:số lượng."
+  },
+  "daily.lockedCoins": {
+    "description": "Gold thay thế nếu booster quà chưa mở.",
+    "unit": "Gold"
+  },
+  "remote.test": {
+    "description": "Giá trị thử kết nối Remote Config, không đổi gameplay."
+  },
+  "levelsOnline.on": {
+    "description": "Dùng bộ level online đã tải khi bật."
+  },
+  "levelsOnline.check": {
+    "description": "Cho kiểm tra/tải bộ online mới."
+  },
+  "levelsOnline.app": {
+    "description": "Mã ứng dụng đọc level online Android/web."
+  },
+  "levelsOnline.appIos": {
+    "description": "Mã ứng dụng đọc level online iOS."
+  },
+  "levelsOnline.lockUpTo": {
+    "description": "Tới màn này luôn ưu tiên level có sẵn để bảo vệ tutorial.",
+    "unit": "level"
+  },
+  "levelsOnline.bootWaitMs": {
+    "description": "Chờ đọc bộ level online lúc khởi động.",
+    "unit": "ms"
+  },
+  "levelsOnline.waitMs": {
+    "description": "Chờ level online khi vào màn trước khi dùng bản có sẵn.",
+    "unit": "ms"
+  },
+  "notify.on": {
+    "description": "Bật local notification nhắc chơi."
+  },
+  "notify.askAfterLevel": {
+    "description": "Xin quyền sau khi thắng màn này; 0 không xin.",
+    "unit": "level"
+  },
+  "notify.nightFrom": {
+    "description": "Giờ bắt đầu yên lặng ban đêm.",
+    "unit": "giờ trong ngày"
+  },
+  "notify.nightTo": {
+    "description": "Giờ kết thúc yên lặng.",
+    "unit": "giờ trong ngày"
+  },
+  "notify.wakeAt": {
+    "description": "Giờ dời nhắc tim/comeback ra ngoài ban đêm.",
+    "unit": "giờ trong ngày"
+  },
+  "notify.dailyAt": {
+    "description": "Giờ nhắc Daily sáng hôm sau.",
+    "unit": "giờ trong ngày"
+  },
+  "notify.dailyEve": {
+    "description": "Giờ nhắc tối khi chưa nhận quà Daily miễn phí.",
+    "unit": "giờ trong ngày"
+  },
+  "notify.dailyDone": {
+    "description": "Vẫn nhắc sáng mai khi đã nhận hết Daily hôm nay nếu bật."
+  },
+  "notify.minLead": {
+    "description": "Khoảng tối thiểu còn lại trước nhắc Daily tối.",
+    "unit": "phút"
+  },
+  "notify.livesOn": {
+    "description": "Bật nhắc tim hồi đầy."
+  },
+  "notify.dailyOn": {
+    "description": "Bật nhắc phần thưởng Daily."
+  },
+  "notify.comebackOn": {
+    "description": "Bật nhắc quay lại."
+  },
+  "notify.days": {
+    "description": "Danh sách ngày sau khi ra nền để nhắc quay lại.",
+    "unit": "ngày"
+  },
+  "notify.gapMin": {
+    "description": "Khoảng cách tối thiểu hai thông báo.",
+    "unit": "phút"
+  },
+  "notify.perDay": {
+    "description": "Thông báo tối đa mỗi ngày.",
+    "unit": "thông báo/ngày"
+  },
+  "notify.quiet": {
+    "description": "Số lần bỏ qua liên tiếp để giảm tần suất và bỏ nhắc tim.",
+    "unit": "lần"
+  },
+  "notify.respond": {
+    "description": "Cửa sổ quay lại được tính phản hồi thông báo.",
+    "unit": "phút"
+  },
+  "ftue.homeAfter": {
+    "description": "Màn thắng xong đưa người mới về Home lần đầu; 0 tắt chuỗi.",
+    "unit": "level"
+  },
+  "ftue.lockQuit": {
+    "description": "Khóa nút Quit trong đoạn chơi liền FTUE."
+  },
+  "winAuto.upTo": {
+    "description": "Tới màn này bảng thắng tự nhận/sang màn kế.",
+    "unit": "level"
+  },
+  "winAuto.delay": {
+    "description": "Thời gian chờ tự nhận thắng đầu game.",
+    "unit": "giây"
+  },
+  "winAd.from": {
+    "description": "Màn đầu có nút rewarded tăng Gold sau thắng.",
+    "unit": "level"
+  },
+  "winAd.mult": {
+    "description": "Hệ số TỔNG Gold sau rewarded; x2 đã là config hiện tại, x3 là lịch sử.",
+    "unit": "lần thưởng gốc"
+  },
+  "nextUnlockWin.from": {
+    "description": "Từ đoạn này chỉ hiện thanh mở khóa khi gần mốc kế.",
+    "unit": "level"
+  },
+  "nextUnlockWin.last": {
+    "description": "Số màn cuối trước mốc được hiện thanh; 0 hiện mọi màn.",
+    "unit": "màn"
+  },
+  "collReward.coins": {
+    "description": "Gold claim một trang Collection.",
+    "unit": "Gold/trang"
+  },
+  "collReward.infMin": {
+    "description": "Vô hạn tim claim một trang.",
+    "unit": "phút/trang"
+  },
+  "collReward.boosterEvery": {
+    "description": "Chu kỳ trang để thêm quà booster.",
+    "unit": "trang"
+  },
+  "collReward.boosters": {
+    "description": "Số lượt của MỘT loại booster ở trang đạt chu kỳ.",
+    "unit": "lượt"
+  },
+  "startBoosters.fill": {
+    "description": "Số lượt Magnet trong bản lưu mới.",
+    "unit": "lượt"
+  },
+  "startBoosters.pick": {
+    "description": "Số lượt Pick & Pour trong bản lưu mới.",
+    "unit": "lượt"
+  },
+  "startBoosters.hand": {
+    "description": "Số lượt Hand/Grab trong bản lưu mới.",
+    "unit": "lượt"
+  },
+  "startBoosters.shuffle": {
+    "description": "Số lượt Shuffle trong bản lưu mới.",
+    "unit": "lượt"
+  },
+  "boosterUnlock.hand": {
+    "description": "Màn mở khóa Hand/Grab.",
+    "unit": "level"
+  },
+  "boosterUnlock.shuffle": {
+    "description": "Màn mở khóa Shuffle.",
+    "unit": "level"
+  },
+  "boosterUnlock.pick": {
+    "description": "Màn mở khóa Pick & Pour.",
+    "unit": "level"
+  },
+  "boosterUnlock.fill": {
+    "description": "Màn mở khóa Magnet.",
+    "unit": "level"
+  },
+  "anim.flyTime": {
+    "description": "Xe bay ra tranh khi tự chơi.",
+    "unit": "giây"
+  },
+  "anim.sinkTime": {
+    "description": "Xe thu nhỏ vào ô bắt đầu tô.",
+    "unit": "giây"
+  },
+  "anim.ringTime": {
+    "description": "Ô vừa mở lóe sáng.",
+    "unit": "giây"
+  },
+  "anim.hopTime": {
+    "description": "Thời gian gem nảy khi xong khối.",
+    "unit": "giây"
+  },
+  "anim.hopHeight": {
+    "description": "Độ cao gem nảy theo cạnh ô.",
+    "unit": "lần cạnh ô"
+  },
+  "anim.afterFill": {
+    "description": "Dừng sau mỗi khối tô xong.",
+    "unit": "giây"
+  },
+  "anim.parkTime": {
+    "description": "Xe dư bay vào ô chờ.",
+    "unit": "giây"
+  },
+  "anim.shiftTime": {
+    "description": "Cột xe dồn lên.",
+    "unit": "giây"
+  },
+  "anim.revealTime": {
+    "description": "Lật xe bí ẩn.",
+    "unit": "giây"
+  },
+  "anim.dropBack": {
+    "description": "Xe bay về khi thả ngoài tranh.",
+    "unit": "giây"
+  },
+  "anim.autoJump": {
+    "description": "Gem dư bay sang vùng cùng màu.",
+    "unit": "giây"
+  },
+  "anim.autoFinishDelay": {
+    "description": "Chờ trước đợt tự sort cuối màn.",
+    "unit": "giây"
+  },
+  "anim.autoWaveStagger": {
+    "description": "Độ lệch giữa các xe trong đợt tự sort.",
+    "unit": "giây"
+  },
+  "fillSpeeds[0].name": {
+    "description": "Tên preset tốc độ tô."
+  },
+  "fillSpeeds[0].step": {
+    "description": "Thời gian nền giữa hai lớp sóng tô.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[0].perCell": {
+    "description": "Thời gian thêm theo số ô lớp sóng.",
+    "unit": "giây/ô"
+  },
+  "fillSpeeds[0].maxStep": {
+    "description": "Trần thời gian một nhịp tô.",
+    "unit": "giây"
+  },
+  "fillSpeeds[0].maxTotal": {
+    "description": "Trần thời gian tô một xe.",
+    "unit": "giây"
+  },
+  "fillSpeeds[0].roll": {
+    "description": "Thời gian tối thiểu lật khối.",
+    "unit": "giây"
+  },
+  "fillSpeeds[0].ripple": {
+    "description": "Trễ gợn nảy giữa hai lớp.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[1].name": {
+    "description": "Tên preset tốc độ tô."
+  },
+  "fillSpeeds[1].step": {
+    "description": "Thời gian nền giữa hai lớp sóng tô.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[1].perCell": {
+    "description": "Thời gian thêm theo số ô lớp sóng.",
+    "unit": "giây/ô"
+  },
+  "fillSpeeds[1].maxStep": {
+    "description": "Trần thời gian một nhịp tô.",
+    "unit": "giây"
+  },
+  "fillSpeeds[1].maxTotal": {
+    "description": "Trần thời gian tô một xe.",
+    "unit": "giây"
+  },
+  "fillSpeeds[1].roll": {
+    "description": "Thời gian tối thiểu lật khối.",
+    "unit": "giây"
+  },
+  "fillSpeeds[1].ripple": {
+    "description": "Trễ gợn nảy giữa hai lớp.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[2].name": {
+    "description": "Tên preset tốc độ tô."
+  },
+  "fillSpeeds[2].step": {
+    "description": "Thời gian nền giữa hai lớp sóng tô.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[2].perCell": {
+    "description": "Thời gian thêm theo số ô lớp sóng.",
+    "unit": "giây/ô"
+  },
+  "fillSpeeds[2].maxStep": {
+    "description": "Trần thời gian một nhịp tô.",
+    "unit": "giây"
+  },
+  "fillSpeeds[2].maxTotal": {
+    "description": "Trần thời gian tô một xe.",
+    "unit": "giây"
+  },
+  "fillSpeeds[2].roll": {
+    "description": "Thời gian tối thiểu lật khối.",
+    "unit": "giây"
+  },
+  "fillSpeeds[2].ripple": {
+    "description": "Trễ gợn nảy giữa hai lớp.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[3].name": {
+    "description": "Tên preset tốc độ tô."
+  },
+  "fillSpeeds[3].step": {
+    "description": "Thời gian nền giữa hai lớp sóng tô.",
+    "unit": "giây/lớp"
+  },
+  "fillSpeeds[3].perCell": {
+    "description": "Thời gian thêm theo số ô lớp sóng.",
+    "unit": "giây/ô"
+  },
+  "fillSpeeds[3].maxStep": {
+    "description": "Trần thời gian một nhịp tô.",
+    "unit": "giây"
+  },
+  "fillSpeeds[3].maxTotal": {
+    "description": "Trần thời gian tô một xe.",
+    "unit": "giây"
+  },
+  "fillSpeeds[3].roll": {
+    "description": "Thời gian tối thiểu lật khối.",
+    "unit": "giây"
+  },
+  "fillSpeeds[3].ripple": {
+    "description": "Trễ gợn nảy giữa hai lớp.",
+    "unit": "giây/lớp"
+  },
+  "drag.startDist": {
+    "description": "Dịch chuyển tối thiểu để tính là kéo thay vì chạm.",
+    "unit": "px"
+  },
+  "drag.touchLift": {
+    "description": "Độ nâng xe/điểm thả lên trên ngón tay.",
+    "unit": "px"
+  },
+  "gen.candidates": {
+    "description": "Số phương án tạo thử cho mỗi màn.",
+    "unit": "phương án"
+  },
+  "gen.sims": {
+    "description": "Ván bot mô phỏng mỗi phương án để ước độ khó.",
+    "unit": "ván/phương án"
+  },
+  "gen.finalSims": {
+    "description": "Ván mô phỏng bổ sung cho phương án gần mục tiêu.",
+    "unit": "ván"
+  },
+  "gen.maxSmartFail": {
+    "description": "Ngưỡng bot giỏi thua để loại phương án nếu còn lựa chọn.",
+    "unit": "tỉ lệ"
+  },
+  "gen.budgetMs": {
+    "description": "Ngân sách tối đa tạo một màn.",
+    "unit": "ms"
+  },
+  "gen.boxMin": {
+    "description": "Cỡ xe tối thiểu ưu tiên; vẫn cho xe nhỏ khi không tránh được.",
+    "unit": "gem"
+  },
+  "gen.boxMax": {
+    "description": "Cỡ xe tối đa cơ bản.",
+    "unit": "gem"
+  },
+  "gen.smallHop": {
+    "description": "Gem thêm tối đa cho xe vùng nhỏ để nhảy vùng cùng màu.",
+    "unit": "gem"
+  },
+  "gen.spillMin": {
+    "description": "Phần dư tối thiểu ưu tiên/cho phép khi gộp xe.",
+    "unit": "gem"
+  },
+  "gen.boxMaxHard": {
+    "description": "Cỡ xe gộp tối đa ở Hard/Super Hard.",
+    "unit": "gem"
+  },
+  "gen.spreadMerge": {
+    "description": "Gộp xe tí hon không giãn được vào xe to cùng màu khi bật."
+  },
+  "gen.wholePool": {
+    "description": "Tính cỡ xe theo toàn mảng màu nối được."
+  },
+  "gen.evenChop": {
+    "description": "Chia mảng to thành ít xe nhất ở màn dễ."
+  },
+  "gen.blastExtra": {
+    "description": "Xe màu của máy hút mang thêm gem để bù ô bị hút."
+  },
+  "gen.splitEasy[0]": {
+    "description": "Tỉ lệ chia đôi vùng thành xe ở đầu dải độ khó dễ/thường.",
+    "unit": "tỉ lệ"
+  },
+  "gen.splitEasy[1]": {
+    "description": "Tỉ lệ chia đôi vùng ở cuối dải độ khó dễ/thường.",
+    "unit": "tỉ lệ"
+  },
+  "gen.bigCartsUpTo": {
+    "description": "Màn cuối cho phép xe lớn hơn ở tranh dễ/thường nhiều ô.",
+    "unit": "level"
+  },
+  "gen.bundleMax": {
+    "description": "Số màu chi tiết cô lập tối đa gom vào xe cuối ở màn thường.",
+    "unit": "màu"
+  },
+  "gen.bundleMaxHard": {
+    "description": "Số màu chi tiết cô lập tối đa gom ở Hard/Super.",
+    "unit": "màu"
+  },
+  "gen.bundleMinDetails": {
+    "description": "Số chi tiết cô lập tối thiểu của màu để được gom.",
+    "unit": "chi tiết"
+  },
+  "gen.bundleTut": {
+    "description": "Số màu chi tiết được gom ở màn hướng dẫn phù hợp.",
+    "unit": "màu"
+  },
+  "gen.soften": {
+    "description": "Thử phương án bớt gộp/đào khi tạo màn quá khó."
+  },
+  "gen.zeroSims": {
+    "description": "Số ván kiểm tra lại phương án mục tiêu 0% thua.",
+    "unit": "ván"
+  },
+  "gen.spillStrict": {
+    "description": "Chỉ gộp xe khi không dư hoặc dư ít nhất spillMin."
+  },
+  "gen.tidy.on": {
+    "description": "Bật bước dọn xe giảm phần dư tí hon và số xe nhỏ."
+  },
+  "gen.tidy.from": {
+    "description": "Màn đầu áp dụng dọn xe; tutorial được bảo vệ riêng.",
+    "unit": "level"
+  },
+  "gen.tidy.leftBad": {
+    "description": "Phần dư 1 tới mức này được xem là xấu, cần dọn.",
+    "unit": "gem"
+  },
+  "gen.tidy.leftRare": {
+    "description": "Phần dư trên leftBad tới mức này cần hạn chế.",
+    "unit": "gem"
+  },
+  "gen.tidy.tinyMax": {
+    "description": "Số xe dưới boxMin tối đa sau dọn.",
+    "unit": "xe"
+  },
+  "gen.tidy.tinyFrac": {
+    "description": "Tỉ lệ xe dưới boxMin tối đa sau dọn.",
+    "unit": "tỉ lệ xe"
+  },
+  "gen.tidy.microGems": {
+    "description": "Xe tới cỡ này được coi là xe cực nhỏ.",
+    "unit": "gem"
+  },
+  "gen.tidy.microMax": {
+    "description": "Số xe cực nhỏ tối đa.",
+    "unit": "xe"
+  },
+  "gen.tidy.tries": {
+    "description": "Lần thử giải tối đa mỗi phương án khi dọn.",
+    "unit": "lần"
+  },
+  "gen.tidy.botWeight": {
+    "description": "Trọng số phạt mỗi lượt bot để lại phần dư xấu.",
+    "unit": "điểm/lượt"
+  },
+  "gen.smooth.on": {
+    "description": "Bật dọn để giảm lượt đổ ngắt quãng còn gem vào ô chờ."
+  },
+  "gen.smooth.cutFrac": {
+    "description": "Tỉ lệ lượt đổ ngắt quãng được chấp nhận.",
+    "unit": "tỉ lệ lượt"
+  },
+  "gen.smooth.cutCost": {
+    "description": "Điểm phạt mỗi lượt ngắt vượt mức trong tidyCost.",
+    "unit": "điểm"
+  },
+  "gen.smooth.pen": {
+    "description": "Phạt mỗi lượt ngắt vượt mức khi chọn phương án.",
+    "unit": "điểm"
+  },
+  "gen.mystery.aim": {
+    "description": "Ưu tiên chọn xe bí ẩn có xét độ lớn màu."
+  },
+  "gen.mystery.bigCut": {
+    "description": "Màu có vùng lớn nhất đạt tỉ lệ này của tranh là màu to.",
+    "unit": "tỉ lệ ô"
+  },
+  "gen.mystery.bigWeight": {
+    "description": "Trọng số chọn giấu màu to; 1 đều, 0 không chọn.",
+    "unit": "trọng số"
+  },
+  "gen.mystery.sim": {
+    "description": "Dùng mô phỏng để chọn vị trí xe bí ẩn công bằng hơn."
+  },
+  "gen.mystery.sims": {
+    "description": "Số mô phỏng đánh giá xe bí ẩn.",
+    "unit": "ván"
+  },
+  "gen.mystery.trapMin": {
+    "description": "Tỉ lệ bot đổ được ngay khi xe lên đầu cột tối thiểu để ưu tiên chọn làm xe bí ẩn.",
+    "unit": "tỉ lệ mô phỏng"
+  },
+  "gen.polish.on": {
+    "description": "Bật làm tròn xe cho mọi màn; false chỉ màn yêu cầu riêng mới chạy."
+  },
+  "gen.polish.step": {
+    "description": "Bước chia hết ưu tiên của số gem trên xe.",
+    "unit": "gem"
+  },
+  "gen.polish.runs": {
+    "description": "Giảm xe cùng màu liên tiếp khi làm đẹp số."
+  },
+  "gen.polish.tries": {
+    "description": "Ngân sách số lần giải thử của polish.",
+    "unit": "lần"
+  },
+  "gen.polish.ms": {
+    "description": "Ngân sách thời gian của polish.",
+    "unit": "ms"
+  },
+  "gen.polish.costSlack": {
+    "description": "Độ tăng điểm dọn xe cho phép khi làm đẹp số.",
+    "unit": "điểm"
+  },
+  "picturePockets.on": {
+    "description": "Bật thêm lề để nối các túi nền nhỏ ở mép/góc."
+  },
+  "picturePockets.from": {
+    "description": "Màn đầu xử lý túi nền.",
+    "unit": "level"
+  },
+  "picturePockets.minBorder": {
+    "description": "Ngưỡng tỉ lệ nền dọc mép để nhận diện túi nền.",
+    "unit": "tỉ lệ"
+  },
+  "picturePockets.maxCells": {
+    "description": "Cỡ túi nền tối đa được xử lý.",
+    "unit": "ô"
+  },
+  "boosterShop.hand[0][0]": {
+    "description": "Số lượt Hand/Grab trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.hand[0][1]": {
+    "description": "Giá Gold của lựa chọn 1 lượt Hand/Grab.",
+    "unit": "Gold"
+  },
+  "boosterShop.hand[1][0]": {
+    "description": "Số lượt Hand/Grab trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.hand[1][1]": {
+    "description": "Giá Gold của lựa chọn 3 lượt Hand/Grab.",
+    "unit": "Gold"
+  },
+  "boosterShop.shuffle[0][0]": {
+    "description": "Số lượt Shuffle trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.shuffle[0][1]": {
+    "description": "Giá Gold của lựa chọn 1 lượt Shuffle.",
+    "unit": "Gold"
+  },
+  "boosterShop.shuffle[1][0]": {
+    "description": "Số lượt Shuffle trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.shuffle[1][1]": {
+    "description": "Giá Gold của lựa chọn 3 lượt Shuffle.",
+    "unit": "Gold"
+  },
+  "boosterShop.pick[0][0]": {
+    "description": "Số lượt Pick & Pour trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.pick[0][1]": {
+    "description": "Giá Gold của lựa chọn 1 lượt Pick & Pour.",
+    "unit": "Gold"
+  },
+  "boosterShop.pick[1][0]": {
+    "description": "Số lượt Pick & Pour trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.pick[1][1]": {
+    "description": "Giá Gold của lựa chọn 3 lượt Pick & Pour.",
+    "unit": "Gold"
+  },
+  "boosterShop.fill[0][0]": {
+    "description": "Số lượt Magnet trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.fill[0][1]": {
+    "description": "Giá Gold của lựa chọn 1 lượt Magnet. Chỉ là tham chiếu x1; UI hiện chỉ x3.",
+    "unit": "Gold"
+  },
+  "boosterShop.fill[1][0]": {
+    "description": "Số lượt Magnet trong lựa chọn mua này.",
+    "unit": "lượt"
+  },
+  "boosterShop.fill[1][1]": {
+    "description": "Giá Gold của lựa chọn 3 lượt Magnet.",
+    "unit": "Gold"
+  },
+  "boosterShopOnly.fill": {
+    "description": "Chỉ hiện lựa chọn mua Magnet có số lượt này.",
+    "unit": "lượt/gói"
+  },
+  "quickBoxes": {
+    "description": "Danh sách cỡ xe riêng cho màn đầu; hiện rỗng, không có override."
+  },
+  "tutorial.handUntil": {
+    "description": "Màn cuối được vẽ icon bàn tay; sau đó bài hướng dẫn vẫn có thể chạy chữ/spotlight.",
+    "unit": "level"
+  },
+  "tutorial.idleHint": {
+    "description": "Chờ yên sau thao tác để bàn tay tutorial hiện lại.",
+    "unit": "giây"
+  },
+  "tutorial.fillText": {
+    "description": "Bật câu “This cart fills N slots” trong bài đầu."
+  },
+  "tutorial.spot.on": {
+    "description": "Bật spotlight trong hướng dẫn."
+  },
+  "tutorial.spot.alpha": {
+    "description": "Độ tối của lớp phủ spotlight.",
+    "unit": "alpha 0–1"
+  },
+  "tutorial.spot.fadeIn": {
+    "description": "Thời gian spotlight hiện vào.",
+    "unit": "giây"
+  },
+  "tutorial.spot.fadeOut": {
+    "description": "Thời gian spotlight mờ ra.",
+    "unit": "giây"
+  },
+  "tutorial.lidAt": {
+    "description": "Số xe đã cất để kích hoạt bài nắp khi cơ chế phù hợp.",
+    "unit": "xe"
+  },
+  "tutorial.preParked": {
+    "description": "Override xe đỗ sẵn theo màn; hiện rỗng."
+  },
+  "tutorial.slotTutFree": {
+    "description": "Ngưỡng ô trống kích hoạt hướng dẫn slot; null dùng lúc mở booster."
+  },
+  "tutorial.wholeRegions": {
+    "description": "Mỗi vùng liền màu là một xe trong hướng dẫn khi bật."
+  },
+  "tutorial.colorCartsUpTo": {
+    "description": "Tới màn này dùng một xe cho mỗi màu để dễ làm quen.",
+    "unit": "level"
+  },
+  "tutorial.scripts.1": {
+    "description": "Mã kịch bản hướng dẫn tại màn 1."
+  },
+  "tutorial.scripts.2": {
+    "description": "Mã kịch bản hướng dẫn tại màn 2."
+  },
+  "tutorial.scripts.3": {
+    "description": "Mã kịch bản hướng dẫn tại màn 3."
+  },
+  "tutorial.scripts.8": {
+    "description": "Mã kịch bản hướng dẫn tại màn 8."
+  },
+  "tutorial.layouts.2": {
+    "description": "Bố cục hướng dẫn dùng tạo màn 2."
+  },
+  "tutorial.layouts.3": {
+    "description": "Bố cục hướng dẫn dùng tạo màn 3."
+  },
+  "tutorial.bandParks.2": {
+    "description": "Số xe dải trên phải cất trước ở màn 2.",
+    "unit": "xe"
+  },
+  "tutorial.carts.1": {
+    "description": "Số xe override cho màn hướng dẫn 1.",
+    "unit": "xe"
+  },
+  "tutorial.cols.2": {
+    "description": "Số cột xe override cho màn hướng dẫn 2.",
+    "unit": "cột"
+  },
+  "hint.on": {
+    "description": "Bật gợi ý bàn tay ngoài tutorial; 0 đang tắt."
+  },
+  "hint.from": {
+    "description": "Màn bắt đầu xét gợi ý bàn tay khi yên.",
+    "unit": "level"
+  },
+  "hint.hard": {
+    "description": "Thời gian chờ thêm với Hard.",
+    "unit": "giây"
+  },
+  "hint.superHard": {
+    "description": "Thời gian chờ thêm với Super Hard.",
+    "unit": "giây"
+  },
+  "hint.carts.over": {
+    "description": "Ngưỡng số xe trước khi cộng thời gian chờ.",
+    "unit": "xe"
+  },
+  "hint.carts.per": {
+    "description": "Mỗi bấy nhiêu xe vượt ngưỡng cộng thêm 1 giây.",
+    "unit": "xe"
+  },
+  "hint.carts.max": {
+    "description": "Thời gian chờ thêm tối đa do số xe.",
+    "unit": "giây"
+  },
+  "hint.cap": {
+    "description": "Trần thời gian chờ gợi ý.",
+    "unit": "giây"
+  },
+  "hint.shows": {
+    "description": "Số lần gợi ý tối đa mỗi màn.",
+    "unit": "lần/màn"
+  },
+  "hint.grow": {
+    "description": "Hệ số tăng thời gian chờ ở lần gợi ý tiếp.",
+    "unit": "lần"
+  },
+  "hint.first.1": {
+    "description": "Chờ yên để hiện lại bàn tay trong bài màn 1.",
+    "unit": "giây"
+  },
+  "hint.first.2": {
+    "description": "Chờ yên để hiện lại bàn tay trong bài màn 2.",
+    "unit": "giây"
+  },
+  "hint.bands[0][0]": {
+    "description": "Màn cuối của dải chờ gợi ý này.",
+    "unit": "level"
+  },
+  "hint.bands[0][1]": {
+    "description": "Thời gian yên cơ bản trước gợi ý trong dải.",
+    "unit": "giây"
+  },
+  "hint.bands[1][0]": {
+    "description": "Màn cuối của dải chờ gợi ý này.",
+    "unit": "level"
+  },
+  "hint.bands[1][1]": {
+    "description": "Thời gian yên cơ bản trước gợi ý trong dải.",
+    "unit": "giây"
+  },
+  "hint.bands[2][0]": {
+    "description": "Màn cuối của dải chờ gợi ý này.",
+    "unit": "level"
+  },
+  "hint.bands[2][1]": {
+    "description": "Thời gian yên cơ bản trước gợi ý trong dải.",
+    "unit": "giây"
+  },
+  "hint.bands[3][0]": {
+    "description": "Màn cuối của dải chờ gợi ý này.",
+    "unit": "level"
+  },
+  "hint.bands[3][1]": {
+    "description": "Thời gian yên cơ bản trước gợi ý trong dải.",
+    "unit": "giây"
+  },
+  "combo.on": {
+    "description": "Bật chữ khen combo/xong màu; 0 đang tạm tắt."
+  },
+  "combo.from": {
+    "description": "Màn đầu được hiện chữ khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "level"
+  },
+  "combo.window": {
+    "description": "Khoảng giữa hai lần sort để giữ combo. (Chỉ dùng khi combo được bật.)",
+    "unit": "giây"
+  },
+  "combo.countFrom": {
+    "description": "Combo tối thiểu để hiện số xN; 0 không hiện. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.upper": {
+    "description": "Bật hiển thị chữ khen dạng viết hoa. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.size": {
+    "description": "Cỡ chữ gốc theo bề ngang khung game. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.maxWidth": {
+    "description": "Bề ngang chữ tối đa theo board. (Chỉ dùng khi combo được bật.)",
+    "unit": "tỉ lệ"
+  },
+  "combo.lift": {
+    "description": "Độ nâng tâm chữ trên vùng vừa tô. (Chỉ dùng khi combo được bật.)",
+    "unit": "ô"
+  },
+  "combo.popIn": {
+    "description": "Thời gian chữ bật vào. (Chỉ dùng khi combo được bật.)",
+    "unit": "giây"
+  },
+  "combo.hold": {
+    "description": "Thời gian giữ chữ. (Chỉ dùng khi combo được bật.)",
+    "unit": "giây"
+  },
+  "combo.out": {
+    "description": "Thời gian chữ trôi và mờ ra. (Chỉ dùng khi combo được bật.)",
+    "unit": "giây"
+  },
+  "combo.overshoot": {
+    "description": "Độ phóng quá tay khi chữ bật lên. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tilt": {
+    "description": "Góc nghiêng chữ. (Chỉ dùng khi combo được bật.)",
+    "unit": "độ"
+  },
+  "combo.rise": {
+    "description": "Quãng chữ trôi lên. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.trigger": {
+    "description": "Sự kiện hiện chữ: color khi xong màu, drop khi thả xe. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.colorGrace": {
+    "description": "Thời gian giữ hiệu lực combo thêm khi chờ tô xong màu. (Chỉ dùng khi combo được bật.)",
+    "unit": "giây"
+  },
+  "combo.place": {
+    "description": "Vị trí chữ: top trên tranh, pour gần vùng tô. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.pick": {
+    "description": "Cách chọn chữ: random ngẫu nhiên không trùng liền, streak theo chuỗi. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.top.size": {
+    "description": "Cỡ chữ gốc ở vị trí trên tranh. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.top.min": {
+    "description": "Cỡ chữ dưới ngưỡng này sẽ nhường chỗ bằng cách bỏ gợi ý đầu màn. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.top.floor": {
+    "description": "Cỡ chữ nhỏ nhất tại vị trí trên tranh. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.top.fill": {
+    "description": "Tỉ lệ chiều cao khe trên tranh tối đa chữ được chiếm. (Chỉ dùng khi combo được bật.)",
+    "unit": "tỉ lệ"
+  },
+  "combo.top.gap": {
+    "description": "Khoảng hở tối thiểu với HUD và tranh. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.top.tilt": {
+    "description": "Góc nghiêng chữ ở vị trí trên tranh. (Chỉ dùng khi combo được bật.)",
+    "unit": "độ"
+  },
+  "combo.top.rise": {
+    "description": "Quãng trôi lên ở vị trí trên tranh. (Chỉ dùng khi combo được bật.)",
+    "unit": "% bề ngang"
+  },
+  "combo.top.sparks": {
+    "description": "Bật lấp lánh chữ trên tranh, dùng nửa lượng của bậc. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.top.glow": {
+    "description": "Bật quầng sáng chữ trên tranh. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[0].at": {
+    "description": "Combo bắt đầu bậc khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.tiers[0].word": {
+    "description": "Nội dung chữ khen, đồng thời là khóa dịch. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[0].scale": {
+    "description": "Cỡ chữ của bậc so với size gốc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tiers[0].sparks": {
+    "description": "Số hạt lấp lánh của bậc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hạt"
+  },
+  "combo.tiers[1].at": {
+    "description": "Combo bắt đầu bậc khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.tiers[1].word": {
+    "description": "Nội dung chữ khen, đồng thời là khóa dịch. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[1].scale": {
+    "description": "Cỡ chữ của bậc so với size gốc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tiers[1].sparks": {
+    "description": "Số hạt lấp lánh của bậc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hạt"
+  },
+  "combo.tiers[2].at": {
+    "description": "Combo bắt đầu bậc khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.tiers[2].word": {
+    "description": "Nội dung chữ khen, đồng thời là khóa dịch. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[2].scale": {
+    "description": "Cỡ chữ của bậc so với size gốc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tiers[2].sparks": {
+    "description": "Số hạt lấp lánh của bậc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hạt"
+  },
+  "combo.tiers[3].at": {
+    "description": "Combo bắt đầu bậc khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.tiers[3].word": {
+    "description": "Nội dung chữ khen, đồng thời là khóa dịch. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[3].scale": {
+    "description": "Cỡ chữ của bậc so với size gốc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tiers[3].sparks": {
+    "description": "Số hạt lấp lánh của bậc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hạt"
+  },
+  "combo.tiers[3].glow": {
+    "description": "Bật quầng sáng sau chữ của bậc. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[4].at": {
+    "description": "Combo bắt đầu bậc khen. (Chỉ dùng khi combo được bật.)",
+    "unit": "combo"
+  },
+  "combo.tiers[4].word": {
+    "description": "Nội dung chữ khen, đồng thời là khóa dịch. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[4].scale": {
+    "description": "Cỡ chữ của bậc so với size gốc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "combo.tiers[4].sparks": {
+    "description": "Số hạt lấp lánh của bậc. (Chỉ dùng khi combo được bật.)",
+    "unit": "hạt"
+  },
+  "combo.tiers[4].glow": {
+    "description": "Bật quầng sáng sau chữ của bậc. (Chỉ dùng khi combo được bật.)"
+  },
+  "combo.tiers[4].over": {
+    "description": "Ghi đè độ phóng quá tay khi bật chữ. (Chỉ dùng khi combo được bật.)",
+    "unit": "hệ số"
+  },
+  "boardFx.colorShine": {
+    "description": "Bật lóe trắng mỗi khi xong một màu; 0 tắt."
+  },
+  "boardFx.dragPreview": {
+    "description": "Bật bóng gem/làn sáng ở các ô sẽ tô khi kéo; 0 tắt."
+  },
+  "boardFx.glow.shape": {
+    "description": "Kiểu sáng ô: ring viền ngoài, inner mặt vuông trong."
+  },
+  "boardFx.glow.min": {
+    "description": "Độ đậm thấp nhất của viền sáng ring.",
+    "unit": "alpha 0–1"
+  },
+  "boardFx.glow.max": {
+    "description": "Độ đậm cao nhất của viền sáng ring.",
+    "unit": "alpha 0–1"
+  },
+  "boardFx.glow.speed": {
+    "description": "Tốc độ dao động nhịp sáng ring.",
+    "unit": "hệ số tốc độ"
+  },
+  "boardFx.glow.grow": {
+    "description": "Mức viền ring phồng thêm theo nhịp.",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.target": {
+    "description": "Độ phóng ô sẽ bắt đầu tô so với ô thường.",
+    "unit": "hệ số"
+  },
+  "boardFx.glow.fill.min": {
+    "description": "Độ đậm thấp nhất của ánh sáng kiểu inner. (Kiểu inner hiện không chọn.)",
+    "unit": "alpha 0–1"
+  },
+  "boardFx.glow.fill.max": {
+    "description": "Độ đậm cao nhất của ánh sáng kiểu inner. (Kiểu inner hiện không chọn.)",
+    "unit": "alpha 0–1"
+  },
+  "boardFx.glow.fill.speed": {
+    "description": "Tốc độ dao động nhịp sáng inner. (Kiểu inner hiện không chọn.)",
+    "unit": "hệ số tốc độ"
+  },
+  "boardFx.glow.fill.tint": {
+    "description": "Phần màu ô pha vào ánh sáng; 0 trắng, 1 đúng màu ô. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.fill.tintOn": {
+    "description": "Tỉ lệ pha màu ô khi Magnet làm sáng ô. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.fill.hot": {
+    "description": "Độ sáng thêm của ô sẽ bắt đầu tô. (Kiểu inner hiện không chọn.)",
+    "unit": "alpha 0–1"
+  },
+  "boardFx.glow.fill.hotLow": {
+    "description": "Mức thấp của lớp sáng thêm so với hot. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.fill.size": {
+    "description": "Cạnh tấm sáng theo cạnh ô đã mở. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.fill.z": {
+    "description": "Độ cao tấm sáng trên nền ô đã mở. (Kiểu inner hiện không chọn.)",
+    "unit": "tọa độ mô hình"
+  },
+  "boardFx.glow.fill.sizeClosed": {
+    "description": "Cạnh tấm sáng theo cạnh ô chưa mở. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.glow.fill.zClosed": {
+    "description": "Độ cao tấm sáng ở ô chưa mở. (Kiểu inner hiện không chọn.)",
+    "unit": "tọa độ mô hình"
+  },
+  "boardFx.glow.fill.grow": {
+    "description": "Mức tấm sáng inner phồng theo nhịp. (Kiểu inner hiện không chọn.)",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.ending.shine": {
+    "description": "Tỉ lệ pha trắng đỉnh hiệu ứng hoàn tất tranh.",
+    "unit": "tỉ lệ"
+  },
+  "boardFx.ending.gain": {
+    "description": "Độ sáng tăng thêm lúc hoàn tất tranh.",
+    "unit": "hệ số"
+  },
+  "glare.on": {
+    "description": "Bật giảm độ chói màu khi vẽ, không đổi dữ liệu level."
+  },
+  "glare.from": {
+    "description": "Ngưỡng độ sáng bắt đầu nén phần sáng vượt mức.",
+    "unit": "độ sáng OKLCH"
+  },
+  "glare.keep": {
+    "description": "Tỉ lệ giữ lại phần sáng vượt ngưỡng.",
+    "unit": "tỉ lệ"
+  },
+  "glare.neon": {
+    "description": "Lượng tối thêm với màu neon sáng và đậm.",
+    "unit": "độ sáng OKLCH"
+  },
+  "glare.neonFrom[0]": {
+    "description": "Ngưỡng sáng bắt đầu giảm neon.",
+    "unit": "độ sáng OKLCH"
+  },
+  "glare.neonFrom[1]": {
+    "description": "Ngưỡng sáng áp đủ mức giảm neon.",
+    "unit": "độ sáng OKLCH"
+  },
+  "glare.neonS[0]": {
+    "description": "Ngưỡng đậm tương đối bắt đầu giảm neon.",
+    "unit": "tỉ lệ so trần màn hình"
+  },
+  "glare.neonS[1]": {
+    "description": "Ngưỡng đậm tương đối áp đủ giảm neon.",
+    "unit": "tỉ lệ so trần màn hình"
+  },
+  "glare.neutral[0]": {
+    "description": "Độ đậm dưới mức này giữ trắng/xám nguyên trạng.",
+    "unit": "độ đậm OKLCH"
+  },
+  "glare.neutral[1]": {
+    "description": "Độ đậm từ mức này áp đủ giảm chói.",
+    "unit": "độ đậm OKLCH"
+  },
+  "palette[0][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[0][1]": {
+    "description": "Mã màu Red.",
+    "unit": "HEX RGB"
+  },
+  "palette[1][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[1][1]": {
+    "description": "Mã màu Green.",
+    "unit": "HEX RGB"
+  },
+  "palette[2][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[2][1]": {
+    "description": "Mã màu Cyan.",
+    "unit": "HEX RGB"
+  },
+  "palette[3][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[3][1]": {
+    "description": "Mã màu Blue.",
+    "unit": "HEX RGB"
+  },
+  "palette[4][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[4][1]": {
+    "description": "Mã màu Purple.",
+    "unit": "HEX RGB"
+  },
+  "palette[5][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[5][1]": {
+    "description": "Mã màu Pink.",
+    "unit": "HEX RGB"
+  },
+  "palette[6][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[6][1]": {
+    "description": "Mã màu Yellow.",
+    "unit": "HEX RGB"
+  },
+  "palette[7][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[7][1]": {
+    "description": "Mã màu Brown.",
+    "unit": "HEX RGB"
+  },
+  "palette[8][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[8][1]": {
+    "description": "Mã màu Orange.",
+    "unit": "HEX RGB"
+  },
+  "palette[9][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[9][1]": {
+    "description": "Mã màu White.",
+    "unit": "HEX RGB"
+  },
+  "palette[10][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[10][1]": {
+    "description": "Mã màu Gray.",
+    "unit": "HEX RGB"
+  },
+  "palette[11][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[11][1]": {
+    "description": "Mã màu Teal.",
+    "unit": "HEX RGB"
+  },
+  "palette[12][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[12][1]": {
+    "description": "Mã màu Navy.",
+    "unit": "HEX RGB"
+  },
+  "palette[13][0]": {
+    "description": "Tên màu trong bảng màu chính."
+  },
+  "palette[13][1]": {
+    "description": "Mã màu Burgundy.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[0][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[0][1]": {
+    "description": "Mã màu Lime.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[1][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[1][1]": {
+    "description": "Mã màu Dark Red.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[2][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[2][1]": {
+    "description": "Mã màu Deep Pink.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[3][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[3][1]": {
+    "description": "Mã màu Light Orange.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[4][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[4][1]": {
+    "description": "Mã màu Dark Brown.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[5][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[5][1]": {
+    "description": "Mã màu Sky Blue.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[6][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[6][1]": {
+    "description": "Mã màu Light Gray.",
+    "unit": "HEX RGB"
+  },
+  "paletteExtra[7][0]": {
+    "description": "Tên màu trong bảng màu bổ sung."
+  },
+  "paletteExtra[7][1]": {
+    "description": "Mã màu Light Purple.",
+    "unit": "HEX RGB"
+  },
+  "look.uiColumn": {
+    "description": "Tỉ lệ rộng/cao cột UI trên khung thấp; 0 tắt cơ chế.",
+    "unit": "tỉ lệ rộng/cao"
+  },
+  "look.uiColumnFrom": {
+    "description": "Ngưỡng rộng/cao màn để áp cột UI.",
+    "unit": "tỉ lệ rộng/cao"
+  },
+  "look.frame": {
+    "description": "Màu khung mặc định hiệu lực sau override cuối file; ?board=old dùng màu cũ.",
+    "unit": "HEX RGB"
+  },
+  "look.panel": {
+    "description": "Màu nền giữa ô mặc định hiệu lực sau override cuối file.",
+    "unit": "HEX RGB"
+  },
+  "look.tile": {
+    "description": "Màu nền ô mặc định hiệu lực sau override cuối file.",
+    "unit": "HEX RGB"
+  },
+  "look.slotFill": {
+    "description": "Màu nền ô chờ.",
+    "unit": "HEX RGB"
+  },
+  "look.slotFrame": {
+    "description": "Màu viền ô chờ.",
+    "unit": "HEX RGB"
+  },
+  "look.slotWarn": {
+    "description": "Màu cảnh báo ô chờ.",
+    "unit": "HEX RGB"
+  },
+  "look.slotFull": {
+    "description": "Màu ô chờ đầy.",
+    "unit": "HEX RGB"
+  },
+  "look.mystery": {
+    "description": "Màu xe bí ẩn.",
+    "unit": "HEX RGB"
+  },
+  "look.box": {
+    "description": "Kiểu vẽ xe: cart3d, cart hoặc rubik."
+  },
+  "look.obstacles": {
+    "description": "Kiểu vẽ vật cản: 3d hoặc sprite."
+  },
+  "i18n.auto": {
+    "description": "Tự chọn ngôn ngữ theo máy lần đầu; false để người chơi chọn trong Settings."
+  },
+  "devPassHash[0]": {
+    "description": "Một phần cặp mã băm kiểm tra mật khẩu Dev Settings; không phải mật khẩu rõ.",
+    "unit": "uint32"
+  },
+  "devPassHash[1]": {
+    "description": "Một phần cặp mã băm kiểm tra mật khẩu Dev Settings; không phải mật khẩu rõ.",
+    "unit": "uint32"
+  }
+}

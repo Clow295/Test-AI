@@ -147,3 +147,9 @@ Nhật ký theo ngày, mới nhất ở trên. Chi tiết kỹ thuật ở [tool
 ## 2026-11-30 — Doc FDD bot test persona
 - Viết `docs/FDD_BOT_TEST_PERSONA.md` theo yêu cầu người dùng: lý do thiết kế → mục tiêu → 17 profile bot → kết quả đạt được → tính xác thực để áp dụng. Chỉ tóm tắt và trỏ tới doc chốt, danh mục persona, báo cáo v2; số theo tier và các tỉ lệ P06/P00 tự tính lại từ `report/persona/v2/pure-difficulty.json` và bảng journey, đã ghi rõ trong doc.
 - Không đổi cấu hình bot, harness, game. Chưa commit/push. Registry SSOT chưa làm mới cho file này.
+
+## 2026-11-30 — Gói bot test portable
+- Người dùng hỏi gói backup bot đưa sang máy/chat khác có chạy được không. Thử giải nén sạch: nguyên trạng **không chạy** (thiếu `docs/GDD_CRYSTAL_FILL.md` cho fingerprint; 4 script gán cứng đường dẫn máy tác giả, `regression-test` không có `--root`). Link playgame nằm sau Cloudflare Access nên bot không tự tải game từ link được.
+- Làm gói mới `backups/crystalfill-bot-test-pack-2026-11-30.{tar.gz,zip,sha256}` (backup gốc `bot-persona-v2-2026-11-30` giữ nguyên, không ghi đè): thêm `run.cjs` (check / regression / quick / full), README, MANIFEST SHA256, docs kèm GDD; sửa 4 dòng đường dẫn mặc định (hash trước/sau ở MANIFEST). Không chứa mã game/SDK/khoá.
+- Kiểm: giải nén tar.gz và zip vào thư mục sạch, MANIFEST khớp 29 file, regression 11 nhóm PASS, quick 5 giây; `full` trên game chép ở đường dẫn khác chạy 435 giây và **trùng baseline từng số** (pure 0/400 lệch, journey 17/17 persona, resume 800/800). Chưa kiểm trên máy/hệ điều hành khác thật, chưa kiểm tải game thủ công từ link playgame.
+- Chưa commit/push.

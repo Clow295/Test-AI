@@ -4,8 +4,28 @@ const base='/home/longvv/.t3/projects/crystalfill',out=base+'/outputs/f6a27efb-e
 const summaryOnly=process.argv.includes('--summary-only');
 const tidyNotes=process.argv.includes('--tidy-notes');
 const referenceLayout=process.argv.includes('--reference-layout');
-const input=(summaryOnly||tidyNotes||referenceLayout)?out+'/CrystalFill_Economy_Balanced.xlsx':'/home/longvv/.t3/userdata/attachments/f6a27efb-6bb3-49cf-a7d1-a94d004150ea-27c24c90-892e-4354-865f-90501ad04dac-xlsx.xlsx';
+const addWinAdNote=process.argv.includes('--add-win-ad-note');
+const input=(summaryOnly||tidyNotes||referenceLayout||addWinAdNote)?out+'/CrystalFill_Economy_Balanced.xlsx':'/home/longvv/.t3/userdata/attachments/f6a27efb-6bb3-49cf-a7d1-a94d004150ea-27c24c90-892e-4354-865f-90501ad04dac-xlsx.xlsx';
 const wb=await SpreadsheetFile.importXlsx(await FileBlob.load(input));
+if(addWinAdNote){
+ const s=wb.worksheets.getItem('Config thay đổi');
+ s.getRange('A3').values=[['Lịch sử trước → sau điều chỉnh. Ads cuối màn x2 đã có trong config hiện tại; thưởng Normal và Gold đầu game vẫn là nhánh tài liệu.']];
+ s.getRange('A3:F3').format.rowHeight=34;
+ s.getRange('B8:C8').values=[['Trước thay đổi','Sau chốt sửa']];
+ s.getRange('A11:F11').values=[['Hệ số Gold khi xem ads cuối màn',3,null,
+ 'Giảm phần Gold bổ sung qua ads để người xem nhiều quảng cáo không tích vốn quá nhanh. Giữ một lựa chọn tăng thưởng sau thắng, đồng thời bảo toàn giá trị của Gold và các gói IAP.',
+ 'Giữ nguyên thưởng gốc để so: tổng Gold sau ads giảm từ 3 lần xuống 2 lần (-33,3%); Gold thêm riêng nhờ ads giảm từ 2 lần xuống 1 lần (-50%). Ví dụ thưởng gốc 20: tổng 60 → 40, bonus 40 → 20.\nDự kiến: chậm tích Gold từ ads, tăng giá trị tương đối của IAP. Rủi ro: x2 kém hấp dẫn hơn, có thể giảm lượt xem hoặc tăng thời gian gom Gold; cần đo hành vi thực.',
+ 'Rewarded cuối màn; nguồn Gold và số dư ví; khả năng mua booster, revive/tim bằng Gold; giá trị tương đối của IAP; nhịp kiếm tài nguyên và retention. Không đổi thưởng gốc trong phép so này, không đổi ads revive.']];
+ s.getRange('C11').formulas=[["='Hệ thống monet CrystalFill'!R16"]];
+ s.getRange('A11:F11').format={font:{name:'Arial',size:11},wrapText:true,verticalAlignment:'center',rowHeight:165};
+ s.getRange('B11:C11').setNumberFormat('"x"0');s.getRange('B11:C11').format.horizontalAlignment='right';
+ s.getRange('A12').values=[['Tác động kết hợp: tăng vốn một lần để hỗ trợ đầu game; giảm thưởng Normal và hệ số ads cuối màn để hạ nguồn Gold lặp lại. Ads revive vẫn có thể tránh chi 900 Gold, nên cần theo dõi cả nguồn và chi trước khi kết luận cân bằng.']];
+ wb.recalculate();
+ if(s.getRange('C11').values[0][0]!==2)throw Error('Expected current win-ad multiplier x2');
+ console.log((await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A|#NUM!|#NULL!|#SPILL!|#CALC!',options:{useRegex:true,maxResults:10},maxChars:1000})).ndjson);
+ const img=await wb.render({sheetName:s.name,range:'A1:F13',scale:1,format:'png'});await fs.writeFile(out+'/decision-summary.png',new Uint8Array(await img.arrayBuffer()));
+ await(await SpreadsheetFile.exportXlsx(wb)).save(out+'/CrystalFill_Economy_Balanced.xlsx');console.log('Added historical win-ad multiplier change x3 to x2.');process.exit(0);
+}
 if(referenceLayout){
  const name='Hệ thống monet CrystalFill',s=wb.worksheets.getItem(name);
  wb.recalculate();
