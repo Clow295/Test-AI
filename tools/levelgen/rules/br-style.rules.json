@@ -1,0 +1,1245 @@
+{
+ "name": "br-style",
+ "version": 1,
+ "made": "2026-12-02",
+ "source": "BR 350 màn Main (JSON gốc) + playtest bot + nghiên cứu mục 12; thang bot, chưa có người thật",
+ "note": "Nội bộ. Không dùng tranh/level/tên BR trong bản phát hành — chỉ lấy nguyên lý.",
+ "bands": {
+  "1-10": {
+   "n": 10,
+   "T": {
+    "p10": 100,
+    "p50": 154,
+    "p90": 276
+   },
+   "K": {
+    "p10": 4,
+    "p50": 6,
+    "p90": 8
+   },
+   "R": {
+    "p10": 6,
+    "p50": 9,
+    "p90": 13
+   },
+   "meanRegion": {
+    "p10": 13.188,
+    "p50": 21.231,
+    "p90": 33.333
+   },
+   "tiny3Share": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.2
+   },
+   "big20Cells": {
+    "p10": 0.5,
+    "p50": 0.75,
+    "p90": 0.914
+   },
+   "layers": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 5
+   },
+   "deepShare": {
+    "p10": 0,
+    "p50": 0.308,
+    "p90": 0.5
+   },
+   "openShare": {
+    "p10": 0.114,
+    "p50": 0.143,
+    "p90": 0.2
+   },
+   "openColors": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 4
+   },
+   "lateColorShare": {
+    "p10": 0.25,
+    "p50": 0.571,
+    "p90": 0.75
+   },
+   "C": {
+    "p10": 7,
+    "p50": 12,
+    "p90": 19
+   },
+   "cols": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 3
+   },
+   "avgStack": {
+    "p10": 2.333,
+    "p50": 5.333,
+    "p90": 6.333
+   },
+   "maxStack": {
+    "p10": 3,
+    "p50": 6,
+    "p90": 7
+   },
+   "cartMedian": {
+    "p10": 10,
+    "p50": 13,
+    "p90": 17
+   },
+   "cartMax": {
+    "p10": 18,
+    "p50": 30,
+    "p90": 55
+   },
+   "cartsPerRegion": {
+    "p10": 1,
+    "p50": 1.4,
+    "p90": 1.923
+   },
+   "exactShare": {
+    "p10": 0.571,
+    "p50": 0.8,
+    "p90": 1
+   },
+   "headsUsableShare": {
+    "p10": 0,
+    "p50": 1,
+    "p90": 1
+   },
+   "hiddenShare": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.474
+   },
+   "mechKinds": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 1
+   },
+   "moves": {
+    "p10": 7,
+    "p50": 13.017,
+    "p90": 23.052
+   },
+   "peakHold": {
+    "p10": 0,
+    "p50": 1.017,
+    "p90": 2.15
+   },
+   "difficulty": {
+    "normalY25": {
+     "p50": 0,
+     "p90": 0
+    },
+    "hardY25": null
+   }
+  },
+  "11-25": {
+   "n": 12,
+   "T": {
+    "p10": 144,
+    "p50": 397,
+    "p90": 504
+   },
+   "K": {
+    "p10": 5,
+    "p50": 6,
+    "p90": 11
+   },
+   "R": {
+    "p10": 6,
+    "p50": 12,
+    "p90": 22
+   },
+   "meanRegion": {
+    "p10": 17.682,
+    "p50": 28.118,
+    "p90": 54.625
+   },
+   "tiny3Share": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.125
+   },
+   "big20Cells": {
+    "p10": 0.542,
+    "p50": 0.833,
+    "p90": 0.934
+   },
+   "layers": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 5
+   },
+   "deepShare": {
+    "p10": 0,
+    "p50": 0.308,
+    "p90": 0.682
+   },
+   "openShare": {
+    "p10": 0.071,
+    "p50": 0.087,
+    "p90": 0.167
+   },
+   "openColors": {
+    "p10": 1,
+    "p50": 2,
+    "p90": 4
+   },
+   "lateColorShare": {
+    "p10": 0.444,
+    "p50": 0.667,
+    "p90": 0.8
+   },
+   "C": {
+    "p10": 11,
+    "p50": 19,
+    "p90": 30
+   },
+   "cols": {
+    "p10": 2,
+    "p50": 4,
+    "p90": 4
+   },
+   "avgStack": {
+    "p10": 4.75,
+    "p50": 5.5,
+    "p90": 7.5
+   },
+   "maxStack": {
+    "p10": 5,
+    "p50": 6,
+    "p90": 8
+   },
+   "cartMedian": {
+    "p10": 14,
+    "p50": 20,
+    "p90": 20
+   },
+   "cartMax": {
+    "p10": 30,
+    "p50": 38,
+    "p90": 60
+   },
+   "cartsPerRegion": {
+    "p10": 1.091,
+    "p50": 1.364,
+    "p90": 2.385
+   },
+   "exactShare": {
+    "p10": 0.308,
+    "p50": 0.769,
+    "p90": 0.917
+   },
+   "headsUsableShare": {
+    "p10": 0.25,
+    "p50": 0.667,
+    "p90": 1
+   },
+   "hiddenShare": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.548
+   },
+   "mechKinds": {
+    "p10": 0,
+    "p50": 1,
+    "p90": 1
+   },
+   "moves": {
+    "p10": 11,
+    "p50": 22.5,
+    "p90": 29.15
+   },
+   "peakHold": {
+    "p10": 0,
+    "p50": 2.167,
+    "p90": 3.917
+   },
+   "difficulty": {
+    "normalY25": {
+     "p50": 0,
+     "p90": 0
+    },
+    "hardY25": {
+     "p50": 0,
+     "p90": 0.05,
+     "n": 3
+    }
+   }
+  },
+  "26-50": {
+   "n": 19,
+   "T": {
+    "p10": 512,
+    "p50": 660,
+    "p90": 971
+   },
+   "K": {
+    "p10": 6,
+    "p50": 8,
+    "p90": 11
+   },
+   "R": {
+    "p10": 15,
+    "p50": 22,
+    "p90": 40
+   },
+   "meanRegion": {
+    "p10": 23.9,
+    "p50": 31.323,
+    "p90": 43.933
+   },
+   "tiny3Share": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.143
+   },
+   "big20Cells": {
+    "p10": 0.742,
+    "p50": 0.841,
+    "p90": 0.927
+   },
+   "layers": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 5
+   },
+   "deepShare": {
+    "p10": 0.154,
+    "p50": 0.5,
+    "p90": 0.667
+   },
+   "openShare": {
+    "p10": 0.054,
+    "p50": 0.063,
+    "p90": 0.071
+   },
+   "openColors": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 6
+   },
+   "lateColorShare": {
+    "p10": 0.333,
+    "p50": 0.636,
+    "p90": 0.8
+   },
+   "C": {
+    "p10": 20,
+    "p50": 31,
+    "p90": 41
+   },
+   "cols": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 4
+   },
+   "avgStack": {
+    "p10": 6,
+    "p50": 8.5,
+    "p90": 11.5
+   },
+   "maxStack": {
+    "p10": 6,
+    "p50": 10,
+    "p90": 13
+   },
+   "cartMedian": {
+    "p10": 16,
+    "p50": 21,
+    "p90": 30
+   },
+   "cartMax": {
+    "p10": 50,
+    "p50": 69,
+    "p90": 119
+   },
+   "cartsPerRegion": {
+    "p10": 1,
+    "p50": 1.323,
+    "p90": 2
+   },
+   "exactShare": {
+    "p10": 0.571,
+    "p50": 0.739,
+    "p90": 1
+   },
+   "headsUsableShare": {
+    "p10": 0.333,
+    "p50": 0.75,
+    "p90": 1
+   },
+   "hiddenShare": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.304
+   },
+   "mechKinds": {
+    "p10": 1,
+    "p50": 1,
+    "p90": 2
+   },
+   "moves": {
+    "p10": 19.967,
+    "p50": 31.517,
+    "p90": 46.667
+   },
+   "peakHold": {
+    "p10": 0.1,
+    "p50": 2.083,
+    "p90": 3.759
+   },
+   "difficulty": {
+    "normalY25": {
+     "p50": 0,
+     "p90": 0.167
+    },
+    "hardY25": {
+     "p50": 0.267,
+     "p90": 0.717,
+     "n": 6
+    }
+   }
+  },
+  "51-100": {
+   "n": 39,
+   "T": {
+    "p10": 645,
+    "p50": 936,
+    "p90": 1174
+   },
+   "K": {
+    "p10": 7,
+    "p50": 10,
+    "p90": 13
+   },
+   "R": {
+    "p10": 17,
+    "p50": 28,
+    "p90": 35
+   },
+   "meanRegion": {
+    "p10": 25.889,
+    "p50": 38.194,
+    "p90": 56.667
+   },
+   "tiny3Share": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.083
+   },
+   "big20Cells": {
+    "p10": 0.762,
+    "p50": 0.872,
+    "p90": 0.934
+   },
+   "layers": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 6
+   },
+   "deepShare": {
+    "p10": 0.067,
+    "p50": 0.483,
+    "p90": 0.783
+   },
+   "openShare": {
+    "p10": 0.049,
+    "p50": 0.055,
+    "p90": 0.066
+   },
+   "openColors": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 5
+   },
+   "lateColorShare": {
+    "p10": 0.444,
+    "p50": 0.706,
+    "p90": 0.833
+   },
+   "C": {
+    "p10": 23,
+    "p50": 33,
+    "p90": 45
+   },
+   "cols": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 4
+   },
+   "avgStack": {
+    "p10": 6,
+    "p50": 8.75,
+    "p90": 14
+   },
+   "maxStack": {
+    "p10": 8,
+    "p50": 10,
+    "p90": 14
+   },
+   "cartMedian": {
+    "p10": 19,
+    "p50": 25,
+    "p90": 37
+   },
+   "cartMax": {
+    "p10": 52,
+    "p50": 71,
+    "p90": 125
+   },
+   "cartsPerRegion": {
+    "p10": 1.029,
+    "p50": 1.24,
+    "p90": 1.536
+   },
+   "exactShare": {
+    "p10": 0.571,
+    "p50": 0.818,
+    "p90": 0.952
+   },
+   "headsUsableShare": {
+    "p10": 0,
+    "p50": 0.5,
+    "p90": 1
+   },
+   "hiddenShare": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.5
+   },
+   "mechKinds": {
+    "p10": 1,
+    "p50": 2,
+    "p90": 3
+   },
+   "moves": {
+    "p10": 26.267,
+    "p50": 37.217,
+    "p90": 43.717
+   },
+   "peakHold": {
+    "p10": 1.052,
+    "p50": 3.415,
+    "p90": 5
+   },
+   "difficulty": {
+    "normalY25": {
+     "p50": 0.017,
+     "p90": 0.65
+    },
+    "hardY25": {
+     "p50": 0.167,
+     "p90": 0.917,
+     "n": 11
+    }
+   }
+  },
+  "101-150": {
+   "n": 42,
+   "T": {
+    "p10": 820,
+    "p50": 1222,
+    "p90": 1867
+   },
+   "K": {
+    "p10": 6,
+    "p50": 9,
+    "p90": 12
+   },
+   "R": {
+    "p10": 15,
+    "p50": 26,
+    "p90": 44
+   },
+   "meanRegion": {
+    "p10": 28.27,
+    "p50": 52.077,
+    "p90": 77.875
+   },
+   "tiny3Share": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.026
+   },
+   "big20Cells": {
+    "p10": 0.79,
+    "p50": 0.923,
+    "p90": 0.984
+   },
+   "layers": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 6
+   },
+   "deepShare": {
+    "p10": 0.229,
+    "p50": 0.59,
+    "p90": 0.804
+   },
+   "openShare": {
+    "p10": 0.04,
+    "p50": 0.049,
+    "p90": 0.056
+   },
+   "openColors": {
+    "p10": 2,
+    "p50": 3,
+    "p90": 5
+   },
+   "lateColorShare": {
+    "p10": 0.286,
+    "p50": 0.667,
+    "p90": 0.8
+   },
+   "C": {
+    "p10": 21,
+    "p50": 37,
+    "p90": 49
+   },
+   "cols": {
+    "p10": 3,
+    "p50": 4,
+    "p90": 4
+   },
+   "avgStack": {
+    "p10": 6.25,
+    "p50": 10.333,
+    "p90": 15
+   },
+   "maxStack": {
+    "p10": 7,
+    "p50": 12,
+    "p90": 16
+   },
+   "cartMedian": {
+    "p10": 20,
+    "p50": 33,
+    "p90": 50
+   },
+   "cartMax": {
+    "p10": 56,
+    "p50": 92,
+    "p90": 200
+   },
+   "cartsPerRegion": {
+    "p10": 1.05,
+    "p50": 1.364,
+    "p90": 1.8
+   },
+   "exactShare": {
+    "p10": 0.538,
+    "p50": 0.75,
+    "p90": 0.903
+   },
+   "headsUsableShare": {
+    "p10": 0,
+    "p50": 0.75,
+    "p90": 1
+   },
+   "hiddenShare": {
+    "p10": 0,
+    "p50": 0,
+    "p90": 0.524
+   },
+   "mechKinds": {
+    "p10": 1,
+    "p50": 3,
+    "p90": 4
+   },
+   "moves": {
+    "p10": 23.615,
+    "p50": 39.867,
+    "p90": 52.804
+   },
+   "peakHold": {
+    "p10": 1.417,
+    "p50": 4.049,
+    "p90": 5
+   },
+   "difficulty": {
+    "normalY25": {
+     "p50": 0.183,
+     "p90": 0.85
+    },
+    "hardY25": {
+     "p50": 0.717,
+     "p90": 0.867,
+     "n": 8
+    }
+   }
+  }
+ },
+ "hardDelta": {
+  "T": 1.1018651362984218,
+  "K": 1.1818181818181819,
+  "R": 1.0869565217391304,
+  "C": 1.0810810810810811,
+  "avgStack": 1.074074074074074,
+  "cartMedian": 0.8181818181818182,
+  "moves": 1.174059991550486,
+  "layers": 1,
+  "openShare": -0.0009479018557001714,
+  "openColors": 0,
+  "lateColorShare": 0.014285714285714346,
+  "headsUsableShare": -0.16666666666666663,
+  "exactShare": -0.021802325581395388,
+  "cartsPerRegion": -0.07017543859649122,
+  "deepShare": 0.0039215686274509665,
+  "hiddenShare": 0,
+  "mechKinds": 1,
+  "tiny3Share": 0,
+  "topColor": -0.011999999999999983
+ },
+ "scaling": {
+  "T": {
+   "br": {
+    "A": 70.56336703212702,
+    "B": 0.5995300976456458,
+    "r2": 0.7719418976712792
+   },
+   "cf": {
+    "A": 375.2822072589154,
+    "B": 0.17031494675603454,
+    "r2": 0.09201923157732107
+   }
+  },
+  "K": {
+   "br": {
+    "A": 4.645844170731299,
+    "B": 0.1630458740657835,
+    "r2": 0.21071371040404369
+   },
+   "cf": {
+    "A": 5.824563787435594,
+    "B": 0.04563509039182913,
+    "r2": 0.01318694065215056
+   }
+  },
+  "R": {
+   "br": {
+    "A": 5.166444943391466,
+    "B": 0.35421743703023234,
+    "r2": 0.403529098333928
+   },
+   "cf": {
+    "A": 7.612181029027048,
+    "B": 0.28396126468267874,
+    "r2": 0.1831817542522796
+   }
+  },
+  "C": {
+   "br": {
+    "A": 7.419532293005368,
+    "B": 0.34180811762721164,
+    "r2": 0.46960691711234603
+   },
+   "cf": {
+    "A": 18.377325048156777,
+    "B": 0.08109958517039055,
+    "r2": 0.03133645116149053
+   }
+  },
+  "avgStack": {
+   "br": {
+    "A": 3.0040356497516694,
+    "B": 0.25370175271946965,
+    "r2": 0.35619621664810386
+   },
+   "cf": {
+    "A": 4.536415718707861,
+    "B": 0.09708297921564311,
+    "r2": 0.048413592048144244
+   }
+  },
+  "cartMedian": {
+   "br": {
+    "A": 8.65114641057658,
+    "B": 0.2522443114045858,
+    "r2": 0.36021031912019763
+   },
+   "cf": {
+    "A": 20.1810041924829,
+    "B": 0.08919693909596105,
+    "r2": 0.02282094619232769
+   }
+  },
+  "moves": {
+   "br": {
+    "A": 6.962985283802655,
+    "B": 0.3741427088156926,
+    "r2": 0.4866411747113864
+   },
+   "cf": {
+    "A": 15.650762016634513,
+    "B": 0.1916154797926515,
+    "r2": 0.11211088115020278
+   }
+  },
+  "layers": {
+   "br": {
+    "A": 2.5128260026428406,
+    "B": 0.1049426863958928,
+    "r2": 0.10023073848926711
+   },
+   "cf": {
+    "A": 3.545902882718986,
+    "B": -0.0013673755335781913,
+    "r2": 0.000014793871135912474
+   }
+  }
+ },
+ "liveRef": {
+  "note": "Playtest LIVE (bot kéo thả thật, 8 persona, L1–30; BR) — trung vị theo màn của đỉnh ô chờ dùng; kiểm bằng check.cjs --live <csv>",
+  "peakHold": {
+   "1-10": 0.75,
+   "11-20": 1.29,
+   "21-30": 3.29
+  },
+  "firstAttemptLoss": {
+   "1-10": 0,
+   "11-20": 0.03,
+   "21-30": 0.21
+  },
+  "parkShare": {
+   "1-10": 0.06,
+   "11-20": 0.1,
+   "21-30": 0.17
+  },
+  "moves": {
+   "1-10": 13.4,
+   "11-20": 16.2,
+   "21-30": 34.2
+  },
+  "slack": 1.5
+ },
+ "rules": [
+  {
+   "id": "size.T.1-10",
+   "band": "1-10",
+   "feature": "T",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.25,
+   "severity": "warn",
+   "why": "BR tăng cỡ tranh đều theo n^0,6; vượt P90×1,25 của dải = \"nhảy vọt\" sớm (H6)",
+   "knob": "chọn tranh nhỏ hơn / hạ cỡ lưới trong tab Tranh"
+  },
+  {
+   "id": "size.cartMedian.1-10",
+   "band": "1-10",
+   "feature": "cartMedian",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.2,
+   "severity": "warn",
+   "why": "xe to + ít xe → ván ngắn nhưng mất nhịp thưởng; BR dải đầu xe ~13–16 gem",
+   "knob": "cartMax (tách xe to), noise, cartCount"
+  },
+  {
+   "id": "size.avgStack.1-10",
+   "band": "1-10",
+   "feature": "avgStack",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.3,
+   "severity": "info",
+   "why": "độ sâu cột tăng dần (H10)",
+   "knob": "cols (thêm cột) hoặc cartCount"
+  },
+  {
+   "id": "size.T.11-25",
+   "band": "11-25",
+   "feature": "T",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.25,
+   "severity": "warn",
+   "why": "BR tăng cỡ tranh đều theo n^0,6; vượt P90×1,25 của dải = \"nhảy vọt\" sớm (H6)",
+   "knob": "chọn tranh nhỏ hơn / hạ cỡ lưới trong tab Tranh"
+  },
+  {
+   "id": "size.cartMedian.11-25",
+   "band": "11-25",
+   "feature": "cartMedian",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.2,
+   "severity": "warn",
+   "why": "xe to + ít xe → ván ngắn nhưng mất nhịp thưởng; BR dải đầu xe ~13–16 gem",
+   "knob": "cartMax (tách xe to), noise, cartCount"
+  },
+  {
+   "id": "size.avgStack.11-25",
+   "band": "11-25",
+   "feature": "avgStack",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.3,
+   "severity": "info",
+   "why": "độ sâu cột tăng dần (H10)",
+   "knob": "cols (thêm cột) hoặc cartCount"
+  },
+  {
+   "id": "size.T.26-50",
+   "band": "26-50",
+   "feature": "T",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.25,
+   "severity": "warn",
+   "why": "BR tăng cỡ tranh đều theo n^0,6; vượt P90×1,25 của dải = \"nhảy vọt\" sớm (H6)",
+   "knob": "chọn tranh nhỏ hơn / hạ cỡ lưới trong tab Tranh"
+  },
+  {
+   "id": "size.cartMedian.26-50",
+   "band": "26-50",
+   "feature": "cartMedian",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.2,
+   "severity": "warn",
+   "why": "xe to + ít xe → ván ngắn nhưng mất nhịp thưởng; BR dải đầu xe ~13–16 gem",
+   "knob": "cartMax (tách xe to), noise, cartCount"
+  },
+  {
+   "id": "size.avgStack.26-50",
+   "band": "26-50",
+   "feature": "avgStack",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.3,
+   "severity": "info",
+   "why": "độ sâu cột tăng dần (H10)",
+   "knob": "cols (thêm cột) hoặc cartCount"
+  },
+  {
+   "id": "size.T.51-100",
+   "band": "51-100",
+   "feature": "T",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.25,
+   "severity": "warn",
+   "why": "BR tăng cỡ tranh đều theo n^0,6; vượt P90×1,25 của dải = \"nhảy vọt\" sớm (H6)",
+   "knob": "chọn tranh nhỏ hơn / hạ cỡ lưới trong tab Tranh"
+  },
+  {
+   "id": "size.cartMedian.51-100",
+   "band": "51-100",
+   "feature": "cartMedian",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.2,
+   "severity": "warn",
+   "why": "xe to + ít xe → ván ngắn nhưng mất nhịp thưởng; BR dải đầu xe ~13–16 gem",
+   "knob": "cartMax (tách xe to), noise, cartCount"
+  },
+  {
+   "id": "size.avgStack.51-100",
+   "band": "51-100",
+   "feature": "avgStack",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.3,
+   "severity": "info",
+   "why": "độ sâu cột tăng dần (H10)",
+   "knob": "cols (thêm cột) hoặc cartCount"
+  },
+  {
+   "id": "size.T.101-150",
+   "band": "101-150",
+   "feature": "T",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.25,
+   "severity": "warn",
+   "why": "BR tăng cỡ tranh đều theo n^0,6; vượt P90×1,25 của dải = \"nhảy vọt\" sớm (H6)",
+   "knob": "chọn tranh nhỏ hơn / hạ cỡ lưới trong tab Tranh"
+  },
+  {
+   "id": "size.cartMedian.101-150",
+   "band": "101-150",
+   "feature": "cartMedian",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.2,
+   "severity": "warn",
+   "why": "xe to + ít xe → ván ngắn nhưng mất nhịp thưởng; BR dải đầu xe ~13–16 gem",
+   "knob": "cartMax (tách xe to), noise, cartCount"
+  },
+  {
+   "id": "size.avgStack.101-150",
+   "band": "101-150",
+   "feature": "avgStack",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.3,
+   "severity": "info",
+   "why": "độ sâu cột tăng dần (H10)",
+   "knob": "cols (thêm cột) hoặc cartCount"
+  },
+  {
+   "id": "regions.exact",
+   "band": "all",
+   "feature": "exactShare",
+   "op": "min",
+   "ref": "p10",
+   "slack": 0.85,
+   "severity": "warn",
+   "why": "BR 70–80% mảng đóng bằng đúng 1 xe; CF 30–48% (tài liệu mục 3)",
+   "knob": "chia xe theo mảng (noise/cartCount) hoặc gộp mảng vụn trong tranh"
+  },
+  {
+   "id": "regions.tiny",
+   "band": "all",
+   "feature": "tiny3Share",
+   "op": "max",
+   "abs": 0.1,
+   "severity": "warn",
+   "why": "BR ≈ không có mảng ≤3 ô",
+   "knob": "tô đen / gộp mảng vụn khi làm tranh"
+  },
+  {
+   "id": "newbie.heads.none",
+   "band": "1-25",
+   "role": "Normal",
+   "feature": "headsUsableShare",
+   "op": "min",
+   "abs": 0.2,
+   "severity": "error",
+   "why": "không có xe nào dùng được ở nước đầu → người mới phải đỗ mò ngay (L5: bot thua 17–27%); BR hiếm làm (P10 của L1–10 = 0, chỉ vài màn đợi 8–12 nước)",
+   "knob": "firstFill ≥ 1"
+  },
+  {
+   "id": "newbie.heads.tut",
+   "band": "1-25",
+   "role": "Tut",
+   "feature": "headsUsableShare",
+   "op": "min",
+   "abs": 0.5,
+   "severity": "warn",
+   "why": "màn hướng dẫn: ít nhất một nửa xe đầu cột dùng được ngay",
+   "knob": "firstFill"
+  },
+  {
+   "id": "newbie.heads.1-10",
+   "band": "1-10",
+   "role": "Normal",
+   "feature": "headsUsableShare",
+   "op": "min",
+   "abs": 0.9,
+   "severity": "warn",
+   "why": "BR L1–10: 100% xe đầu cột dùng được ngay (người mới luôn có nước đi)",
+   "knob": "firstFill = số cột (đủ xe đổ được ngay)"
+  },
+  {
+   "id": "newbie.heads.11-25",
+   "band": "11-25",
+   "role": "Normal",
+   "feature": "headsUsableShare",
+   "op": "min",
+   "abs": 0.5,
+   "severity": "warn",
+   "why": "BR L11–25 trung vị 0,75",
+   "knob": "firstFill"
+  },
+  {
+   "id": "newbie.openColors",
+   "band": "1-25",
+   "feature": "openColors",
+   "op": "min",
+   "abs": 2,
+   "severity": "warn",
+   "why": "luôn có ≥2 màu mở sẵn để có lựa chọn",
+   "knob": "openRows (số hàng mở) / tranh"
+  },
+  {
+   "id": "mech.kinds.11-25",
+   "band": "11-25",
+   "feature": "mechKinds",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1,
+   "abs0": 0,
+   "severity": "warn",
+   "why": "BR giới thiệu cơ chế từng cái một, ≤1,5 loại/màn ở L26–50; CF 2,5",
+   "knob": "mech (giảm số loại: ice, blaster, shelf, link, mystery)",
+   "hardBonus": 1
+  },
+  {
+   "id": "mech.kinds.26-50",
+   "band": "26-50",
+   "feature": "mechKinds",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1,
+   "abs0": 0,
+   "severity": "warn",
+   "why": "BR giới thiệu cơ chế từng cái một, ≤1,5 loại/màn ở L26–50; CF 2,5",
+   "knob": "mech (giảm số loại: ice, blaster, shelf, link, mystery)",
+   "hardBonus": 1
+  },
+  {
+   "id": "mech.kinds.51-100",
+   "band": "51-100",
+   "feature": "mechKinds",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1,
+   "abs0": 0,
+   "severity": "warn",
+   "why": "BR giới thiệu cơ chế từng cái một, ≤1,5 loại/màn ở L26–50; CF 2,5",
+   "knob": "mech (giảm số loại: ice, blaster, shelf, link, mystery)",
+   "hardBonus": 1
+  },
+  {
+   "id": "mech.hidden.share",
+   "band": "all",
+   "feature": "hiddenShare",
+   "op": "max",
+   "abs": 0.3,
+   "severity": "warn",
+   "why": "tài liệu định hướng: xe \"?\" tối đa 30% (BR dùng nhiều hơn nhưng không bắt chước)",
+   "knob": "mech.mystery"
+  },
+  {
+   "id": "length.moves.11-25",
+   "band": "11-25",
+   "feature": "moves",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.15,
+   "severity": "warn",
+   "why": "telemetry: L11 dài 259 s drop 22%; BR giữ L11–25 ngắn (TB 20 nước)",
+   "knob": "cartMax/noise đổi số xe, hoặc cols; chọn tranh nhỏ hơn"
+  },
+  {
+   "id": "length.moves.26-50",
+   "band": "26-50",
+   "feature": "moves",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.15,
+   "severity": "warn",
+   "why": "telemetry: L11 dài 259 s drop 22%; BR giữ L11–25 ngắn (TB 20 nước)",
+   "knob": "cartMax/noise đổi số xe, hoặc cols; chọn tranh nhỏ hơn"
+  },
+  {
+   "id": "length.moves.51-100",
+   "band": "51-100",
+   "feature": "moves",
+   "op": "max",
+   "ref": "p90",
+   "slack": 1.15,
+   "severity": "warn",
+   "why": "telemetry: L11 dài 259 s drop 22%; BR giữ L11–25 ngắn (TB 20 nước)",
+   "knob": "cartMax/noise đổi số xe, hoặc cols; chọn tranh nhỏ hơn"
+  },
+  {
+   "id": "length.drought",
+   "band": "all",
+   "feature": "drought",
+   "op": "max",
+   "abs": 8,
+   "severity": "info",
+   "why": "BR im lặng dài nhất ≤7,7 nước",
+   "knob": "firstFill / chia xe để có mảng đóng sớm"
+  },
+  {
+   "id": "diff.early.y25",
+   "band": "1-25",
+   "feature": "y25",
+   "op": "max",
+   "abs": 0.05,
+   "severity": "error",
+   "why": "BR L1–25: bot ε=0,25 thua ≤5% kể cả màn Hard",
+   "knob": "diff (hạ), cartMax, noise"
+  },
+  {
+   "id": "diff.early.y90",
+   "band": "1-25",
+   "feature": "y90",
+   "op": "max",
+   "abs": 0.1,
+   "severity": "warn",
+   "why": "người mới rất ẩu (ε≈0,9) vẫn nên thắng ≥90% ở L1–25 (mục tiêu thua 2 lần liền <2%)",
+   "knob": "diff, firstFill"
+  },
+  {
+   "id": "diff.normal.26-50",
+   "band": "26-50",
+   "role": "Normal",
+   "feature": "y25",
+   "op": "max",
+   "ref": "difficulty.normalY25.p90",
+   "severity": "warn",
+   "why": "BR Normal L26–50: P90 thua 17%",
+   "knob": "diff"
+  },
+  {
+   "id": "diff.hard.26-50",
+   "band": "26-50",
+   "role": "Hard",
+   "feature": "y25",
+   "op": "max",
+   "abs": 0.35,
+   "severity": "warn",
+   "why": "BR Hard L26–50: trung vị 27%; cao hơn 35% = rào chắn với nhóm dễ nản",
+   "knob": "diff (Hard)"
+  },
+  {
+   "id": "diff.knife",
+   "band": "all",
+   "feature": "knife",
+   "op": "max",
+   "abs": 0.25,
+   "severity": "error",
+   "why": "nhầm 1 nước vẫn phải thắng được (BR 79–99%): thua(ε=0,1) − thua(ε=0) ≤ 25 điểm",
+   "knob": "diff, cartMax (nới chỗ kẹt)"
+  },
+  {
+   "id": "diff.flat",
+   "band": "1-50",
+   "role": "Normal",
+   "feature": "flat",
+   "op": "max",
+   "abs": 0.15,
+   "severity": "warn",
+   "why": "đường cong thua phải tăng theo ε: nếu bot giỏi thua ≈ bot ẩu thì thắng bằng may rủi (L5, L94)",
+   "knob": "đổi bố cục xe (tab Xếp xe)"
+  },
+  {
+   "id": "rhythm.jump",
+   "band": "11-100",
+   "feature": "movesJump",
+   "op": "max",
+   "abs": 1.5,
+   "severity": "info",
+   "why": "màn dài hơn màn trước >50% chỉ nên vào Hard/cơ chế mới",
+   "knob": "cartMax/noise/cols"
+  },
+  {
+   "id": "rhythm.breather",
+   "band": "11-100",
+   "feature": "breatherWindow",
+   "op": "max",
+   "abs": 4,
+   "severity": "warn",
+   "why": "BR xen màn ngắn: chuỗi ≥28 nước liên tiếp dài nhất 3 (CF 7)",
+   "knob": "rút ngắn 1 màn trong chuỗi (chọn tranh nhỏ)"
+  },
+  {
+   "id": "rhythm.spike",
+   "band": "1-50",
+   "feature": "adjacentHard",
+   "op": "max",
+   "abs": 0,
+   "severity": "warn",
+   "why": "không để 2 màn liền cùng khó với người ẩu (thua ≥20% ở ε=0,9): vách L19–20",
+   "knob": "đổi vị trí Hard / hạ màn đứng trước"
+  }
+ ]
+}
