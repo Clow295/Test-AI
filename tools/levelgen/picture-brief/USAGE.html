@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gen tranh Crystal Fill bằng AI — hướng dẫn dùng</title>
+<style>
+  :root { --bg:#f7f7fb; --ink:#1d1b2e; --mute:#625f7a; --line:#dcdaea; --card:#fff; --acc:#5b4bd5; --ok:#1c7a43; --bad:#b3263a; --code:#efeef8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16132a; --ink:#ece9ff; --mute:#a8a4c9; --line:#3a3462; --card:#211c3d; --acc:#9a8cff; --ok:#6fd49a; --bad:#ff7d8c; --code:#2c2650; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  p.sub { color:var(--mute); margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; }
+  code, pre { font-family:ui-monospace,Consolas,monospace; font-size:13px; background:var(--code); border-radius:5px; }
+  code { padding:1px 5px; } pre { padding:10px 12px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:14px; display:block; overflow-x:auto; }
+  th, td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; } th { background:var(--code); }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+  ol, ul { padding-left:22px; }
+</style>
+</head>
+<body>
+<main>
+<h1>🎨 Gen tranh Crystal Fill bằng AI</h1>
+<p class="sub">Nhập mô tả và/hoặc ảnh mẫu + độ khó → agent AI vẽ tranh pixel 2D → công cụ tự kiểm theo bậc độ khó, chưa đạt thì tự sửa. Bản 2026-12-14.</p>
+
+<h2>1. Dùng trong Level Studio (cách nên dùng)</h2>
+<ol>
+  <li>Chạy / restart Studio, mở tab <b>🎨 Gen tranh</b>.</li>
+  <li>Mở khối <b>🔑 API &amp; model</b>: dán khoá API, bấm <b>Apply</b>. Cổng mặc định là cổng API công ty (<code>http://192.168.10.29:40741</code>); tab lấy danh sách model và chọn sẵn <code>claude-opus</code>. Khoá sai thì không lưu. Muốn khỏi dán: đặt biến môi trường <code>CF_PICTURE_GEN_API_KEY</code> trước khi chạy Studio.</li>
+  <li>Nhập <b>prompt</b> (ngôn ngữ tự nhiên) và/hoặc kéo thả / dán Ctrl+V / chọn <b>ảnh mẫu</b>. <b>Cần ít nhất một trong hai.</b></li>
+  <li>Chọn <b>độ khó</b> (Dễ / Thường / Khó / Siêu khó); tuỳ chọn cạnh tối thiểu–tối đa (ô), số màu tối thiểu–tối đa, số vòng sửa.</li>
+  <li>Bấm <b>✨ Tạo tranh</b>. Xem log, số token và ảnh xem trước. Bấm <b>■ Huỷ</b> nếu cần.</li>
+  <li>Đạt thì bấm <b>➕ Thêm vào kho ảnh</b> → sang tab <b>🖼 Ảnh &amp; tranh</b> chọn cỡ ô 10 px và gán vào màn như ảnh thường. Cũng tải được PNG / <code>.grid.json</code> / báo cáo.</li>
+</ol>
+<table>
+  <tr><th>Nhập</th><th>Chế độ</th><th>Agent làm gì</th></tr>
+  <tr><td>Chỉ prompt</td><td>Vẽ mới</td><td>Vẽ theo mô tả</td></tr>
+  <tr><td>Chỉ ảnh mẫu</td><td>Sửa tranh mẫu</td><td>Tách chủ thể / nền, sửa cho đạt độ khó, giữ nhận diện và nét pixel 2D</td></tr>
+  <tr><td>Cả hai</td><td>Kết hợp</td><td>Theo prompt: sửa mẫu / vẽ thêm chi tiết / vẽ mới theo phong cách mẫu</td></tr>
+</table>
+<div class="card"><b>Ràng buộc cứng:</b> khoảng cạnh / số màu bạn nhập luôn được kiểm; vi phạm thì tranh bị báo KHÔNG ĐẠT và agent được yêu cầu sửa trong các vòng còn lại. Hai yêu cầu mâu thuẫn (ví dụ Siêu khó mà tối đa 5 màu) sẽ không đạt.</div>
+
+<h2>2. Dùng dòng lệnh (không cần Studio)</h2>
+<pre>cd tools/levelgen/picture-brief            # (hoặc tools/picture-brief trong repo game)
+export PICTURE_GEN_API_KEY=...             # khoá API
+node picture_gen.cjs --backend api --prompt "cá koi trong hồ sen" --tier hard --out ~/tranh/koi
+node picture_gen.cjs --backend api --ref mau.png --prompt "đổi nền thành hoàng hôn" --tier super --out ~/tranh/huou
+node picture_gen.cjs --backend api --jobs jobs.example.json --out ~/tranh/lo1 --parallel 3
+# thêm: --min-side/--max-side/--min-colors/--max-colors --rounds N --model claude-sonnet --verify-gen</pre>
+<ul>
+  <li><code>--verify-gen</code>: gen thử bằng v5-RDT để xác nhận "đạt chuẩn" (cần repo game; đặt <code>CF_GAME_REPO</code>).</li>
+  <li>Không có khoá / API: <code>--mode prompt</code> ghi <code>task.md</code> để dán cho agent bất kỳ, rồi <code>--mode check --grid final.grid.json --tier hard</code> để kiểm.</li>
+  <li>Mỗi lần chạy ghi <code>final.png</code>, <code>final.grid.json</code>, <code>report.md</code>, <code>check.txt</code>, <code>result.json</code> vào thư mục <code>--out</code>.</li>
+</ul>
+
+<h2>3. Ngưỡng từng độ khó (rút gọn)</h2>
+<table>
+  <tr><th>Bậc</th><th>Số màu</th><th>Số ô</th></tr>
+  <tr><td>Dễ</td><td>3–6</td><td>150–600</td></tr>
+  <tr><td>Thường</td><td>6–10</td><td>600–1.300 (nên 800–1.100)</td></tr>
+  <tr><td>Khó</td><td>8–14 (nên 10–12)</td><td>900–1.800 (nên 1.300–1.600)</td></tr>
+  <tr><td>Siêu khó</td><td>9–15 (nên 11–13)</td><td>900–1.800 (nên 1.300–1.600)</td></tr>
+</table>
+<p>Chung: mỗi cạnh 8–48 ô, tối đa 16 màu, không dùng <code>#1f1f1f</code>. Chi tiết đầy đủ ở <code>BRIEF.md</code> / <code>picture-spec.json</code>.</p>
+
+<h2>4. Chi phí token</h2>
+<p>Đã tối ưu: công cụ <code>build</code> (chạy + kiểm + ảnh trong một lượt), <code>edit_file</code>, tài liệu gọn, vòng sau tiếp hội thoại cũ. Cùng một prompt (rùa biển, Khó): bản cũ ~516 nghìn token quy đổi / 29 lượt / ~11 phút → bản mới ~106 nghìn (−80 %) / 7 lượt / ~79 giây. Sonnet dùng số token tương đương nhưng đơn giá thấp hơn Opus. Số token hiện ngay trên tab; đối chiếu chi phí thật ở trang <code>/usage</code> của cổng.</p>
+
+<h2>5. Lưu ý</h2>
+<ul>
+  <li><span class="bad">Bộ kiểm không chấm đẹp / đúng chủ đề</span> — luôn nhìn ảnh trước khi dùng.</li>
+  <li>Tranh đạt bộ kiểm chưa chắc đạt độ khó thật khi gen màn; mốc xác nhận là <code>--verify-gen</code> (thang bot v5-RDT, mới đo trên ~16 tranh, bậc Dễ chưa đo).</li>
+  <li>Mỗi lần tạo tốn token API; mỗi lúc chỉ chạy một việc. Khoá lưu ở <code>studio-project/local-json/picture-gen/config.json</code> (quyền 0600, không lên git), không gửi về trình duyệt.</li>
+  <li>Agent chạy script do AI viết trên máy bạn (chỉ ghi trong thư mục làm việc): dùng trên máy dev.</li>
+  <li>Hai bản bộ công cụ: gốc ở <code>tools/levelgen/picture-brief</code> (repo tài liệu), bản chép ở <code>tools/picture-brief</code> (repo game, tab Studio đọc từ đây). Sửa bản gốc rồi chạy <code>bash sync-to-game.sh</code>.</li>
+</ul>
+</main>
+</body>
+</html>

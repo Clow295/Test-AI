@@ -1,0 +1,5 @@
+[
+  { "name": "koi", "theme": "cá koi trong hồ sen", "details": "2 con cá, lá sen, một bông sen hồng", "tier": "hard" },
+  { "name": "banh-kem", "theme": "bánh kem sinh nhật", "details": "3 tầng, nến, dâu tây", "tier": "normal" },
+  { "name": "huou", "theme": "hươu hoàng hôn", "ref": "/duong/dan/tranh-mau.png", "keep": "dáng con hươu", "change": "đổi nền thành hoàng hôn", "tier": "super" }
+]

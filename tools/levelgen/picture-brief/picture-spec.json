@@ -1,0 +1,515 @@
+{
+  "version": "2026-12-12.1",
+  "note": "Nguồn duy nhất của ngưỡng. picture_check.cjs đọc file này; BRIEF.md dựng bảng từ đây (build-brief.cjs). Nhãn bằng chứng: A = đã kiểm đối chứng / là luật trong code, B = cùng hướng ở hai nguồn độc lập, C = một nguồn hoặc nhỏ, D = suy luận / chưa đo.",
+  "limits": {
+    "sideMin": 8,
+    "sideMax": 48,
+    "paletteMax": 16,
+    "rgbL1Min": 60,
+    "oklabMin": 0.06,
+    "minColourCells": 8,
+    "frag3ShareMax": 0.05,
+    "forbiddenHex": [
+      "#1f1f1f"
+    ],
+    "why": {
+      "sideMax": "game từ chối tranh > 48 ô một chiều (js/level-json.js MAX_SIDE)",
+      "paletteMax": "Level Studio nhập ảnh tối đa 16 màu (convert.mjs maxColors)",
+      "rgbL1Min": "Level Studio gộp hai màu có RGB L1 ≤ 40 làm một khi nhập ảnh; chừa lề lên 60",
+      "oklabMin": "game gộp hai màu cách nhau < 0,05 OKLab; chừa lề lên 0,06",
+      "forbiddenHex": "#1f1f1f là màu TƯỜNG của bộ sinh: ô màu này bị coi là tường (tô đen sẵn), không phải ô chơi",
+      "frag3ShareMax": "mảnh ≤ 3 ô không có xe riêng (xe ≥ 5 gem): bộ sinh / người dùng phải 'Tô trước chấm lẻ' (Level Studio): trần 5 % số ô và ≤ 48 ô (vượt 8 % lint bắt vẽ lại)",
+      "minColourCells": "màu chỉ vài ô là nhiễu, không phải màu thật của tranh",
+      "frag3ShareClean": "≤ 2 % thì không cần tô trước thủ công; vượt thì báo cáo ghi rõ số ô cần tô trước"
+    },
+    "frag3CellsMax": 48,
+    "frag3ShareClean": 0.02
+  },
+  "tiers": {
+    "easy": {
+      "label": "Dễ",
+      "evidence": "D",
+      "summary": "tranh nhỏ, dễ đọc: nền phẳng được, mảng to, ít màu. Chưa đo bằng bot; mốc suy từ giai đoạn đầu của game tham chiếu.",
+      "size": "12×14 đến 22×26",
+      "must": [
+        {
+          "id": "area",
+          "metric": "playArea",
+          "min": 150,
+          "max": 600,
+          "text": "số ô 150–600",
+          "fix": "đổi cỡ khung: Dễ nên 12×14 … 22×26"
+        },
+        {
+          "id": "K",
+          "metric": "K",
+          "min": 3,
+          "max": 6,
+          "text": "3–6 màu",
+          "fix": "giữ 3–6 màu"
+        },
+        {
+          "id": "R3",
+          "metric": "R3",
+          "min": 6,
+          "text": "≥ 6 mảng ≥ 3 ô",
+          "fix": "chia chủ thể thành ≥ 6 mảng (thân, đầu, chi tiết…)"
+        }
+      ],
+      "should": [
+        {
+          "id": "feed14",
+          "metric": "l0Big14",
+          "op": ">=",
+          "value": 2,
+          "text": "≥ 2 mảng ≥ 14 ô chạm 2 hàng đáy",
+          "fix": "để ≥ 2 mảng lớn (≥ 14 ô) chạm hai hàng đáy: đó là chỗ chuỗi mở màn đóng trọn mảng"
+        },
+        {
+          "id": "maxRegShare",
+          "metric": "maxRegShare",
+          "op": "<=",
+          "value": 0.45,
+          "text": "mảng lớn nhất ≤ 45 % số ô",
+          "fix": "mảng lớn nhất quá to: chia bằng một chi tiết lớn"
+        }
+      ],
+      "need": 1,
+      "accept": 0
+    },
+    "normal": {
+      "label": "Thường",
+      "evidence": "C",
+      "summary": "cổng đã đo (diện tích ≥ 600, K ≥ 6, R3 ≥ 14) + R3 ≥ 24 để màn Thường KHÔNG quá dễ (trong cổng: R3 ≥ 24 → 94 % màn có D★ ≥ 0,45; R3 20–25 → 26 % quá dễ; R3 ≥ 30 → 100 %); phần mềm là mốc thiết kế (mảng sạch, có vùng lớn mở sẵn), chưa đo riêng.",
+      "size": "28×32 đến 34×36 (≈ 900–1.100 ô)",
+      "must": [
+        {
+          "id": "area",
+          "metric": "playArea",
+          "min": 600,
+          "max": 1300,
+          "text": "số ô 600–1.300 (nên 800–1.100 để ≈ 2 phút)",
+          "fix": "đổi cỡ khung: Thường nên ≈ 28×34 (dưới 700 ô màn chỉ ~80–100 giây)"
+        },
+        {
+          "id": "K",
+          "metric": "K",
+          "min": 6,
+          "max": 10,
+          "text": "6–10 màu",
+          "fix": "giữ 6–10 màu"
+        },
+        {
+          "id": "R3",
+          "metric": "R3",
+          "min": 24,
+          "text": "≥ 24 mảng ≥ 3 ô (nên ≥ 28; dưới 24 màn Thường hay quá dễ)",
+          "fix": "chia thêm mảng (bóng, hoạ tiết, chi tiết ≥ 8 ô): R3 thấp thì màn Thường quá dễ (D★ < 0,45)"
+        }
+      ],
+      "should": [
+        {
+          "id": "feed16",
+          "metric": "l0Big16",
+          "op": ">=",
+          "value": 3,
+          "text": "≥ 3 mảng ≥ 16 ô chạm 2 hàng đáy",
+          "fix": "để ≥ 3 mảng lớn (≥ 16 ô) chạm hai hàng đáy (đất, thân dưới…): chuỗi mở màn free-move dùng chúng"
+        },
+        {
+          "id": "maxRegShare",
+          "metric": "maxRegShare",
+          "op": "<=",
+          "value": 0.35,
+          "text": "mảng lớn nhất ≤ 35 % số ô",
+          "fix": "mảng lớn nhất quá to: chia bằng chi tiết / dải / bóng"
+        },
+        {
+          "id": "Lmax",
+          "metric": "Lmax",
+          "op": ">=",
+          "value": 2,
+          "text": "≥ 3 tầng mở khoá (Lmax ≥ 2)",
+          "fix": "tranh quá nông: bọc chủ thể bằng ít nhất 2 lớp (viền → thân → chi tiết)"
+        },
+        {
+          "id": "top1",
+          "metric": "top1",
+          "op": "<=",
+          "value": 0.4,
+          "text": "màu lớn nhất ≤ 40 % số ô",
+          "fix": "một màu chiếm quá nhiều: thêm chi tiết / biến thể màu cho nền"
+        }
+      ],
+      "need": 3,
+      "accept": 2
+    },
+    "hard": {
+      "label": "Khó",
+      "evidence": "A (cổng) + B/C (tiêu chí mềm)",
+      "summary": "cổng đã kiểm đối chứng (3SETS); 8 tiêu chí mềm dò trên 300 tranh (trong cổng: 0–2 tiêu chí → 53 % đạt chuẩn, 3–4 → 81 %, 5–6 → 80 %, 7–8 → 100 %).",
+      "size": "32×42 đến 36×46 (≈ 1.300–1.600 ô)",
+      "must": [
+        {
+          "id": "area",
+          "metric": "playArea",
+          "min": 900,
+          "max": 1800,
+          "text": "số ô 900–1.800 (nên 1.300–1.600 để ≥ 270 s)",
+          "fix": "đổi cỡ khung: Khó nên ≈ 32×44 (900–1.100 ô chỉ cho màn ~220 s); cạnh ≤ 48"
+        },
+        {
+          "id": "K",
+          "metric": "K",
+          "min": 8,
+          "max": 14,
+          "text": "8–14 màu (nên 10–12)",
+          "fix": "thêm màu: mỗi màu chính thêm 1 biến thể sáng + 1 tối (cách nhau ≥ 0,07 OKLab) và 2–3 màu nhấn"
+        },
+        {
+          "id": "R3",
+          "metric": "R3",
+          "min": 24,
+          "text": "≥ 24 mảng ≥ 3 ô (nên 28–36)",
+          "fix": "chia thêm mảng: bóng, mây, hoạ tiết, vảy, lá… (mỗi chi tiết ≥ 8 ô, khác màu liền kề)"
+        }
+      ],
+      "should": [
+        {
+          "id": "top1",
+          "metric": "top1",
+          "op": "<=",
+          "value": 0.22,
+          "text": "màu lớn nhất ≤ 22 % số ô",
+          "fix": "màu lớn nhất quá nhiều (thường là nền): đổi một phần sang biến thể màu khác hoặc chia nền thành trời / mây / núi / vật thể"
+        },
+        {
+          "id": "effK",
+          "metric": "effK",
+          "op": ">=",
+          "value": 8.5,
+          "text": "số màu hiệu dụng effK ≥ 8,5",
+          "fix": "phân bố màu chưa đều: nâng diện tích các màu nhỏ (≥ 5 % mỗi màu cho ≥ 7 màu) hoặc giảm màu lớn"
+        },
+        {
+          "id": "maxRegShare",
+          "metric": "maxRegShare",
+          "op": "<=",
+          "value": 0.2,
+          "text": "mảng lớn nhất ≤ 20 % số ô",
+          "fix": "mảng lớn nhất quá to: chia bằng dải / mây / bóng / hoạ tiết (mỗi chi tiết ≥ 8 ô, khác màu)"
+        },
+        {
+          "id": "Lmax",
+          "metric": "Lmax",
+          "op": ">=",
+          "value": 4,
+          "text": "≥ 5 tầng mở khoá (Lmax ≥ 4)",
+          "fix": "chuỗi mở khoá ngắn: làm tranh cao hơn (≥ 40 hàng) và bọc chủ thể nhiều lớp: viền → thân → chi tiết → lõi"
+        },
+        {
+          "id": "sliceOverlap",
+          "metric": "sliceOverlap",
+          "op": "<=",
+          "value": 0.62,
+          "text": "sliceOverlap ≤ 0,62 (lát ngang liền nhau ít màu chung)",
+          "fix": "gán màu riêng cho từng độ cao (trời / núi / cây / đất); tránh một màu chạy suốt chiều cao"
+        },
+        {
+          "id": "sameNb3CellShare",
+          "metric": "sameNb3CellShare",
+          "op": "<=",
+          "value": 0.28,
+          "text": "sameNb3CellShare ≤ 0,28",
+          "fix": "nhiều mảng kề ≥ 3 mảng cùng màu (hoạ tiết lốm đốm giống nhau): gộp bớt hoặc đổi màu các mảng xen kẽ"
+        },
+        {
+          "id": "minCutW",
+          "metric": "minCutW",
+          "op": "<=",
+          "value": 4,
+          "min": 0,
+          "text": "cổ chai minCutW ≤ 4 (cần có tầng giữa: minCutW ≥ 0)",
+          "fix": "sóng mở khoá quá rộng ở giữa: bao kín các vùng bên trong bằng viền để lối đi hẹp lại"
+        },
+        {
+          "id": "mMean",
+          "metric": "mMean",
+          "op": ">=",
+          "value": 1.0,
+          "text": "tầng trung bình mMean ≥ 1,0",
+          "fix": "tranh nông: thêm lớp bao quanh để phần lớn diện tích nằm sau ≥ 1 mảng so với đáy"
+        }
+      ],
+      "need": 5,
+      "accept": 3,
+      "aim": 6
+    },
+    "super": {
+      "label": "Siêu khó",
+      "evidence": "A (cổng) + B/C (tiêu chí mềm)",
+      "summary": "như Khó nhưng nghiêng về nhiều màu đều (top1, top3, effK). Trong cổng: 0–2 tiêu chí → 46 % đạt chuẩn, 3–4 → 76 %, 5–6 → 80 %, 7–8 → 100 %.",
+      "size": "32×42 đến 36×46 (≈ 1.300–1.600 ô)",
+      "must": [
+        {
+          "id": "area",
+          "metric": "playArea",
+          "min": 900,
+          "max": 1800,
+          "text": "số ô 900–1.800 (nên 1.300–1.600 để ≥ 270 s)",
+          "fix": "đổi cỡ khung: Siêu khó nên ≈ 32×44 (900–1.100 ô chỉ cho màn ~235 s); cạnh ≤ 48"
+        },
+        {
+          "id": "K",
+          "metric": "K",
+          "min": 9,
+          "max": 15,
+          "text": "9–15 màu (nên 11–13)",
+          "fix": "thêm màu: mỗi màu chính thêm biến thể sáng / tối (cách nhau ≥ 0,07 OKLab) và 3–4 màu nhấn"
+        },
+        {
+          "id": "R3",
+          "metric": "R3",
+          "min": 22,
+          "text": "≥ 22 mảng ≥ 3 ô (nên ≥ 28)",
+          "fix": "chia thêm mảng: bóng, mây, hoạ tiết, vảy, lá… (mỗi chi tiết ≥ 8 ô, khác màu liền kề)"
+        }
+      ],
+      "should": [
+        {
+          "id": "top1",
+          "metric": "top1",
+          "op": "<=",
+          "value": 0.22,
+          "text": "màu lớn nhất ≤ 22 % số ô",
+          "fix": "màu lớn nhất quá nhiều (thường là nền): đổi một phần sang biến thể màu khác hoặc chia nền thành nhiều vùng"
+        },
+        {
+          "id": "top3",
+          "metric": "top3",
+          "op": "<=",
+          "value": 0.52,
+          "text": "ba màu lớn nhất ≤ 52 % số ô",
+          "fix": "ba màu lớn nhất chiếm quá nhiều: chuyển diện tích sang các màu nhỏ (≥ 5 % mỗi màu cho ≥ 7 màu)"
+        },
+        {
+          "id": "effK",
+          "metric": "effK",
+          "op": ">=",
+          "value": 8.5,
+          "text": "số màu hiệu dụng effK ≥ 8,5",
+          "fix": "phân bố màu chưa đều: nâng diện tích các màu nhỏ hoặc giảm màu lớn"
+        },
+        {
+          "id": "maxRegShare",
+          "metric": "maxRegShare",
+          "op": "<=",
+          "value": 0.18,
+          "text": "mảng lớn nhất ≤ 18 % số ô",
+          "fix": "mảng lớn nhất quá to: chia bằng dải / mây / bóng / hoạ tiết (mỗi chi tiết ≥ 8 ô, khác màu)"
+        },
+        {
+          "id": "Lmax",
+          "metric": "Lmax",
+          "op": ">=",
+          "value": 4,
+          "text": "≥ 5 tầng mở khoá (Lmax ≥ 4)",
+          "fix": "chuỗi mở khoá ngắn: làm tranh cao hơn (≥ 40 hàng) và bọc chủ thể nhiều lớp: viền → thân → chi tiết → lõi"
+        },
+        {
+          "id": "sliceOverlap",
+          "metric": "sliceOverlap",
+          "op": "<=",
+          "value": 0.62,
+          "text": "sliceOverlap ≤ 0,62",
+          "fix": "gán màu riêng cho từng độ cao (trời / núi / cây / đất); tránh một màu chạy suốt chiều cao"
+        },
+        {
+          "id": "laneUpShare",
+          "metric": "laneUpShare",
+          "op": "<=",
+          "value": 0.1,
+          "text": "đường thẳng lên đỉnh laneUpShare ≤ 0,10",
+          "fix": "có mảng chạm đáy và cao ≥ 60 % tranh: cắt ngang nó bằng một chi tiết hoặc đổi màu giữa chừng"
+        },
+        {
+          "id": "nReg18",
+          "metric": "nReg18",
+          "op": ">=",
+          "value": 15,
+          "text": "≥ 15 mảng ≥ 18 ô",
+          "fix": "ít mảng lớn vừa: gộp chi tiết vụn thành mảng ≥ 18 ô hoặc tăng khung"
+        }
+      ],
+      "need": 5,
+      "accept": 3,
+      "aim": 6
+    }
+  },
+  "extra_should": {
+    "hard": [
+      {
+        "id": "feed14",
+        "metric": "l0Big14",
+        "op": ">=",
+        "value": 3,
+        "text": "≥ 3 mảng ≥ 14 ô chạm 2 hàng đáy",
+        "fix": "để ≥ 3 mảng ≥ 14 ô chạm hai hàng đáy: chuỗi mở màn free-move cần chúng (chỉ cảnh báo)"
+      },
+      {
+        "id": "openColors",
+        "metric": "openColors",
+        "op": "<=",
+        "value": 4,
+        "text": "≤ 4 màu chạm 2 hàng đáy",
+        "fix": "hai hàng đáy chỉ nên 3–4 màu (chỉ cảnh báo)"
+      },
+      {
+        "id": "hueFamilies",
+        "metric": "hueFamilies",
+        "op": ">=",
+        "value": 5,
+        "text": "≥ 5 họ màu",
+        "fix": "thêm màu thuộc họ khác (đỏ, cam/vàng, lá, lam, tím/hồng, nâu) — chỉ cảnh báo"
+      },
+      {
+        "id": "fragmentsClean",
+        "metric": "frag3Share",
+        "op": "<=",
+        "value": 0.02,
+        "text": "≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công)",
+        "fix": "mảnh ≤ 3 ô vượt 2 %: người dùng phải chạy 'Tô trước chấm lẻ' trong Level Studio — ghi số ô vào báo cáo, hoặc cleanup / vẽ chi tiết lớn hơn"
+      }
+    ],
+    "super": [
+      {
+        "id": "feed14",
+        "metric": "l0Big14",
+        "op": ">=",
+        "value": 3,
+        "text": "≥ 3 mảng ≥ 14 ô chạm 2 hàng đáy",
+        "fix": "để ≥ 3 mảng ≥ 14 ô chạm hai hàng đáy: chuỗi mở màn free-move cần chúng (chỉ cảnh báo)"
+      },
+      {
+        "id": "openColors",
+        "metric": "openColors",
+        "op": "<=",
+        "value": 4,
+        "text": "≤ 4 màu chạm 2 hàng đáy",
+        "fix": "hai hàng đáy chỉ nên 3–4 màu (chỉ cảnh báo)"
+      },
+      {
+        "id": "hueFamilies",
+        "metric": "hueFamilies",
+        "op": ">=",
+        "value": 5,
+        "text": "≥ 5 họ màu",
+        "fix": "thêm màu thuộc họ khác (đỏ, cam/vàng, lá, lam, tím/hồng, nâu) — chỉ cảnh báo"
+      },
+      {
+        "id": "fragmentsClean",
+        "metric": "frag3Share",
+        "op": "<=",
+        "value": 0.02,
+        "text": "≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công)",
+        "fix": "mảnh ≤ 3 ô vượt 2 %: người dùng phải chạy 'Tô trước chấm lẻ' trong Level Studio — ghi số ô vào báo cáo, hoặc cleanup / vẽ chi tiết lớn hơn"
+      }
+    ],
+    "normal": [
+      {
+        "id": "fragmentsClean",
+        "metric": "frag3Share",
+        "op": "<=",
+        "value": 0.02,
+        "text": "≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công)",
+        "fix": "mảnh ≤ 3 ô vượt 2 %: người dùng phải chạy 'Tô trước chấm lẻ' trong Level Studio — ghi số ô vào báo cáo, hoặc cleanup / vẽ chi tiết lớn hơn"
+      }
+    ],
+    "easy": [
+      {
+        "id": "fragmentsClean",
+        "metric": "frag3Share",
+        "op": "<=",
+        "value": 0.02,
+        "text": "≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công)",
+        "fix": "mảnh ≤ 3 ô vượt 2 %: người dùng phải chạy 'Tô trước chấm lẻ' trong Level Studio — ghi số ô vào báo cáo, hoặc cleanup / vẽ chi tiết lớn hơn"
+      }
+    ]
+  },
+  "info_metrics": [
+    "R3",
+    "nReg8",
+    "nReg18",
+    "top1",
+    "top3",
+    "effK",
+    "K2",
+    "K5",
+    "maxRegShare",
+    "top10Reg",
+    "shareT4",
+    "scatter",
+    "multiReg3Ratio",
+    "Lmax",
+    "mMean",
+    "lateColorShare",
+    "bottomColorShare",
+    "sliceOverlap",
+    "sameNb3CellShare",
+    "laneUpShare",
+    "horzShare",
+    "minOK",
+    "nearPairs10",
+    "hueFamilies",
+    "sym",
+    "l0Big14",
+    "l0Big16"
+  ],
+  "kit_actions": {
+    "size": "đổi W, H của Canvas(w, h, …) rồi vẽ lại (cạnh 8–48)",
+    "palette": "xoá màu không dùng khỏi dict palette; ≤ 16 màu",
+    "forbiddenHex": "đổi màu #1f1f1f sang #23262e (hoặc màu khác) trong dict palette",
+    "colorDistance": "palette_report(PAL) trước khi vẽ; thay màu gần bằng ramp(base, dark=1, light=1, step=0.11) hoặc gộp hai màu làm một",
+    "fragments": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)",
+    "minColourCells": "tăng diện tích màu đó (c.patches / c.ellipse lớn hơn) hoặc bỏ màu",
+    "area": "đổi cỡ khung và nhân toạ độ thiết kế với hệ số S (xem ví dụ)",
+    "K": "thêm biến thể: ramp(màu_chính) cho 2–3 màu lớn nhất + 2–3 màu nhấn nhỏ; hoặc bớt màu nếu quá nhiều",
+    "R3": "c.patches(màu_khác, n, area=…, over=[màu_nền]) để rắc mảng; thêm bóng c.shade(…); thêm chi tiết lớn hơn",
+    "top1": "c.patches(biến_thể, 10–14, size=(3,6), height=(2,3), area=vùng_của_màu_lớn, over=[màu_lớn]) — chuyển ≥ 20 % diện tích của nó sang biến thể (ví dụ nước_vừa → nước_xanh)",
+    "top3": "như top1 cho từng màu trong 3 màu lớn nhất; hoặc thêm vật phụ chiếm diện tích bằng màu khác",
+    "effK": "nâng diện tích các màu nhỏ (patches / ellipse lớn hơn) hoặc giảm màu lớn nhất",
+    "maxRegShare": "c.patches(màu_khác, 8–12, size=(3,6), height=(2,3), area=bbox_mảng_lớn, over=[màu_mảng_lớn]); hoặc c.band(…) cắt ngang mảng bằng dải màu khác",
+    "Lmax": "tăng H (≥ 42); lồng chi tiết trong chi tiết (thân → đốm → mắt 2×2); đặt chủ thể TRỌN trong một dải nền để phải mở dải đó trước",
+    "sliceOverlap": "lát ngang = round(H/10) hàng (tối thiểu 2); chấm Jaccard tập màu hai lát liền nhau. Chủ thể lớn ở giữa kéo chỉ số lên (viền / thân / mắt đi qua nhiều lát): cho NỀN mỗi độ cao một bộ màu riêng, và dùng ít màu chung giữa nền và chủ thể",
+    "sameNb3CellShare": "nhiều vệt cùng màu trên một dải → mảng đó có ≥ 3 láng giềng cùng màu: GIẢM số vệt (patches) mỗi dải, thay bằng ít vệt LỚN hơn; ngược chiều với lời khuyên sửa top1 / maxRegShare, cân bằng cả hai",
+    "minCutW": "minCutW = số mảng ÍT NHẤT trong các sóng 1…Lmax−1: chỉ hẹp khi có chuỗi lồng sâu ở cuối (con ngươi trong mắt trong đầu…). Chạy picture_check.cjs --waves để xem từng sóng; thêm/bớt MỘT chi tiết chạm dải nền có thể làm nó nhảy mạnh",
+    "mMean": "thêm lớp bao quanh chủ thể (c.outline) và đặt chi tiết trong chi tiết",
+    "laneUpShare": "c.band(…) hoặc c.ellipse(…) cắt ngang mảng chạm đáy cao ≥ 60 % khung",
+    "nReg18": "gộp chi tiết vụn thành mảng ≥ 18 ô (c.cleanup(min_region=8)) hoặc tăng khung",
+    "feed14": "đặt ≥ 3 mảng lớn chạm hai hàng đáy: c.rect(0, H-4, 7, H-1, màu) / c.band(H-6, H-1, màu)",
+    "feed16": "đặt ≥ 3 mảng lớn chạm hai hàng đáy: c.rect(0, H-4, 7, H-1, màu) / c.band(H-6, H-1, màu)",
+    "R3big": "c.patches(màu_khác, n, area=…, over=[màu_nền]) để rắc mảng; thêm bóng c.shade(…); thêm chi tiết lớn hơn",
+    "openColors": "giữ hai hàng đáy (y = H-2, H-1) chỉ 3–4 màu: vẽ đất / nước sâu / mặt bàn bằng ít màu",
+    "hueFamilies": "thêm 1–2 màu nhấn thuộc họ chưa có",
+    "fragmentsClean": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)"
+  },
+  "genGate": {
+    "note": "Cổng \"đạt chuẩn\" khi gen thật bằng v5-RDT (v5-batch-pictures.mjs, trial) — picture_gen.cjs --verify-gen dùng. Ngưỡng dò trên 13 tranh (n nhỏ, thang bot). easy = null: chưa đo.",
+    "easy": null,
+    "normal": {
+      "minSec": 120,
+      "dstar": 0.45,
+      "f0": 0
+    },
+    "hard": {
+      "minSec": 270,
+      "dstar": 0.7,
+      "f0": 0.1
+    },
+    "super": {
+      "minSec": 270,
+      "dstar": 0.9,
+      "f0": 0.5
+    }
+  }
+}

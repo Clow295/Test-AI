@@ -1,0 +1,35 @@
+KIỂM TRA TRANH "koala-bach-dan" — bậc Khó (hard) — spec 2026-12-12.1
+Khung 32×44 · 1408 ô · K 12 · R3 47 · lớp hình học L6_Fragmented
+
+[BẮT BUỘC] 9/9 đạt
+ ✔ size: mỗi cạnh 8–48 ô — đo được 32×44
+ ✔ palette: bảng màu ≤ 16 màu và không có màu thừa — đo được 12 màu khai báo, 0 không dùng
+ ✔ forbiddenHex: không dùng #1f1f1f (màu tường của bộ sinh) — đo được không có
+ ✔ colorDistance: mọi cặp màu cách nhau RGB L1 ≥ 60 và OKLab ≥ 0,06 — đo được đạt
+ ✔ fragments: ô thuộc mảng ≤ 3 ô ≤ 5 % và ≤ 48 ô (chấm lẻ phải tô trước trong Studio) — đo được 0 % = 0 ô trong 0 mảng ≤ 3 ô (0 mảng ≤ 2 ô)
+ ✔ minColourCells: mỗi màu có ≥ 8 ô — đo được đạt
+ ✔ area: số ô 900–1.800 (nên 1.300–1.600 để ≥ 270 s) — đo được 1408
+ ✔ K: 8–14 màu (nên 10–12) — đo được 12
+ ✔ R3: ≥ 24 mảng ≥ 3 ô (nên 28–36) — đo được 47
+
+[NÊN] 8/8 đạt (cần ≥ 5 để ĐẠT; ≥ 3 để CHẤP NHẬN; mục tiêu ≥ 6)
+ ✔ top1: màu lớn nhất ≤ 22 % số ô — đo được 0,1683
+ ✔ effK: số màu hiệu dụng effK ≥ 8,5 — đo được 9,39
+ ✔ maxRegShare: mảng lớn nhất ≤ 20 % số ô — đo được 0,158
+ ✔ Lmax: ≥ 5 tầng mở khoá (Lmax ≥ 4) — đo được 4
+ ✔ sliceOverlap: sliceOverlap ≤ 0,62 (lát ngang liền nhau ít màu chung) — đo được 0,568
+ ✔ sameNb3CellShare: sameNb3CellShare ≤ 0,28 — đo được 0,19
+ ✔ minCutW: cổ chai minCutW ≤ 4 (cần có tầng giữa: minCutW ≥ 0) — đo được 4
+ ✔ mMean: tầng trung bình mMean ≥ 1,0 — đo được 1,71
+
+[CẢNH BÁO, không tính điểm]
+ ✔ feed14: ≥ 3 mảng ≥ 14 ô chạm 2 hàng đáy — đo được 3
+ ✔ openColors: ≤ 4 màu chạm 2 hàng đáy — đo được 3
+ ! hueFamilies: ≥ 5 họ màu — đo được 4
+     → thêm màu thuộc họ khác (đỏ, cam/vàng, lá, lam, tím/hồng, nâu) — chỉ cảnh báo
+ ✔ fragmentsClean: ≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công) — đo được 0
+
+Mảng lớn nhất (để biết chia chỗ nào): #1 #000000 222 ô (16 %) x3–31 y7–40 | #2 #8ae4ff 186 ô (13 %) x0–18 y3–26 | #3 #02661d 100 ô (7 %) x14–31 y0–7 | #4 #2f9e44 82 ô (6 %) x0–17 y30–38 | #5 #ffffff 77 ô (5 %) x0–15 y0–6
+Số đo thêm: top1 0,1683 · top3 0,4474 · effK 9,39 · maxRegShare 0,158 · Lmax 4 · mMean 1,71 · sliceOverlap 0,568 · lateColorShare 0,7976 · bottomColorShare 0,417 · laneUpShare 0 · nReg18 20 · l0Big14 3
+
+KẾT LUẬN: ĐẠT

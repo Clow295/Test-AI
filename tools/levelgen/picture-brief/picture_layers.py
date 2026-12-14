@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""picture_layers — CHẾ ĐỘ B: nạp tranh mẫu → tách CHỦ THỂ và NỀN thành hai lớp → sửa từng lớp theo luật → ghép lại.
+
+Bắt đầu nhanh (một lệnh):
+    python3 picture_layers.py prepare MAU.png --tier hard --out thu-muc/        # tranh pixel-art phẳng màu
+    python3 picture_layers.py prepare MAU.png --tier hard --out thu-muc/ --resample 32x44 --colors 12   # ảnh minh hoạ / ảnh chụp
+Lệnh này ghi: ref.grid.json, ref.png (tranh mẫu), subject-mask.png (trắng = chủ thể) + subject-mask.txt (chữ), bg-draft.png, fg-draft.png, regions.txt (mọi mảng, 8 hướng),
+prepare.txt (bản sao mọi thứ in ra — đọc lại khi công cụ đọc log của bạn cắt cụt); thêm --box x0,y0,x1,y1 / --bg-colors / --bg-through #hex,#hex khi tách tự động sai. Và in
+(1) kết quả kiểm tranh mẫu theo bậc, (2) bảng mảng lớn kèm gợi ý nền, (3) gợi ý phóng / mở rộng khung.
+
+Trong mã sửa (xem examples/modeB-template.py):
+    from picture_layers import load_grid, segment, Layered
+    g = load_grid('thu-muc/ref.grid.json')
+    L = Layered(g, segment(g))             # segment: nền tự động = các mảng lớn chạm biên; chỉnh bằng bg_seeds=[(x,y)…]
+    L.scale(2); L.extend(top=6)            # (tuỳ chọn) phóng ×2 theo ô, mở rộng khung (nền nhân bản biên)
+    L.add_colours({'ten': '#rrggbb'})
+    L.bg.band(...); L.bg.patches(...)      # lớp NỀN: dùng mọi hàm của Canvas (picture_kit)
+    L.fg.outline([...], 'vien'); L.fg.shade(...)   # lớp CHỦ THỂ: ô trống = '_empty' (trong suốt)
+    c = L.compose(); c.cleanup(4); L.report(c); c.save('ten', 'out'); c.check('hard')      # report(c) đo trên bản cuối (đã cleanup)
+"""
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from collections import deque
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # chạy được cả với python3 -I
+from PIL import Image  # noqa: E402
+
+from picture_kit import ALPHA, FORBIDDEN, HERE, Canvas, hex_to_oklab  # noqa: E402
+
+EMPTY = '_empty'   # màu trong suốt của lớp chủ thể (không bao giờ xuất hiện trong tranh cuối)
+
+
+# ---------------------------------------------------------------- nạp, mảng, tách
+def load_grid(path):
+    """Nạp .grid.json. Nếu có "alpha" (h chuỗi '1' = ô có màu, '0' = ô trong suốt) thì ô trong suốt là NỀN cần thiết kế lại."""
+    g = json.load(open(path, encoding='utf8'))
+    g['palette'] = [c.lower() for c in g.get('palette') or g.get('colors')]
+    if not g.get('colorNames'):
+        g['colorNames'] = ['c%d' % i for i in range(len(g['palette']))]
+    return g
+
+
+def _cells(g):
+    return [[g['palette'][ALPHA.index(ch)] for ch in row] for row in g['rows']]
+
+
+def regions(g, min_size=1):
+    """Mảng liền màu (8 hướng — cùng quy tắc với bộ kiểm và Canvas.cleanup) của lưới: danh sách dict {id, hex, size, bbox, border, cells}."""
+    w, h = g['w'], g['h']
+    cells = _cells(g)
+    seen = [[False] * w for _ in range(h)]
+    out = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if seen[y0][x0]:
+                continue
+            col = cells[y0][x0]
+            comp, dq = [], deque([(x0, y0)])
+            seen[y0][x0] = True
+            while dq:
+                x, y = dq.popleft()
+                comp.append((x, y))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        a, b = x + dx, y + dy
+                        if 0 <= a < w and 0 <= b < h and not seen[b][a] and cells[b][a] == col:
+                            seen[b][a] = True
+                            dq.append((a, b))
+            if len(comp) >= min_size:
+                xs, ys = [p[0] for p in comp], [p[1] for p in comp]
+                out.append({'id': len(out), 'hex': col, 'size': len(comp), 'bbox': (min(xs), min(ys), max(xs), max(ys)),
+                            'border': min(xs) == 0 or min(ys) == 0 or max(xs) == w - 1 or max(ys) == h - 1, 'cells': comp})
+    return out
+
+
+def _is_dark(hexcode):
+    return hex_to_oklab(hexcode)[0] < 0.35
+
+
+def _clip_box(b, w, h):
+    """Hộp (x0, y0, x1, y1, …) cắt cho vừa lưới w×h (hộp tràn mép không gây lỗi)."""
+    return max(0, b[0]), max(0, b[1]), min(w - 1, b[2]), min(h - 1, b[3])
+
+
+def segment(g, boxes=None, bg_seeds=None, bg_colors=None, min_share=0.03, exclude=None, exclude_boxes=None, grow_dark=True,
+            bg_through=None, fg_colors=None, fg_boxes=None):
+    """Mặt nạ CHỦ THỂ (True = chủ thể).
+    - boxes=[(x0,y0,x1,y1), …]: chủ thể = ô nằm trong một hộp VÀ không thuộc nền (bg_colors / bg_seeds). Cách đáng tin nhất: nhìn ảnh,
+      khoanh hộp quanh chủ thể, liệt kê màu nền (trời, đất…) trong bg_colors (hex).
+    - bg_seeds=[(x,y), …]: nền gồm các mảng (4 hướng, cùng màu) chứa các ô này.
+    - bg_colors=['#rrggbb', …]: mọi ô thuộc các màu này là nền.
+    - không truyền bg_seeds / boxes / bg_colors / bg_through (và mẫu không có ô trong suốt): TỰ ĐỘNG — nền = các mảng KHÔNG TỐI chạm biên khung và chiếm ≥ min_share
+      số ô (viền đen liền mạch không bị coi là nền). Tự động chỉ hợp tranh có nền đơn giản (trời + đất); tranh nhiều vật thì dùng boxes. Chỉ cần truyền MỘT trong
+      bốn tham số trên là luật tự động TẮT hẳn: nền chỉ gồm những gì bạn nêu (ví dụ bg_colors=['#e5578a'] → nền = đúng các ô màu đó, mọi ô khác là chủ thể).
+    - tranh mẫu có ô trong suốt (alpha): ô trong suốt luôn là nền, ô có màu là chủ thể (trừ phần bị bg_colors / boxes loại).
+    - exclude=[(x,y), …], exclude_boxes=[(x0,y0,x1,y1), …]: loại ô "lạc" (cùng màu chủ thể nhưng không thuộc chủ thể) khỏi mặt nạ chủ thể.
+    - grow_dark=True (khi có boxes): ô TỐI (viền đen) trong hộp chỉ tính là chủ thể nếu nối liền (8 hướng, xuyên qua ô tối) với một ô chủ thể KHÔNG tối; viền đen
+      của cảnh phía sau không bị kéo vào.
+    - bg_through=['#rrggbb', …]: NỀN lan từ các ô sát biên khung qua (4 hướng) những ô có các màu này — hợp khi nền và chủ thể dùng chung màu
+      (thân quả xanh trùng màu trời) hoặc khung trang trí cùng màu nền: phần nền nối với biên bị loại, ô cùng màu nằm TRONG chủ thể (không nối biên) được giữ.
+    - fg_colors=['#rrggbb', …]: mọi ô thuộc các màu này LUÔN là chủ thể (ép vào, trừ ô trong suốt của mẫu).
+    - fg_boxes=[(x0,y0,x1,y1) hoặc (x0,y0,x1,y1,'#rrggbb' | ['#rrggbb',…]), …]: ép vào chủ thể các ô trong hộp (chỉ các màu đã nêu nếu có; không nêu thì mọi
+      ô không thuộc bg_colors). Thứ tự áp: nền → bg_through → fg_colors / fg_boxes → exclude / exclude_boxes (loại luôn thắng).
+    - hộp tràn mép khung được tự cắt; cảnh báo khi chủ thể > 60 % lưới (thường là nền nhiều sắc bị coi là chủ thể)."""
+    w, h = g['w'], g['h']
+    regs = regions(g)
+    where = {}
+    for r in regs:
+        for p in r['cells']:
+            where[p] = r['id']
+    bg_ids = set()
+    for x, y in (bg_seeds or []):
+        bg_ids.add(where[(x, y)])
+    has_alpha = bool(g.get('alpha'))
+    # luật nền TỰ ĐỘNG (mảng không tối chạm biên) chỉ chạy khi bạn KHÔNG nói nền là gì: bg_seeds / boxes / bg_colors / bg_through / ô trong suốt đều tắt nó
+    # (mặt nạ sai âm thầm khi chỉ có bg_colors mà vẫn bật luật này: mảng của chính chủ thể chạm mép khung bị coi là nền)
+    if not bg_seeds and not boxes and not bg_colors and not bg_through and not has_alpha:
+        for r in regs:
+            if r['border'] and r['size'] >= min_share * w * h and not _is_dark(r['hex']):
+                bg_ids.add(r['id'])
+    bgc = {c.lower() for c in (bg_colors or [])}
+    cells = _cells(g)
+    mask = [[True] * w for _ in range(h)]
+    for r in regs:
+        if r['id'] in bg_ids:
+            for x, y in r['cells']:
+                mask[y][x] = False
+    boxes = [_clip_box(b, w, h) for b in boxes] if boxes else boxes
+    for y in range(h):
+        for x in range(w):
+            if cells[y][x] in bgc:
+                mask[y][x] = False
+            if boxes and not any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in boxes):
+                mask[y][x] = False
+            if has_alpha and g['alpha'][y][x] == '0':
+                mask[y][x] = False          # ô trong suốt của tranh mẫu = nền
+    thr = {c.lower() for c in (bg_through or [])}
+    if thr:                                 # nền lan từ biên qua các màu này (4 hướng)
+        seen = [[False] * w for _ in range(h)]
+        dq = deque()
+        for y in range(h):
+            for x in range(w):
+                if (x in (0, w - 1) or y in (0, h - 1)) and cells[y][x] in thr:
+                    seen[y][x] = True
+                    dq.append((x, y))
+        while dq:
+            x, y = dq.popleft()
+            mask[y][x] = False
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a, b = x + dx, y + dy
+                if 0 <= a < w and 0 <= b < h and not seen[b][a] and cells[b][a] in thr:
+                    seen[b][a] = True
+                    dq.append((a, b))
+    forced = {c.lower() for c in (fg_colors or [])}
+    if forced:
+        for y in range(h):
+            for x in range(w):
+                if cells[y][x] in forced and not (has_alpha and g['alpha'][y][x] == '0'):
+                    mask[y][x] = True
+    for fb in (fg_boxes or []):
+        x0, y0, x1, y1 = _clip_box(fb, w, h)
+        cols = fb[4] if len(fb) > 4 else None
+        cols = {c.lower() for c in ([cols] if isinstance(cols, str) else cols)} if cols else None
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if has_alpha and g['alpha'][y][x] == '0':
+                    continue
+                if (cols is not None and cells[y][x] in cols) or (cols is None and cells[y][x] not in bgc):
+                    mask[y][x] = True
+    for x, y in (exclude or []):
+        if 0 <= x < w and 0 <= y < h:
+            mask[y][x] = False
+    for bx in (exclude_boxes or []):
+        x0, y0, x1, y1 = _clip_box(bx, w, h)
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                mask[y][x] = False
+    if boxes and grow_dark:
+        dark = [[_is_dark(cells[y][x]) for x in range(w)] for y in range(h)]
+        keep = [[mask[y][x] and not dark[y][x] for x in range(w)] for y in range(h)]
+        dq = deque((x, y) for y in range(h) for x in range(w) if keep[y][x])
+        while dq:
+            x, y = dq.popleft()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    a, b = x + dx, y + dy
+                    if 0 <= a < w and 0 <= b < h and mask[b][a] and dark[b][a] and not keep[b][a]:
+                        keep[b][a] = True
+                        dq.append((a, b))
+        mask = keep
+    share = sum(1 for r in mask for v in r if v) / float(w * h)
+    auto = not (boxes or bg_seeds or bg_colors or bg_through or fg_colors or fg_boxes)
+    if auto and share > 0.65 and not has_alpha:
+        print('CẢNH BÁO segment: tách tự động cho chủ thể chiếm %.0f %% lưới — thường là nền nhiều sắc (tia nắng, đồi, khung trang trí) bị coi là chủ thể. '
+              'Xem subject-mask.txt rồi chỉ rõ bg_colors=[…], bg_through=[…] (nền lan từ biên) hoặc boxes=[…].' % (100 * share), file=sys.stderr)
+    return mask
+
+
+def list_regions(g, min_size=12, limit=40):
+    rs = sorted(regions(g, min_size), key=lambda r: -r['size'])[:limit]
+    lines = ['  id  màu       ô   hộp (x0,y0)-(x1,y1)  chạm biên']
+    for r in rs:
+        lines.append('%4d  %s %4d  (%2d,%2d)-(%2d,%2d)    %s' % (r['id'], r['hex'], r['size'], *r['bbox'], 'có' if r['border'] else ''))
+    return '\n'.join(lines)
+
+
+# ---------------------------------------------------------------- khung vẽ có thêm màu
+class LCanvas(Canvas):
+    def outline(self, targets, ink, thickness=1, side='outside', over=None, diag=False):
+        """Như Canvas.outline (kể cả diag=True: viền liền ở góc chéo); trên lớp có ô trong suốt ('_empty') và side='outside', mặc định CHỈ viền lên
+        ô trong suốt (không ghi đè ô chủ thể khác)."""
+        if over is None and side == 'outside' and EMPTY in self.ix:
+            over = [EMPTY]
+        return super().outline(targets, ink, thickness=thickness, side=side, over=over, diag=diag)
+
+    def add_colour(self, name, hexcode):
+        hexcode = hexcode.lower()
+        if name in self.ix:
+            return
+        if hexcode in FORBIDDEN:
+            raise ValueError('màu %s = %s bị cấm (là màu tường)' % (name, hexcode))
+        self.names.append(name)
+        self.hex.append(hexcode)
+        self.ix[name] = len(self.names) - 1
+
+
+def _scale_list(m, k):
+    return [[m[y // k][x // k] for x in range(len(m[0]) * k)] for y in range(len(m) * k)]
+
+
+def _pad_list(m, left, top, right, bottom, fillv=None):
+    h, w = len(m), len(m[0])
+    out = []
+    for y in range(-top, h + bottom):
+        row = []
+        for x in range(-left, w + right):
+            if fillv is not None and not (0 <= x < w and 0 <= y < h):
+                row.append(fillv)
+            else:
+                row.append(m[min(max(y, 0), h - 1)][min(max(x, 0), w - 1)])
+        out.append(row)
+    return out
+
+
+class Layered:
+    """Hai lớp: .bg (nền, phủ kín khung) và .fg (chủ thể, ô trống = '_empty'). Ban đầu bg = nền của tranh mẫu, phần bị chủ thể che
+    được lấp bằng màu nền gần nhất; fg = các ô chủ thể của tranh mẫu."""
+
+    def __init__(self, g, subject_mask, name='tranh'):
+        self.title = name          # tên tranh (KHÔNG đặt là self.name: sẽ che phương thức name(hex) tra màu)
+        self.ox = self.oy = self.sw = self.sh = None   # vị trí chủ thể sau reframe()
+        names = g['colorNames']
+        self.pal = dict(zip(names, g['palette']))
+        self.pal[EMPTY] = '#ff00ff'
+        self.ref_name = [[names[ALPHA.index(ch)] for ch in row] for row in g['rows']]
+        self.ref_subject = [row[:] for row in subject_mask]
+        self._init_layers()
+
+    def _init_layers(self):
+        h, w = len(self.ref_name), len(self.ref_name[0])
+        self.w, self.h = w, h
+        self.bg = LCanvas(w, h, self.pal, fill=EMPTY)
+        self.fg = LCanvas(w, h, self.pal, fill=EMPTY)
+        # nền: ô nền giữ nguyên; ô chủ thể điền bằng màu nền gần nhất (BFS nhiều nguồn)
+        fill = [[None] * w for _ in range(h)]
+        dq = deque()
+        for y in range(h):
+            for x in range(w):
+                if not self.ref_subject[y][x]:
+                    fill[y][x] = self.ref_name[y][x]
+                    dq.append((x, y))
+        if not dq:
+            # không có ô nền nào (tự động coi cả tranh là chủ thể): nền khởi tạo = một màu phẳng (màu nhiều ô nhất); nhớ khoanh chủ thể bằng boxes
+            import sys as _sys
+            print('CẢNH BÁO: mặt nạ không có ô nền (cả tranh bị coi là chủ thể): nền khởi tạo phẳng một màu; hãy khoanh chủ thể bằng segment(g, boxes=[…], bg_colors=[…]).', file=_sys.stderr)
+            from collections import Counter as _C
+            top = _C(n for row in self.ref_name for n in row).most_common(1)[0][0]
+            for y in range(h):
+                for x in range(w):
+                    fill[y][x] = top
+        while dq:
+            x, y = dq.popleft()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a, b = x + dx, y + dy
+                if 0 <= a < w and 0 <= b < h and fill[b][a] is None:
+                    fill[b][a] = fill[y][x]
+                    dq.append((a, b))
+        for y in range(h):
+            for x in range(w):
+                self.bg.set(x, y, fill[y][x])
+                if self.ref_subject[y][x]:
+                    self.fg.set(x, y, self.ref_name[y][x])
+
+    def name(self, hexcode):
+        """Tên màu trong L.pal có mã hex này (tra theo HEX, đừng đoán theo thứ tự c0, c1…)."""
+        hx = hexcode.lower()
+        for n, v in self.pal.items():
+            if v == hx and n != EMPTY:
+                return n
+        raise KeyError(hexcode)
+
+    def names_table(self):
+        """In bảng tên → hex → số ô (tranh mẫu hiện tại, lớp nền + chủ thể)."""
+        from collections import Counter
+        cnt = Counter(n for row in self.ref_name for n in row)
+        lines = ['tên màu → hex → số ô (mẫu)']
+        for n, c in cnt.most_common():
+            lines.append('  %-10s %s %5d' % (n, self.pal[n], c))
+        return '\n'.join(lines)
+
+    def add_colours(self, d):
+        for n, hx in d.items():
+            self.pal[n] = hx.lower()
+            self.bg.add_colour(n, hx)
+            self.fg.add_colour(n, hx)
+
+    # ---- phóng / mở rộng khung (làm lại cả hai lớp và mặt nạ tham chiếu)
+    def _rebuild(self, fn_img, fn_list):
+        nbg, nfg = fn_img(self.bg.im), fn_img(self.fg.im)
+        self.ref_name = fn_list(self.ref_name, None)
+        self.ref_subject = fn_list(self.ref_subject, False)
+        self.w, self.h = nbg.size
+        for cv, im in ((self.bg, nbg), (self.fg, nfg)):
+            cv.im = im
+            cv.w, cv.h = im.size
+            from PIL import ImageDraw
+            cv.d = ImageDraw.Draw(cv.im)
+
+    def scale(self, k):
+        """Phóng nguyên k lần theo ô (mỗi ô → khối k×k). Dùng khi tranh mẫu nhỏ: phóng rồi làm mịn lại bằng viền + bóng + chi tiết."""
+        self._rebuild(lambda im: im.resize((im.size[0] * k, im.size[1] * k), Image.NEAREST), lambda m, f: _scale_list(m, k))
+
+    def extend(self, left=0, top=0, right=0, bottom=0):
+        """Mở rộng khung: lớp nền nhân bản ô biên ra phần mới (sau đó bạn vẽ lại nền), lớp chủ thể giữ nguyên (phần mới trống)."""
+        def img(im):
+            n = Image.new('P', (im.size[0] + left + right, im.size[1] + top + bottom), 0)
+            n.paste(im, (left, top))
+            return n
+        before_bg = self.bg.im
+        self._rebuild(img, lambda m, f: _pad_list(m, left, top, right, bottom, f))
+        # nhân bản biên cho lớp nền
+        for y in range(self.h):
+            for x in range(self.w):
+                if not (left <= x < self.w - right and top <= y < self.h - bottom):
+                    sx = min(max(x, left), self.w - right - 1)
+                    sy = min(max(y, top), self.h - bottom - 1)
+                    self.bg.im.putpixel((x, y), self.bg.im.getpixel((sx, sy)))
+                    self.fg.im.putpixel((x, y), self.fg.ix[EMPTY])
+
+    def reframe(self, W, H, scale=1, anchor=(0.5, 0.78), bg='stretch', bg_fill=None):
+        """Khung MỚI W×H: chủ thể (hộp bao các ô của lớp chủ thể) được cắt ra, phóng nguyên `scale` lần rồi đặt sao cho tâm hộp ở
+        (anchor_x·W, anchor_y·H) — anchor là (tâm_x / W, tâm_y / H) của hộp bao chủ thể trong khung mới. Nền = bản kéo giãn của nền cũ
+        (bg='stretch', hợp khi nền mẫu đã có nhiều lớp) hoặc một màu phẳng bg_fill (bg='flat'; bg_fill là TÊN màu có trong bảng màu hoặc thêm
+        bằng add_colours; an toàn hơn khi nền mẫu phẳng / trong suốt, vì kéo giãn nền phẳng không cho gì). Dùng khi tranh mẫu nhỏ (vd 24×24)
+        cần lên khung bậc Khó (≈ 32×44): chủ thể ×2 + nền vẽ lại. Sau khi gọi: self.ox, self.oy (góc trên-trái của hộp chủ thể trong khung mới),
+        self.sw, self.sh (cỡ hộp) và một dòng tóm tắt được in ra — vẽ vật phụ / bóng đổ theo các toạ độ này."""
+        pts = [(x, y) for y in range(self.h) for x in range(self.w) if self.fg.get(x, y) != EMPTY]
+        if not pts:
+            raise ValueError('lớp chủ thể rỗng')
+        x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+        sw, sh = (x1 - x0 + 1) * scale, (y1 - y0 + 1) * scale
+        if sw > W or sh > H:
+            raise ValueError('chủ thể sau khi phóng (%d×%d) lớn hơn khung %d×%d' % (sw, sh, W, H))
+        ox = max(0, min(W - sw, int(round(anchor[0] * W - sw / 2))))
+        oy = max(0, min(H - sh, int(round(anchor[1] * H - sh / 2))))
+        if bg == 'flat' and bg_fill is None:
+            raise ValueError("reframe(bg='flat') cần bg_fill (tên màu)")
+        nb, nf = LCanvas(W, H, self.pal, fill=EMPTY), LCanvas(W, H, self.pal, fill=EMPTY)
+        ref_name = [[None] * W for _ in range(H)]
+        ref_sub = [[False] * W for _ in range(H)]
+        for y in range(H):
+            for x in range(W):
+                nm = bg_fill if bg == 'flat' else self.bg.get(min(self.w - 1, x * self.w // W), min(self.h - 1, y * self.h // H))
+                nb.set(x, y, nm)
+                ref_name[y][x] = nm
+        for y in range(sh):
+            for x in range(sw):
+                sx, sy = x0 + x // scale, y0 + y // scale
+                nm = self.fg.get(sx, sy)
+                if nm != EMPTY:
+                    nf.set(ox + x, oy + y, nm)
+                    ref_sub[oy + y][ox + x] = True
+                    ref_name[oy + y][ox + x] = self.ref_name[sy][sx]
+        self.bg, self.fg, self.w, self.h = nb, nf, W, H
+        self.ref_name, self.ref_subject = ref_name, ref_sub
+        self.ox, self.oy, self.sw, self.sh = ox, oy, sw, sh
+        print('reframe: khung %d×%d = %d ô; chủ thể ×%d (hộp %d×%d) đặt ở x%d–%d, y%d–%d = %.0f %% khung' % (
+            W, H, W * H, scale, sw, sh, ox, ox + sw - 1, oy, oy + sh - 1, 100.0 * sw * sh / (W * H)))
+
+    # ---- ghép, báo cáo, xem
+    def compose(self):
+        names = [n for n in self.pal if n != EMPTY]
+        out = LCanvas(self.w, self.h, {n: self.pal[n] for n in names}, fill=names[0])
+        for y in range(self.h):
+            for x in range(self.w):
+                f = self.fg.get(x, y)
+                b = self.bg.get(x, y)
+                v = f if f != EMPTY else b
+                if v == EMPTY:
+                    raise ValueError('ô (%d,%d) của lớp nền còn trống: vẽ phủ kín lớp nền' % (x, y))
+                out.set(x, y, v)
+        out.name = self.title
+        return out
+
+    def report(self, final=None):
+        """Mức giữ nguyên chủ thể của mẫu. Truyền final=<Canvas đã compose + cleanup> để đo trên bản CUỐI.
+        - dáng: kept = % ô chủ thể mẫu còn là chủ thể; grown = phần chủ thể mới thêm (viền, chi tiết) so với mẫu; IoU = kept / (mẫu + grown)
+        - màu: % ô chủ thể mẫu còn đúng màu mẫu (nếu final) — mắt 1×2 / chấm lẻ của mẫu bị cleanup nuốt sẽ lộ ra ở đây (toạ độ in theo KHUNG HIỆN TẠI;
+          muốn giữ chi tiết đó: c.cleanup(4, keep=[(x, y), …])).
+        LƯU Ý: kept / grown đo theo MẶT NẠ bạn đưa vào Layered — mặt nạ tự dựng cho kept = 100 % và grown = 0 % theo định nghĩa, và chi tiết thêm
+        ở lớp NỀN (vật phụ, bóng đổ) không tính vào grown. Chỉ tin các số này khi mặt nạ đúng với chủ thể thật của mẫu (kiểm bằng subject-mask.txt)."""
+        sub_ref = sum(1 for r in self.ref_subject for v in r if v)
+        kept = grown = 0
+        for y in range(self.h):
+            for x in range(self.w):
+                now = self.fg.get(x, y) != EMPTY
+                was = self.ref_subject[y][x]
+                if was and now:
+                    kept += 1
+                elif now and not was:
+                    grown += 1
+        src = final if final is not None else None
+        same = 0
+        lost = []
+        for y in range(self.h):
+            for x in range(self.w):
+                if not self.ref_subject[y][x]:
+                    continue
+                if src is not None:
+                    hx = src.hex[src.ix[src.get(x, y)]]
+                else:
+                    f = self.fg.get(x, y)
+                    hx = self.fg.hex[self.fg.ix[f]] if f != EMPTY else None
+                if hx == self.pal.get(self.ref_name[y][x]):
+                    same += 1
+                else:
+                    lost.append((x, y))
+        bg_total = self.w * self.h - sub_ref
+        bg_same = 0
+        for y in range(self.h):
+            for x in range(self.w):
+                if not self.ref_subject[y][x]:
+                    cur = src.get(x, y) if src is not None else self.bg.get(x, y)
+                    chex = (src.hex[src.ix[cur]] if src is not None else self.bg.hex[self.bg.ix[cur]]) if cur is not None else None
+                    if chex == self.pal.get(self.ref_name[y][x]):
+                        bg_same += 1
+        iou = kept / max(1, sub_ref + grown)
+        print('GIỮ CHỦ THỂ — dáng: %d/%d ô chủ thể mẫu còn là chủ thể (kept %.0f %%, nên ≥ 85 %%); thêm mới %d ô (%.0f %% so với mẫu, nên ≤ 40 %%); IoU %.0f %%' % (
+            kept, sub_ref, 100 * kept / max(1, sub_ref), grown, 100 * grown / max(1, sub_ref), 100 * iou))
+        print('               màu: %d/%d ô chủ thể mẫu (%.1f %%) còn ĐÚNG màu mẫu%s; nền giữ nguyên %.0f %% (nền được phép đổi nhiều khi mẫu có nền phẳng)' % (
+            same, sub_ref, 100 * same / max(1, sub_ref), ' (đo trên bản cuối)' if final is not None else ' (đo trên lớp chủ thể, CHƯA tính cleanup — truyền report(c))', 100 * bg_same / max(1, bg_total)))
+        if lost and final is not None:
+            print('               %d ô chủ thể mẫu đổi màu / bị nuốt (x,y): ' % len(lost) + ' '.join('%d,%d' % p for p in lost[:40]) + (' … (còn %d ô)' % (len(lost) - 40) if len(lost) > 40 else ''))
+        fg_pts = [(x, y) for y in range(self.h) for x in range(self.w) if self.fg.get(x, y) != EMPTY]
+        if fg_pts:
+            bw = max(p[0] for p in fg_pts) - min(p[0] for p in fg_pts) + 1
+            bh = max(p[1] for p in fg_pts) - min(p[1] for p in fg_pts) + 1
+            box_share = bw * bh / float(self.w * self.h)
+            cell_share = len(fg_pts) / float(self.w * self.h)
+            print('               cỡ chủ thể: hộp bao %d×%d = %.0f %% khung; ô thực %.0f %% khung (đẹp nhất: hộp bao 35–55 %%; bộ kiểm KHÔNG chấm tỉ lệ này)' % (bw, bh, 100 * box_share, 100 * cell_share))
+            if box_share > 0.6 or box_share < 0.2:
+                print('               LƯU Ý: %s' % ('chủ thể choán > 60 % khung — nền sẽ thưa: cân nhắc thu nhỏ chủ thể / mở khung' if box_share > 0.6 else
+                                                      'chủ thể < 20 % khung — phóng thêm hoặc thêm vật phụ cùng chủ đề'))
+        return {'kept': kept / max(1, sub_ref), 'grown': grown / max(1, sub_ref), 'iou': iou, 'colorKept': same / max(1, sub_ref)}
+
+    def crop(self, left=0, top=0, right=0, bottom=0):
+        """Cắt bớt khung: bỏ `left` cột trái, `top` hàng trên, `right` cột phải, `bottom` hàng dưới (cả hai lớp và mặt nạ tham chiếu)."""
+        W, H = self.w - left - right, self.h - top - bottom
+        if W < 8 or H < 8:
+            raise ValueError('khung sau khi cắt quá nhỏ (%d×%d)' % (W, H))
+        def img(im):
+            return im.crop((left, top, left + W, top + H))
+        self._rebuild(img, lambda m, f: [row[left:left + W] for row in m[top:top + H]])
+
+    def preview_layers(self, outdir, cell=10, tag='final'):
+        """Ghi bg-<tag>.png và fg-<tag>.png (ô trống = ca-rô xám) để xem từng lớp. Mặc định tag='final' — KHÔNG đè bg-draft.png / fg-draft.png
+        mà `prepare` ghi (bản nháp của MẪU); prepare tự gọi với tag='draft'."""
+        os.makedirs(outdir, exist_ok=True)
+        for nm, cv in (('bg', self.bg), ('fg', self.fg)):
+            img = Image.new('RGB', (cv.w * cell, cv.h * cell))
+            px = img.load()
+            for y in range(cv.h):
+                for x in range(cv.w):
+                    n = cv.get(x, y)
+                    if n == EMPTY:
+                        col = (200, 200, 200) if (x + y) % 2 == 0 else (225, 225, 225)
+                    else:
+                        hx = cv.hex[cv.ix[n]]
+                        col = tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
+                    for yy in range(cell):
+                        for xx in range(cell):
+                            px[x * cell + xx, y * cell + yy] = col
+            img.save(os.path.join(outdir, '%s-%s.png' % (nm, tag)))
+
+
+# ---------------------------------------------------------------- CLI: prepare
+SIZES = {'easy': (12, 14, 22, 26, 150, 600), 'normal': (28, 32, 34, 36, 600, 1300), 'hard': (32, 42, 36, 46, 1300, 1600), 'super': (32, 42, 36, 46, 1300, 1600)}
+
+
+def _suggest(g, tier):
+    w, h = g['w'], g['h']
+    lo, hi = SIZES[tier][4], SIZES[tier][5]
+    lines = ['GỢI Ý PHÓNG / MỞ RỘNG KHUNG cho bậc %s (mục tiêu %d–%d ô, mỗi cạnh ≤ 48); mẫu %d×%d = %d ô:' % (tier, lo, hi, w, h, w * h)]
+    for k in (1, 2, 3):
+        W, H = w * k, h * k
+        if W <= 48 and H <= 48:
+            note = 'đủ ô' if lo <= W * H <= hi else ('thiếu %d ô → L.extend() thêm nền' % max(0, lo - W * H) if W * H < lo else 'thừa → cắt bớt nền')
+            lines.append('  phóng ×%d → %d×%d = %d ô (%s)' % (k, W, H, W * H, note))
+    return '\n'.join(lines)
+
+
+def _write_mask_png(mask, path, cell=10):
+    h, w = len(mask), len(mask[0])
+    img = Image.new('RGB', (w * cell, h * cell))
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            col = (255, 255, 255) if mask[y][x] else (40, 40, 40)
+            for yy in range(cell):
+                for xx in range(cell):
+                    px[x * cell + xx, y * cell + yy] = col
+    img.save(path)
+
+
+def _subject_bbox(mask):
+    pts = [(x, y) for y, r in enumerate(mask) for x, v in enumerate(r) if v]
+    if not pts:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _suggest_reframe(mask, tier):
+    bb = _subject_bbox(mask)
+    lo, hi = SIZES[tier][4], 1800 if tier in ('hard', 'super') else SIZES[tier][5]
+    if not bb:
+        return ''
+    sw, sh = bb[2] - bb[0] + 1, bb[3] - bb[1] + 1
+    lines = ['GỢI Ý KHUNG MỚI cho bậc %s (diện tích %d–%d ô, mỗi cạnh ≤ 48). Chủ thể %d×%d ô (hộp bao, %d ô).' % (tier, lo, hi, sw, sh, sw * sh)]
+    asp = SIZES[tier][0] / SIZES[tier][1]
+    for k in (1, 2, 3):
+        cw, ch = sw * k, sh * k
+        # khung nhỏ nhất ≥ lo ô, giữ tỉ lệ gần asp, chừa lề ≥ 1 ô
+        best = None
+        for H in range(ch + 2, 49):
+            for W in range(cw + 2, 49):
+                A = W * H
+                if lo <= A <= hi and abs(W / H - asp) < 0.2:
+                    cost = abs(A - (lo + 150))
+                    if best is None or cost < best[0]:
+                        best = (cost, W, H)
+        if best is None:
+            lines.append('  scale=%d: chủ thể %d×%d — không có khung hợp lệ (quá to / quá nhỏ)' % (k, cw, ch))
+            continue
+        _, W, H = best
+        cov = 100.0 * cw * ch / (W * H)
+        note = ('nền còn rất ít chỗ (chủ thể > 70 %): cân nhắc scale nhỏ hơn hoặc L.extend()' if cov > 70 else
+                'tốt (35–55 % khung là đẹp nhất)' if cov >= 35 else
+                'chấp nhận được nhưng nhỏ hơn mức đẹp 35–55 %: bù bằng vật phụ lớn trong nền (cùng chủ đề)' if cov >= 25 else
+                'chủ thể nhỏ so với khung: phóng thêm hoặc thêm vật phụ')
+        lines.append('  L.reframe(%d, %d, scale=%d)  → khung %d×%d = %d ô; chủ thể %d×%d chiếm %.0f %% khung (%s)' % (W, H, k, W, H, W * H, cw, ch, cov, note))
+    lines.append('  Mẫu nhỏ mà muốn K 11–14: scale=2 cho chỗ vẽ viền / bóng / chi tiết 1 ô, nhưng chủ thể ×2 dễ chiếm gần hết khung; scale=1 + thêm vật phụ + nền cảnh cũng là đường hợp lệ.')
+    if tier in ('easy', 'normal'):
+        lines.append('  Mẫu đã gần đủ ô và chủ thể chiếm gần hết khung: L.extend(top=…, bottom=…) thêm hàng nền thường hợp hơn reframe.')
+    lines.append('  Khung gợi ý chỉ để tham khảo — luật BẮT BUỘC là số ô (diện tích) của bậc và cạnh ≤ 48.')
+    return '\n'.join(lines)
+
+
+class _Tee:
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
+def prepare(png, tier, out, resample=None, colors=12, boxes=None, bg_colors=None, show_mask=False, bg_through=None):
+    """Chuẩn bị chế độ B (xem đầu file). Mọi thứ in ra cũng được ghi vào <out>/prepare.txt — đọc lại được khi công cụ đọc log của bạn cắt cụt."""
+    import io
+    os.makedirs(out, exist_ok=True)
+    buf = io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = _Tee(old_out, buf), _Tee(old_err, buf)
+    try:
+        _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+        with open(os.path.join(out, 'prepare.txt'), 'w', encoding='utf8') as fh:
+            fh.write(buf.getvalue())
+
+
+def _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through):
+    ref_grid = os.path.join(out, 'ref.grid.json')
+    used = None
+    if png.lower().endswith('.json'):          # đã có lưới (.grid.json): dùng thẳng, không qua ảnh
+        shutil.copyfile(png, ref_grid)
+        used = 'lưới có sẵn (%s)' % os.path.basename(png)
+        resample = None
+    elif not resample:
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'png2grid.py'), png, '--cell', 'auto', '--name', 'ref', '--out', ref_grid, '--max-colors', '52'], capture_output=True, text=True)
+        if r.returncode == 0:
+            used = 'png2grid (pixel-art phẳng màu, chính xác từng ô)'
+            print(r.stdout.strip())
+        else:
+            print('png2grid không dùng được (%s) → chuyển sang ref2grid --size auto' % r.stderr.strip().splitlines()[-1][:120])
+            resample = 'auto'
+    if used is None:
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'ref2grid.py'), png, '--size', resample, '--tier', tier, '--colors', str(colors), '--out', ref_grid, '--name', 'ref'],
+                           capture_output=True, text=True)
+        print((r.stdout + r.stderr).strip())
+        if r.returncode:
+            raise SystemExit('ref2grid lỗi (mã %d)' % r.returncode)
+        used = 'ref2grid (ảnh minh hoạ / độ phân giải cao → BẢN NHÁP; nhìn lại và vẽ lại theo mẫu)'
+    g = load_grid(ref_grid)
+    mask = segment(g, boxes=boxes, bg_colors=bg_colors, bg_through=bg_through)
+    L = Layered(g, mask, 'ref')
+    L.preview_layers(out, tag='draft')
+    _write_mask_png(L.ref_subject, os.path.join(out, 'subject-mask.png'))
+    ascii_mask = '\n'.join('%2d ' % y + ''.join('#' if v else '.' for v in row) for y, row in enumerate(L.ref_subject))
+    with open(os.path.join(out, 'subject-mask.txt'), 'w', encoding='utf8') as fh:
+        fh.write(ascii_mask)
+    if show_mask:
+        print('MẶT NẠ CHỦ THỂ (# = chủ thể, . = nền):\n' + ascii_mask)
+    with open(os.path.join(out, 'regions.txt'), 'w', encoding='utf8') as fh:
+        fh.write(list_regions(g, min_size=1, limit=400))
+    cv = Canvas.load(ref_grid)
+    cv.save('ref', out)                        # ghi ref.png (10 px / ô); ref.grid.json được chuẩn hoá (màu sắp theo diện tích, colorNames đi kèm)
+    if g.get('alpha'):                         # save() ghi đè lưới: ghi lại alpha
+        gd = json.load(open(ref_grid, encoding='utf8'))
+        gd['alpha'], gd['holeColor'] = g['alpha'], g.get('holeColor')
+        json.dump(gd, open(ref_grid, 'w', encoding='utf8'), ensure_ascii=False)
+    print('\nNGUỒN LƯỚI: ' + used)
+    print('\n== KIỂM TRANH MẪU theo bậc %s ==' % tier)
+    r = subprocess.run(['node', os.path.join(HERE, 'picture_check.cjs'), '--grid', ref_grid, '--tier', tier], capture_output=True, text=True)
+    print(r.stdout + r.stderr)
+    sub = sum(1 for row in L.ref_subject for v in row if v)
+    print('== TÁCH LỚP (tự động) ==\nchủ thể %d ô (%.0f %%), nền %d ô%s. Xem %s/subject-mask.txt, bg-draft.png, fg-draft.png; sai thì dùng segment(g, boxes=[(x0,y0,x1,y1)], bg_colors=[…], '
+          'bg_through=[…] (nền lan từ biên), bg_seeds=[(x,y)…], fg_colors=[…], fg_boxes=[…], exclude_boxes=[…]).' % (
+        sub, 100 * sub / (g['w'] * g['h']), g['w'] * g['h'] - sub, ' (ô trong suốt của mẫu = nền)' if g.get('alpha') else '', out))
+    if g.get('alpha'):
+        hc = (g.get('holeColor') or '').lower()
+        hn = g['colorNames'][g['palette'].index(hc)] if hc in g['palette'] else '?'
+        print('LƯU Ý nền trong suốt: các ô trong suốt của mẫu được tô TẠM màu %s (%s) chỉ để lưới đủ ô — đó KHÔNG phải màu của tranh. Nền phải được vẽ lại '
+              "(L.reframe(…, bg='flat', bg_fill=<tên màu>) rồi vẽ L.bg.*); màu tạm tự biến mất khi không còn ô nào dùng." % (hn, hc))
+    print('\n' + L.names_table())
+    print('\nMẢNG LỚN CỦA MẪU:\n' + list_regions(g))
+    print('\n' + _suggest_reframe(mask, tier))
+
+
+if __name__ == '__main__':
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['prepare'])
+    ap.add_argument('png')
+    ap.add_argument('--tier', default='hard', choices=list(SIZES))
+    ap.add_argument('--out', default='./modeB-out')
+    ap.add_argument('--resample', help='WxH hoặc auto: ảnh minh hoạ / độ phân giải cao (không phải pixel-art phẳng màu) → thu về lưới này (auto = theo bậc)')
+    ap.add_argument('--colors', type=int, default=12)
+    ap.add_argument('--box', action='append', help='x0,y0,x1,y1: hộp quanh chủ thể (lặp được)')
+    ap.add_argument('--show-mask', action='store_true', help='in mặt nạ chủ thể dạng chữ (# / .)')
+    ap.add_argument('--bg-colors', help='#rrggbb,#rrggbb: các màu là nền (trời, đất…)')
+    ap.add_argument('--bg-through', help='#rrggbb,#rrggbb: nền lan từ biên khung qua các màu này (hợp khi nền và chủ thể dùng chung màu / khung trang trí cùng màu nền)')
+    a = ap.parse_args()
+    boxes = [tuple(int(v) for v in b.split(',')) for b in a.box] if a.box else None
+    bgc = a.bg_colors.split(',') if a.bg_colors else None
+    bgt = a.bg_through.split(',') if a.bg_through else None
+    prepare(a.png, a.tier, a.out, a.resample, a.colors, boxes, bgc, a.show_mask, bgt)

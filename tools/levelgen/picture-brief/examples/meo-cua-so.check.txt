@@ -1,0 +1,24 @@
+KIỂM TRA TRANH "meo-cua-so" — bậc Thường (normal) — spec 2026-12-12.1
+Khung 28×34 · 952 ô · K 10 · R3 24 · lớp hình học L3_HighK_Strata
+
+[BẮT BUỘC] 9/9 đạt
+ ✔ size: mỗi cạnh 8–48 ô — đo được 28×34
+ ✔ palette: bảng màu ≤ 16 màu và không có màu thừa — đo được 10 màu khai báo, 0 không dùng
+ ✔ forbiddenHex: không dùng #1f1f1f (màu tường của bộ sinh) — đo được không có
+ ✔ colorDistance: mọi cặp màu cách nhau RGB L1 ≥ 60 và OKLab ≥ 0,06 — đo được đạt
+ ✔ fragments: không có mảng ≤ 2 ô; ô trong mảng ≤ 3 ô ≤ 2 % — đo được 0 mảng ≤ 2 ô; 0 % ô trong mảng ≤ 3 ô
+ ✔ minColourCells: mỗi màu có ≥ 8 ô — đo được đạt
+ ✔ area: số ô 600–1.300 (nên 800–1.100 để ≈ 2 phút) — đo được 952
+ ✔ K: 6–10 màu — đo được 10
+ ✔ R3: ≥ 24 mảng ≥ 3 ô (nên ≥ 28; dưới 24 màn Thường hay quá dễ) — đo được 24
+
+[NÊN] 4/4 đạt (cần ≥ 3 để ĐẠT; ≥ 2 để CHẤP NHẬN)
+ ✔ feed16: ≥ 3 mảng ≥ 16 ô chạm 2 hàng đáy — đo được 4
+ ✔ maxRegShare: mảng lớn nhất ≤ 35 % số ô — đo được 0,232
+ ✔ Lmax: ≥ 3 tầng mở khoá (Lmax ≥ 2) — đo được 3
+ ✔ top1: màu lớn nhất ≤ 40 % số ô — đo được 0,383
+
+Mảng lớn nhất (để biết chia chỗ nào): #1 #f4eee2 221 ô (23 %) x1–24 y2–24 | #2 #c9dbc0 200 ô (21 %) x0–27 y0–33 | #3 #f0a24a 94 ô (10 %) x14–25 y5–26 | #4 #6a4331 74 ô (8 %) x1–23 y25–33 | #5 #f4eee2 70 ô (7 %) x3–12 y27–33
+Số đo thêm: top1 0,383 · top3 0,692 · effK 6,23 · maxRegShare 0,232 · Lmax 3 · mMean 0,79 · sliceOverlap 0,654 · lateColorShare 0,316 · bottomColorShare 0,3 · laneUpShare 0,21 · nReg18 10 · l0Big14 4
+
+KẾT LUẬN: ĐẠT

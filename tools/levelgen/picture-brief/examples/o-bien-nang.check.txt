@@ -1,0 +1,35 @@
+KIỂM TRA TRANH "o-bien-nang" — bậc Siêu khó (super) — spec 2026-12-12.1
+Khung 36×44 · 1584 ô · K 14 · R3 52 · lớp hình học L6_Fragmented
+
+[BẮT BUỘC] 9/9 đạt
+ ✔ size: mỗi cạnh 8–48 ô — đo được 36×44
+ ✔ palette: bảng màu ≤ 16 màu và không có màu thừa — đo được 14 màu khai báo, 0 không dùng
+ ✔ forbiddenHex: không dùng #1f1f1f (màu tường của bộ sinh) — đo được không có
+ ✔ colorDistance: mọi cặp màu cách nhau RGB L1 ≥ 60 và OKLab ≥ 0,06 — đo được đạt
+ ✔ fragments: ô thuộc mảng ≤ 3 ô ≤ 5 % và ≤ 48 ô (chấm lẻ phải tô trước trong Studio) — đo được 0 % = 0 ô trong 0 mảng ≤ 3 ô (0 mảng ≤ 2 ô)
+ ✔ minColourCells: mỗi màu có ≥ 8 ô — đo được đạt
+ ✔ area: số ô 900–1.800 (nên 1.300–1.600 để ≥ 270 s) — đo được 1584
+ ✔ K: 9–15 màu (nên 11–13) — đo được 14
+ ✔ R3: ≥ 22 mảng ≥ 3 ô (nên ≥ 28) — đo được 52
+
+[NÊN] 8/8 đạt (cần ≥ 5 để ĐẠT; ≥ 3 để CHẤP NHẬN; mục tiêu ≥ 6)
+ ✔ top1: màu lớn nhất ≤ 22 % số ô — đo được 0,1818
+ ✔ top3: ba màu lớn nhất ≤ 52 % số ô — đo được 0,387
+ ✔ effK: số màu hiệu dụng effK ≥ 8,5 — đo được 11,96
+ ✔ maxRegShare: mảng lớn nhất ≤ 18 % số ô — đo được 0,102
+ ✔ Lmax: ≥ 5 tầng mở khoá (Lmax ≥ 4) — đo được 5
+ ✔ sliceOverlap: sliceOverlap ≤ 0,62 — đo được 0,609
+ ✔ laneUpShare: đường thẳng lên đỉnh laneUpShare ≤ 0,10 — đo được 0
+ ✔ nReg18: ≥ 15 mảng ≥ 18 ô — đo được 28
+
+[CẢNH BÁO, không tính điểm]
+ ✔ feed14: ≥ 3 mảng ≥ 14 ô chạm 2 hàng đáy — đo được 7
+ ✔ openColors: ≤ 4 màu chạm 2 hàng đáy — đo được 3
+ ! hueFamilies: ≥ 5 họ màu — đo được 4
+     → thêm màu thuộc họ khác (đỏ, cam/vàng, lá, lam, tím/hồng, nâu) — chỉ cảnh báo
+ ✔ fragmentsClean: ≤ 2 % ô trong mảng ≤ 3 ô (không cần tô trước thủ công) — đo được 0
+
+Mảng lớn nhất (để biết chia chỗ nào): #1 #87e1ff 161 ô (10 %) x0–35 y6–16 | #2 #005bff 87 ô (5 %) x19–35 y27–33 | #3 #d29a52 84 ô (5 %) x16–30 y35–43 | #4 #4db0ff 76 ô (5 %) x15–35 y0–7 | #5 #ffffff 67 ô (4 %) x5–15 y12–24
+Số đo thêm: top1 0,1818 · top3 0,387 · effK 11,96 · maxRegShare 0,102 · Lmax 5 · mMean 2,42 · sliceOverlap 0,609 · lateColorShare 0,8245 · bottomColorShare 0,214 · laneUpShare 0 · nReg18 28 · l0Big14 7
+
+KẾT LUẬN: ĐẠT
