@@ -10,6 +10,7 @@ Spec `2026-12-12.1` · quy trình ở `BRIEF.md`, tiêu chí / công thức / c�
 | `palette` | quá nhiều màu / màu thừa | xoá màu không dùng, ≤ 16 màu | `xoá màu không dùng khỏi dict palette; ≤ 16 màu` |
 | `forbiddenHex` | dùng #1f1f1f | đổi màu | `đổi màu #1f1f1f sang #23262e (hoặc màu khác) trong dict palette` |
 | `colorDistance` | hai màu quá gần | tách hoặc gộp | `palette_report(PAL) trước khi vẽ; thay màu gần bằng ramp(base, dark=1, light=1, step=0.11) hoặc gộp hai màu làm một` |
+| `colorRule` | cặp màu cùng họ sắc dễ nhầm (ΔE / ΔL* thấp) | đổi bảng màu: màu cùng họ sắc cách ≥ 10 L* (nên 15–25) và ΔE ≥ 15,7, hoặc lập lại bảng bằng plan_palette | `node $PACK/picture_color.cjs plan --k K [--seeds #hex,…] (bảng màu đạt rule) · palette_report(PAL) liệt kê cặp vi phạm · node $PACK/picture_color.cjs fix --grid final.grid.json --out sua.grid.json (tự đổi màu, giữ nguyên hình)` |
 | `fragments` | có mảnh vụn | gộp vào màu liền kề | `c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)` |
 | `minColourCells` | một màu quá ít ô | tăng hoặc bỏ màu | `tăng diện tích màu đó (c.patches / c.ellipse lớn hơn) hoặc bỏ màu` |
 | `area` | số ô 900–1.800 (nên 1.300–1.600 để ≥ 270 s) (không đạt) | đổi cỡ khung: Khó nên ≈ 32×44 (900–1.100 ô chỉ cho màn ~220 s); cạnh ≤ 48 | `đổi cỡ khung và nhân toạ độ thiết kế với hệ số S (xem ví dụ)` |

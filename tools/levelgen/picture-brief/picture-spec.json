@@ -20,10 +20,41 @@
       "forbiddenHex": "#1f1f1f là màu TƯỜNG của bộ sinh: ô màu này bị coi là tường (tô đen sẵn), không phải ô chơi",
       "frag3ShareMax": "mảnh ≤ 3 ô không có xe riêng (xe ≥ 5 gem): bộ sinh / người dùng phải 'Tô trước chấm lẻ' (Level Studio): trần 5 % số ô và ≤ 48 ô (vượt 8 % lint bắt vẽ lại)",
       "minColourCells": "màu chỉ vài ô là nhiễu, không phải màu thật của tranh",
-      "frag3ShareClean": "≤ 2 % thì không cần tô trước thủ công; vượt thì báo cáo ghi rõ số ô cần tô trước"
+      "frag3ShareClean": "≤ 2 % thì không cần tô trước thủ công; vượt thì báo cáo ghi rõ số ô cần tô trước",
+      "chain": "GD 16/12: các mảng đáy là vùng tô TỰ DO nên phải ít mảng và đủ to để tô liền mạch (không bị ngắt quãng); phần còn lại phải thành CHUỖI mảng to đan xen, chặn nhau (như bộ sinh level): không tầng mở khoá nào chứa quá 38 % số ô hoặc quá 14 mảng. Ngưỡng dò trên tranh ví dụ đạt gen (ca-koi / hoa-hồng / ô-biển).",
+      "seam": "GD 16/12: phần mở rộng quanh tranh mẫu phải là PHẦN TIẾP THEO của cảnh (vật / nền chạm mép mẫu chạy tiếp ra ngoài), không phải khung ảnh. seamJoin = tỉ lệ cặp ô dọc đường nối (trong mẫu | ngoài mẫu) cùng màu, chỉ tính cạnh có phần thêm; edgeStrip = tỉ lệ ô nền thuộc mảng mỏng (≤ 4 ô dày) nằm sát mép tranh (viền / khung / hàng ô vuông). Ngưỡng dò: tranh được GD chấp nhận (Lv_147) seamJoin 0,54 / edgeStrip 0,11; các bản khung 0–0,25 / 0,31–0,56; tranh ví dụ ≤ 0,12.",
+      "fragMid": "GD 16/12 'tránh chi tiết quá vụn': ngoài mảng ≤ 6 ô (fragSmall), mảng nền ≤ 12 ô cũng phải ít: ≤ 10 % ô nền (chưa tính chủ thể mẫu). Đo 5 tranh gen gần nhất: 10–22 % ô nền nằm trong mảng ≤ 12 ô trước khi siết; tranh ví dụ 3,5–18 %."
     },
     "frag3CellsMax": 48,
-    "frag3ShareClean": 0.02
+    "frag3ShareClean": 0.02,
+    "fragSmallSize": 6,
+    "fragSmallClean": 0.04,
+    "fragSmallMax": 0.08,
+    "fragSmallMustTiers": [
+      "hard",
+      "super"
+    ],
+    "chainTiers": [
+      "normal",
+      "hard",
+      "super"
+    ],
+    "startMaxRegions": 6,
+    "startMinRegion": 16,
+    "startShareMin": 0.08,
+    "waveShareMax": 0.38,
+    "waveWidthMax": 14,
+    "seamJoinMin": 0.4,
+    "edgeStripMax": 0.18,
+    "boxyMax": 0.05,
+    "boxyMin": 9,
+    "boxyFill": 0.86,
+    "edgeMustTiers": [
+      "hard",
+      "super"
+    ],
+    "fragMidSize": 12,
+    "fragMidClean": 0.1
   },
   "tiers": {
     "easy": {
@@ -465,6 +496,72 @@
     "l0Big14",
     "l0Big16"
   ],
+  "bigSubject": {
+    "_nguon": "GD 15/12: tranh Khó / Siêu khó hay ra nhiều mảng vụn; chủ thể to (≥ 40 % khung) thì chỉ thêm mảng phụ khi CẦN, độ khó đến từ BỐI CẢNH quanh chủ thể (đường mở khoá đi lên → sang bên → xuống chủ thể). Số đo cấu trúc, không phải bot: dùng làm ngân sách + cảnh báo; độ khó thật do gen thử (--verify-gen).",
+    "shareMin": 0.4,
+    "addMinRegion": 6,
+    "r3Slack": 1.3,
+    "r3SlackAbs": 4,
+    "kSlack": 2,
+    "subjL0Max": 0.02,
+    "subjMeanMin": 0.45,
+    "windingMin": 3,
+    "frameMax": 48,
+    "routeKits": {
+      "_nguon": "GD 16/12: tranh có mẫu KHÔNG vẽ nền mới ghép quanh mẫu (agent làm lạc quẻ, lộ khung): phân tích mẫu → tách chủ thể / nền → L.outpaint_auto kéo dài cảnh liền mạch → chỉ tinh chỉnh. Bảng 'kits' (vật theo chủ đề) hiện KHÔNG đưa vào lời nhắc; giữ làm dữ liệu cho chế độ A (vẽ từ đầu).",
+      "kits": [
+        {
+          "id": "rung",
+          "khi": "rừng, cây, hoa, thú rừng, nấm, vườn",
+          "day": "đất + cỏ + rễ",
+          "cao": "thân cây / bụi / đá phủ rêu",
+          "ngang": "tán lá / cành / dây leo",
+          "xuong": "dây thả / tảng đá / hoa lớn bên kia"
+        },
+        {
+          "id": "bien",
+          "khi": "biển, đảo, cá, tàu, bờ cát, hoàng hôn trên nước",
+          "day": "cát + sóng + đá ngầm (nhiều màu)",
+          "cao": "vách đá / mỏm đá / cột đèn biển / cột buồm",
+          "ngang": "mây / cánh buồm / cầu cạn / vòm đá",
+          "xuong": "cột neo / dây buồm / vách đá bên kia / mặt trời chạm nước"
+        },
+        {
+          "id": "phong",
+          "khi": "nhân vật trong nhà, chân dung, đồ vật, thú cưng, đồ ăn, quán",
+          "day": "sàn gỗ / thảm / mặt bàn",
+          "cao": "tủ sách / kệ / cột nhà / cửa",
+          "ngang": "trần / xà / rèm / đèn treo / kệ treo",
+          "xuong": "cửa sổ / tủ / rèm bên kia / dây đèn"
+        },
+        {
+          "id": "phothi",
+          "khi": "phố, xe, đêm thành phố, robot, cyberpunk, tàu",
+          "day": "vỉa hè / đường / cống (nhiều màu)",
+          "cao": "toà nhà / cột điện / ống khói",
+          "ngang": "dây điện / biển hiệu / cầu vượt / mây",
+          "xuong": "toà nhà bên kia / đèn đường / cầu thang thoát hiểm"
+        },
+        {
+          "id": "huyen",
+          "khi": "phép thuật, rồng, mắt thần, tinh thể, vũ trụ, lửa, ma",
+          "day": "đá / thạch / mặt đất nứt / nước phát sáng",
+          "cao": "cột đá / tinh thể / cột lửa / tháp",
+          "ngang": "vòng cung ma thuật / cầu đá / mây sao / vòng sáng",
+          "xuong": "tinh thể bên kia / xích / nến / cột bên kia"
+        },
+        {
+          "id": "bieucam",
+          "khi": "cận cảnh mặt, mắt, họa tiết, biểu tượng, chữ, emoji",
+          "day": "nền hoa văn / sóng / vải (nhiều màu)",
+          "cao": "khung trang trí một bên (cột hoa văn, rèm, cánh hoa)",
+          "ngang": "vòm / dải hoa văn / mi / tóc / dải ruy-băng phía trên",
+          "xuong": "khung bên kia / hoa văn lặp / giọt / dải thả"
+        }
+      ],
+      "quyTac": "Phần mở rộng là outpaint liền mạch (L.outpaint_auto), không phải nền vẽ mới; chỉ tinh chỉnh: chia dải kéo dài thành bậc / dải to cùng họ màu, so le để mảng sau nằm sau lưng mảng trước. Đừng dựng viền, khung, dải mỏng hay hàng ô vuông ở mép."
+    }
+  },
   "kit_actions": {
     "size": "đổi W, H của Canvas(w, h, …) rồi vẽ lại (cạnh 8–48)",
     "palette": "xoá màu không dùng khỏi dict palette; ≤ 16 màu",
@@ -491,7 +588,19 @@
     "R3big": "c.patches(màu_khác, n, area=…, over=[màu_nền]) để rắc mảng; thêm bóng c.shade(…); thêm chi tiết lớn hơn",
     "openColors": "giữ hai hàng đáy (y = H-2, H-1) chỉ 3–4 màu: vẽ đất / nước sâu / mặt bàn bằng ít màu",
     "hueFamilies": "thêm 1–2 màu nhấn thuộc họ chưa có",
-    "fragmentsClean": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)"
+    "fragmentsClean": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)",
+    "colorRule": "node $PACK/picture_color.cjs plan --k K [--seeds #hex,…] (bảng màu đạt rule) · palette_report(PAL) liệt kê cặp vi phạm · node $PACK/picture_color.cjs fix --grid final.grid.json --out sua.grid.json (tự đổi màu, giữ nguyên hình)",
+    "colorManyNeutral": "đổi bớt màu xám sang màu có sắc",
+    "fragSmall": "c.cleanup(min_region=7) gộp mảng ≤ 6 ô vào mảng kề (CHỈ ở nền / vật phụ, không ở chủ thể mẫu); vẽ chi tiết nền bằng khối ≥ 3×3 (≥ 7 ô), lá / đá / mây là cụm lớn, không rắc chấm; số mảng mới ít mà to thay vì nhiều mảng nhỏ",
+    "subjectLate": "chủ thể phải mở SAU nền: không để mảng chủ thể chạm 2 hàng đáy — thêm dải đất / nước / cỏ ≥ 3 hàng dưới chân chủ thể (đổi màu theo từng lớp), bao quanh chủ thể ≥ 2 lớp nền (khung cảnh → vật → chủ thể)",
+    "routeWinding": "dựng bối cảnh thành ĐƯỜNG ĐI: đất ở đáy → cột / cây / tường một bên (đi LÊN) → tán / dây / mây ở trên đỉnh (đi NGANG sang bên kia) → vật bên kia (đi XUỐNG) → chủ thể mở cuối; mỗi chặng là mảng LỚN, khác màu nhau, kề nhau",
+    "startBlock": "vẽ lại 2–4 mảng ĐÁY LỚN sát hai hàng đáy (mỗi mảng ≥ 16 ô, dày ≥ 4 ô, tổng ≥ 8 % số ô): đất / nước / sàn / bậc thềm là khối to, không phải dải mỏng hay nhiều mảng nhỏ",
+    "waveSpread": "chia nền thành CHUỖI: mảng tầng sau nằm SAU LƯNG mảng tầng trước (chỉ chạm tầng ngay trước), dựng bằng dải / bậc / vòm chồng nhau so le trái–phải; đừng để một tầng mở cả mảng nền cùng lúc",
+    "waveWidth": "gộp bớt mảng song song ở tầng đông nhất thành vài mảng LỚN hơn, rồi xếp chúng nối tiếp nhau thay vì cạnh nhau",
+    "seamJoin": "kéo dài vật / nền đang chạm mép mẫu ra ngoài bằng ĐÚNG màu của chúng (đường chân trời, sóng, mây, tường, đồi, tóc, váy…), rồi mới đổi dần sang vật mới cách mép ≥ 4 ô; bỏ viền / ô trắng / đổi màu nền đột ngột đúng ở mép mẫu",
+    "boxy": "xoá khối chữ nhật / hộp / ô vuông trong phần mở rộng (vẽ bằng rect()): thay bằng vật có biên lượn nối tiếp cảnh — mây (cloud), đồi / sóng (band wobble ≥ 1,5 hoặc ellipse chồng), lưỡi lửa (leaf / ellipse_rot), đá / cỏ (patches), hoặc sao chép nét vẽ của mẫu bằng L.stamp(…); màu mới là tông cùng họ (L.tone('tên'))",
+    "edgeStrip": "xoá dải viền mỏng và hàng ô vuông sát mép tranh: thay bằng vài mảng TO dày ≥ 5 ô đi ra từ mép mẫu (thân cây, cột, bậc đá, đồi, mây); chỉ mở rộng phía thật cần (1–3 phía, không đối xứng), không bao đủ bốn phía",
+    "fragMid": "gộp mảng nền ≤ 12 ô vào mảng kề hoặc vẽ thành khối ≥ 16 ô: hoa văn lặp (ô cửa sổ, gạch, ô vuông màu, họa tiết viền, bảng màu) dùng ÍT mảng to; c.cleanup(min_region=12) cho NỀN rồi vẽ lại chỗ cần chi tiết bằng khối ≥ 4×4"
   },
   "genGate": {
     "note": "Cổng \"đạt chuẩn\" khi gen thật bằng v5-RDT (v5-batch-pictures.mjs, trial) — picture_gen.cjs --verify-gen dùng. Ngưỡng dò trên 13 tranh (n nhỏ, thang bot). easy = null: chưa đo.",
@@ -510,6 +619,69 @@
       "minSec": 270,
       "dstar": 0.9,
       "f0": 0.5
+    }
+  },
+  "colorRule": {
+    "_nguon": "Hai mức. must = mức TẠM ỔN dùng cho mục BẮT BUỘC colorRule (GD 14/12: khác hue là đạt; cùng hue chỉ cần cách xa đủ phân biệt) = logic cuối trong thread color-confusion 12/12: hue lệch ≥ 25° → khác hue; cùng hue cần ΔE2000 ≥ 15,7 và ΔL* ≥ 10 (xám: ≥ 15). strict = config ĐÃ SIẾT của game (tools/color-confusion.config.json, commit ca02d48): chỉ là mức khuyến nghị (cảnh báo colorStrict), dùng khi lập bảng màu mới (plan). Đổi config game thì chép lại strict rồi chạy tests/selftest.sh (có đối chiếu).",
+    "must": {
+      "thresholds": [
+        {
+          "n": 3,
+          "normal": 15.7,
+          "cvd": 9.3
+        },
+        {
+          "n": 12,
+          "normal": 15.7,
+          "cvd": 9.3
+        }
+      ],
+      "cvd": {
+        "enforce": false
+      },
+      "hue": {
+        "tolerance": 25,
+        "minChroma": 12
+      },
+      "deltaL": {
+        "min": 10,
+        "warn": 15,
+        "enforce": true
+      },
+      "neutral": {
+        "minDeltaL": 15,
+        "manyFrom": 4
+      }
+    },
+    "strict": {
+      "thresholds": [
+        {
+          "n": 3,
+          "normal": 32,
+          "cvd": 16.6
+        },
+        {
+          "n": 12,
+          "normal": 20,
+          "cvd": 9.3
+        }
+      ],
+      "cvd": {
+        "enforce": false
+      },
+      "hue": {
+        "tolerance": 60,
+        "minChroma": 12
+      },
+      "deltaL": {
+        "min": 25,
+        "warn": 30,
+        "enforce": true
+      },
+      "neutral": {
+        "minDeltaL": 25,
+        "manyFrom": 4
+      }
     }
   }
 }

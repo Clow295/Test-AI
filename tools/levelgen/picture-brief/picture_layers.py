@@ -32,6 +32,22 @@ from PIL import Image  # noqa: E402
 from picture_kit import ALPHA, FORBIDDEN, HERE, Canvas, hex_to_oklab  # noqa: E402
 
 EMPTY = '_empty'   # màu trong suốt của lớp chủ thể (không bao giờ xuất hiện trong tranh cuối)
+from collections import Counter as Counter_  # noqa: E402
+
+
+def _vnoise(seed, x, y):
+    """Nhiễu giá trị trơn 2 chiều, tất định theo seed, giá trị trong [-1, 1] (dùng làm ranh giới lượn khi mở rộng cảnh)."""
+    def h(ix, iy):
+        n = (ix * 374761393 + iy * 668265263 + seed * 2147483647) & 0xffffffff
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+        n ^= n >> 16
+        return (n & 0xffff) / 32767.5 - 1.0
+    ix, iy = math.floor(x), math.floor(y)
+    fx, fy = x - ix, y - iy
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b, c, d = h(ix, iy), h(ix + 1, iy), h(ix, iy + 1), h(ix + 1, iy + 1)
+    top, bot = a + (b - a) * sx, c + (d - c) * sx
+    return top + (bot - top) * sy
 
 
 # ---------------------------------------------------------------- nạp, mảng, tách
@@ -210,6 +226,18 @@ def list_regions(g, min_size=12, limit=40):
 
 # ---------------------------------------------------------------- khung vẽ có thêm màu
 class LCanvas(Canvas):
+    owner = None            # Layered chứa lớp này (để biết phần mở rộng ext_cells)
+
+    def rect(self, x0, y0, x1, y1, col):
+        o = self.owner
+        ext = getattr(o, 'ext_cells', None) if o is not None else None
+        if ext:
+            n = sum(1 for y in range(min(y0, y1), max(y0, y1) + 1) for x in range(min(x0, x1), max(x0, x1) + 1) if (x, y) in ext)
+            if n >= 9:
+                print('CẢNH BÁO rect(%d,%d,%d,%d): %d ô chữ nhật nằm trong PHẦN MỞ RỘNG → thành KHỐI HỘP (bộ kiểm `boxy` BẮT BUỘC ở Khó / Siêu khó chặn). '
+                      'Vẽ bằng vật có biên lượn: cloud / ellipse / ellipse_rot / leaf / band(wobble≥1.5) / patches / L.stamp(…).' % (x0, y0, x1, y1, n))
+        return super().rect(x0, y0, x1, y1, col)
+
     def outline(self, targets, ink, thickness=1, side='outside', over=None, diag=False):
         """Như Canvas.outline (kể cả diag=True: viền liền ở góc chéo); trên lớp có ô trong suốt ('_empty') và side='outside', mặc định CHỈ viền lên
         ô trong suốt (không ghi đè ô chủ thể khác)."""
@@ -265,6 +293,8 @@ class Layered:
         self.w, self.h = w, h
         self.bg = LCanvas(w, h, self.pal, fill=EMPTY)
         self.fg = LCanvas(w, h, self.pal, fill=EMPTY)
+        self.bg.owner = self.fg.owner = self
+        self.ext_cells = set()
         # nền: ô nền giữ nguyên; ô chủ thể điền bằng màu nền gần nhất (BFS nhiều nguồn)
         fill = [[None] * w for _ in range(h)]
         dq = deque()
@@ -351,6 +381,250 @@ class Layered:
                     self.bg.im.putpixel((x, y), self.bg.im.getpixel((sx, sy)))
                     self.fg.im.putpixel((x, y), self.fg.ix[EMPTY])
 
+    # ---- MỞ RỘNG CẢNH kiểu "outpaint" (GD 16/12): kéo dài chính nội dung ở mép mẫu, KHÔNG vẽ nền mới ghép vào
+    OUTPAINT_BLOCK = 0.95     # phía mà > 95 % ô sát mép là chủ thể: không mở rộng (còn lại: nền phản chiếu, mảng chủ thể liền ≥ 3 ô thì kéo dài)
+
+    def border_cover(self):
+        """Tỉ lệ ô chủ thể (lớp fg) trên 4 cạnh của khung hiện tại."""
+        w, h = self.w, self.h
+        sub = lambda x, y: self.fg.get(x, y) != EMPTY  # noqa: E731
+        return {'left': sum(sub(0, y) for y in range(h)) / h, 'right': sum(sub(w - 1, y) for y in range(h)) / h,
+                'top': sum(sub(x, 0) for x in range(w)) / w, 'bottom': sum(sub(x, h - 1) for x in range(w)) / w}
+
+    def outpaint_plan(self, tier='hard', per_side_max=8, target=None, size=None):
+        """Chọn phía và số ô mở rộng. Mặc định: tới diện tích gợi ý của bậc, ưu tiên phía ÍT chủ thể chạm mép (nền thoáng → kéo dài liền mạch).
+        size=(W, H): mở rộng ĐÚNG tới khung W×H (người dùng chọn cỡ); chiều nào đã ≥ cỡ yêu cầu thì giữ nguyên (không cắt chủ thể).
+        Trả về {'left':n,'top':n,'right':n,'bottom':n} (có thể toàn 0)."""
+        cov = self.border_cover()
+        plan = {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}
+        w, h = self.w, self.h
+        if size:
+            W, H = min(48, int(size[0])), min(48, int(size[1]))
+            for pair, amount in ((('left', 'right'), W - w), (('top', 'bottom'), H - h)):
+                if amount <= 0:
+                    continue
+                first = min(pair, key=lambda k: (round(cov[k], 2), 0 if k in ('top', 'right') else 1))
+                plan[first] = amount                         # mỗi chiều chỉ một phía (phía thoáng nhất): mở rộng lệch, không bao bốn phía
+            return plan
+        lo, hi = SIZES[tier][4], SIZES[tier][5]
+        tgt = target or max(lo, (lo + hi) // 2 - 50)
+        order = {'top': 0, 'right': 1, 'left': 2, 'bottom': 3}
+        need = tgt - w * h
+        for side in sorted(cov, key=lambda k: (round(cov[k], 2), order[k])):
+            if need <= 0:
+                break
+            if cov[side] > self.OUTPAINT_BLOCK:
+                continue
+            cross = w if side in ('top', 'bottom') else h
+            room = (48 - h) if side in ('top', 'bottom') else (48 - w)
+            amount = max(0, min(per_side_max, room, math.ceil(need / cross)))
+            if amount <= 0:
+                continue
+            plan[side] = amount
+            if side in ('top', 'bottom'):
+                h += amount
+            else:
+                w += amount
+            need = tgt - w * h
+        return plan
+
+    def outpaint(self, left=0, top=0, right=0, bottom=0, run_min=3):
+        """Mở rộng khung và TỰ điền phần mới sao cho LIỀN MẠCH với mẫu (như "mở rộng ảnh"): mỗi cột / hàng sát mép kéo dài MÀU của chính ô
+        sát mép ra ngoài (dải trời, sóng, tường, thân, áo… chạy tiếp). Nét mảnh sát mép (mảng liền < run_min ô: viền, đốm) KHÔNG bị kéo
+        thành sọc mà nhường cho mảng liền kề dài hơn → phần mới là các MẢNG TO. Phần mới nằm ở lớp NỀN; lớp chủ thể giữ nguyên.
+        Sau đó chỉ TINH CHỈNH (biến thể tông gần màu cũ, vài mảng to nối tiếp vật sẵn có), KHÔNG vẽ lại nền."""
+        w0, h0 = self.w, self.h
+        comp = [[(self.fg.get(x, y) if self.fg.get(x, y) != EMPTY else self.bg.get(x, y)) for x in range(w0)] for y in range(h0)]
+
+        def clean(line):
+            line = list(line)
+            while True:
+                runs, i = [], 0
+                while i < len(line):
+                    j = i
+                    while j < len(line) and line[j] == line[i]:
+                        j += 1
+                    runs.append((i, j))
+                    i = j
+                short = [(b - a, k) for k, (a, b) in enumerate(runs) if b - a < run_min]
+                if not short or len(runs) == 1:
+                    return line
+                _, k = min(short)
+                nb = [runs[q] for q in (k - 1, k + 1) if 0 <= q < len(runs)]
+                a2, b2 = max(nb, key=lambda r: r[1] - r[0])
+                for t in range(runs[k][0], runs[k][1]):
+                    line[t] = line[a2]
+        Lc, Rc = clean([comp[y][0] for y in range(h0)]), clean([comp[y][w0 - 1] for y in range(h0)])
+        Tc, Bc = clean(comp[0]), clean(comp[h0 - 1])
+        self.extend(left=left, top=top, right=right, bottom=bottom)
+        seed = (w0 * 31 + h0 * 17 + left * 7 + top * 5 + right * 3 + bottom + len(self.pal) * 11) & 0xffff
+        amounts = {'left': left, 'top': top, 'right': right, 'bottom': bottom}
+        ext = {}                                  # (X, Y) → (phía, khoảng cách tới mép mẫu s ≥ 1, toạ độ dọc mép)
+        n = 0
+        for Y in range(self.h):
+            for X in range(self.w):
+                x, y = X - left, Y - top
+                if 0 <= x < w0 and 0 <= y < h0:
+                    continue
+                if y < 0:
+                    side, s, lat, line, ln = 'top', -y, x, Tc, w0
+                elif y >= h0:
+                    side, s, lat, line, ln = 'bottom', y - h0 + 1, x, Bc, w0
+                elif x < 0:
+                    side, s, lat, line, ln = 'left', -x, y, Lc, h0
+                else:
+                    side, s, lat, line, ln = 'right', x - w0 + 1, y, Rc, h0
+                # ranh giới mảng KHÔNG chạy thẳng tắp: càng xa mép mẫu càng lượn nhẹ (nhiễu trơn theo toạ độ dọc) → dải mềm như vẽ tay
+                dr = int(round(min(3.0, 0.45 * s) * _vnoise(seed, lat / 6.0, s / 5.0))) if self.OUTPAINT_ORGANIC else 0
+                self.bg.set(X, Y, line[min(max(lat + dr, 0), ln - 1)])
+                ext[(X, Y)] = (side, s, lat)
+                n += 1
+        extra = ''
+        if self.OUTPAINT_ORGANIC and ext:
+            nc = self._clean_ext(ext)
+            extra = '; ranh giới lượn nhẹ, gộp %d ô vụn' % nc
+        self.ext_cells = set(ext)                 # ô thuộc phần THÊM (toạ độ khung mới): stamp() / kiểm khối hộp chỉ đụng vào đây
+        print('outpaint: +%d trái, +%d trên, +%d phải, +%d dưới → khung %d×%d = %d ô (%d ô mới kéo dài từ mép mẫu, nét mảnh < %d ô nhường mảng dài hơn%s)' % (
+            left, top, right, bottom, self.w, self.h, self.w * self.h, n, run_min, extra))
+        return n
+
+    OUTPAINT_ORGANIC = True     # ranh giới lượn nhẹ + gộp ô vụn (GD 16/12: nền mở rộng phải liền mạch, KHÔNG có khối hộp / dải chữ nhật)
+
+    def tone(self, base, level=1):
+        """Màu TÔNG của `base` (tối hơn nếu màu sáng, sáng hơn nếu màu tối) như bóng đổ vẽ tay: sắc xoay theo họ màu (vàng→cam, cam→đỏ nâu,
+        đỏ→đỏ thẫm, hồng→tím, lục→lam, lam→chàm), KHÔNG xoay về xanh chung (vàng thành xanh olive trông bẩn). level=2: tông của tông (thêm một bậc).
+        Thoả luật màu (khoảng cách RGB / OKLab + luật màu dễ nhầm), thêm vào bảng màu. Trả tên màu, hoặc None nếu không có tông hợp lệ."""
+        from picture_kit import _dok, _l1, oklab_to_hex
+        key = base + ('_t' if level == 1 else '_u')
+        if key in self.pal:
+            return key
+        src = base if level == 1 else self.tone(base, 1)
+        if src is None:
+            return None
+        L, a, b = hex_to_oklab(self.pal[src])
+        C, h = math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360
+        darker0 = hex_to_oklab(self.pal[base])[0] >= 0.42
+        others = [v for n, v in self.pal.items() if n != EMPTY]
+        cands = []
+        for dark in ((darker0, not darker0) if level == 1 else (darker0,)):
+            if C > 0.02:
+                pref = (-22 if 55 <= h < 150 else (14 if 150 <= h < 340 else -18)) if dark else max(-14, min(14, (95 - h + 180) % 360 - 180))
+            else:
+                pref = 0
+            for step in (0.12, 0.15, 0.18, 0.21, 0.25, 0.29):
+                for rot in ((0,) if C <= 0.02 else (pref, pref * 0.5, 0, pref * 1.6, -pref * 0.5, 30, -30)):
+                    cost = step + abs(rot - pref) / 120.0 + (0.12 if dark != darker0 else 0.0)
+                    cands.append((cost, dark, step, rot))
+        cands.sort()
+        tried = 0
+        for cost, dark, step, rot in cands:
+            L2 = max(0.10, min(0.97, L + (-step if dark else step)))
+            h2 = math.radians(h + rot)
+            hx = oklab_to_hex(L2, C * 0.96 * math.cos(h2), C * 0.96 * math.sin(h2))
+            if hx.lower() in FORBIDDEN or any(_l1(hx, v) < 60 or _dok(hx, v) < 0.06 for v in others):
+                continue
+            tried += 1
+            if tried > 30:
+                break
+            r = subprocess.run(['node', os.path.join(HERE, 'picture_color.cjs'), 'pairs', '--colors', ','.join(others + [hx])], capture_output=True, text=True)
+            if any(l.startswith('  ✘') and hx in l for l in r.stdout.split('\n')):
+                continue
+            self.add_colours({key: hx})
+            return key
+        return None
+
+    def sample_box(self):
+        """(x0, y0, x1, y1) khung TRANH MẪU trong khung hiện tại (sau outpaint / extend); trước đó = cả khung."""
+        ext = self.ext_cells
+        if not ext:
+            return (0, 0, self.w - 1, self.h - 1)
+        ins = [(x, y) for y in range(self.h) for x in range(self.w) if (x, y) not in ext]
+        return (min(p[0] for p in ins), min(p[1] for p in ins), max(p[0] for p in ins), max(p[1] for p in ins))
+
+    def stamp(self, sx0, sy0, sx1, sy1, dx, dy, flip=False, recolour=None):
+        """"Đóng dấu" nét vẽ của chính mẫu như Photoshop (content-aware): sao một mảnh NỀN của tranh mẫu (hộp nguồn sx0,sy0..sx1,sy1 trong toạ độ KHUNG HIỆN TẠI,
+        xem L.sample_box()) sang chỗ mới có góc trái-trên (dx, dy), chỉ ghi vào PHẦN MỞ RỘNG (không đụng tranh mẫu), bỏ qua ô chủ thể của mảnh nguồn.
+        flip=True lật ngang; recolour={'tên cũ': 'tên mới'} đổi màu (vd sang tông L.tone(...)) để không lặp y hệt. Dùng cho mây, sóng, lưỡi lửa, lấp lánh,
+        đá… đã có trong mẫu → phần thêm cùng NÉT VẼ với mẫu. Trả số ô đã ghi."""
+        ext = self.ext_cells
+        if not ext:
+            raise ValueError('stamp() chỉ dùng sau L.outpaint_auto / L.outpaint (cần phần mở rộng)')
+        w, h = sx1 - sx0 + 1, sy1 - sy0 + 1
+        rc = recolour or {}
+        n = 0
+        for j in range(h):
+            for i in range(w):
+                x, y = sx0 + (w - 1 - i if flip else i), sy0 + j
+                X, Y = dx + i, dy + j
+                if not (0 <= x < self.w and 0 <= y < self.h) or (x, y) in ext or self.fg.get(x, y) != EMPTY:
+                    continue
+                if (X, Y) not in ext:
+                    continue
+                col = self.bg.get(x, y)
+                self.bg.set(X, Y, rc.get(col, col))
+                n += 1
+        print('stamp: sao mảnh nền (%d,%d)-(%d,%d)%s → (%d,%d), %d ô ghi vào phần mở rộng' % (sx0, sy0, sx1, sy1, ' lật' if flip else '', dx, dy, n))
+        return n
+
+    def _clean_ext(self, ext, min_size=4):
+        """Gộp mảng vụn (< min_size ô, 8 hướng) nằm hoàn toàn trong phần mới vào màu láng giềng nhiều nhất."""
+        changed = 0
+        for _ in range(3):
+            seen, fix = set(), []
+            for (X, Y) in ext:
+                if (X, Y) in seen:
+                    continue
+                col = self.bg.get(X, Y)
+                comp, st, inside = [], [(X, Y)], True
+                seen.add((X, Y))
+                while st:
+                    p = st.pop()
+                    comp.append(p)
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            q = (p[0] + dx, p[1] + dy)
+                            if (dx or dy) and 0 <= q[0] < self.w and 0 <= q[1] < self.h and q not in seen:
+                                v = self.fg.get(*q)
+                                v = v if v != EMPTY else self.bg.get(*q)
+                                if v == col:
+                                    if q not in ext:
+                                        inside = False
+                                    seen.add(q)
+                                    st.append(q)
+                if inside and len(comp) < min_size:
+                    nb = Counter_()
+                    for p in comp:
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            q = (p[0] + dx, p[1] + dy)
+                            if 0 <= q[0] < self.w and 0 <= q[1] < self.h and q not in comp:
+                                v = self.fg.get(*q)
+                                nb[v if v != EMPTY else self.bg.get(*q)] += 1
+                    if nb:
+                        fix.append((comp, nb.most_common(1)[0][0]))
+            if not fix:
+                break
+            for comp, col in fix:
+                for p in comp:
+                    self.bg.set(p[0], p[1], col)
+                    changed += 1
+        return changed
+
+    def outpaint_auto(self, tier='hard', per_side_max=8, target=None, size=None, keep=False):
+        """outpaint_plan + outpaint: tự chọn phía thoáng và số ô. keep=True: GIỮ NGUYÊN kích thước mẫu (không mở rộng). size=(W, H): mở rộng đúng tới
+        W×H (người dùng chọn). In kế hoạch (tỉ lệ chủ thể chạm mép từng cạnh). Mẫu kín mép mọi phía + không có size → không mở rộng."""
+        cov = self.border_cover()
+        if keep:
+            print('outpaint: GIỮ NGUYÊN kích thước mẫu %d×%d (người dùng chọn không mở rộng) — chỉ tinh chỉnh trong khung.' % (self.w, self.h))
+            return {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}
+        plan = self.outpaint_plan(tier, per_side_max, target, size)
+        print('outpaint kế hoạch (%s%s): chủ thể chạm mép trái %.0f %%, phải %.0f %%, trên %.0f %%, dưới %.0f %% → %s' % (
+            tier, ', cỡ yêu cầu %dx%d' % (size[0], size[1]) if size else '', 100 * cov['left'], 100 * cov['right'], 100 * cov['top'], 100 * cov['bottom'],
+            ', '.join('%s +%d' % (k, v) for k, v in plan.items() if v) or 'KHÔNG mở rộng (mọi phía bị chủ thể chạm mép hoặc đã đủ ô)'))
+        if not any(plan.values()):
+            return plan
+        self.outpaint(left=plan['left'], top=plan['top'], right=plan['right'], bottom=plan['bottom'])
+        return plan
+
     def reframe(self, W, H, scale=1, anchor=(0.5, 0.78), bg='stretch', bg_fill=None):
         """Khung MỚI W×H: chủ thể (hộp bao các ô của lớp chủ thể) được cắt ra, phóng nguyên `scale` lần rồi đặt sao cho tâm hộp ở
         (anchor_x·W, anchor_y·H) — anchor là (tâm_x / W, tâm_y / H) của hộp bao chủ thể trong khung mới. Nền = bản kéo giãn của nền cũ
@@ -387,6 +661,8 @@ class Layered:
                     ref_sub[oy + y][ox + x] = True
                     ref_name[oy + y][ox + x] = self.ref_name[sy][sx]
         self.bg, self.fg, self.w, self.h = nb, nf, W, H
+        nb.owner = nf.owner = self
+        self.ext_cells = set()
         self.ref_name, self.ref_subject = ref_name, ref_sub
         self.ox, self.oy, self.sw, self.sh = ox, oy, sw, sh
         print('reframe: khung %d×%d = %d ô; chủ thể ×%d (hộp %d×%d) đặt ở x%d–%d, y%d–%d = %.0f %% khung' % (
@@ -584,7 +860,7 @@ class _Tee:
             st.flush()
 
 
-def prepare(png, tier, out, resample=None, colors=12, boxes=None, bg_colors=None, show_mask=False, bg_through=None):
+def prepare(png, tier, out, resample=None, colors=12, boxes=None, bg_colors=None, show_mask=False, bg_through=None, size=None, keep_size=False):
     """Chuẩn bị chế độ B (xem đầu file). Mọi thứ in ra cũng được ghi vào <out>/prepare.txt — đọc lại được khi công cụ đọc log của bạn cắt cụt."""
     import io
     os.makedirs(out, exist_ok=True)
@@ -592,14 +868,14 @@ def prepare(png, tier, out, resample=None, colors=12, boxes=None, bg_colors=None
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout, sys.stderr = _Tee(old_out, buf), _Tee(old_err, buf)
     try:
-        _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through)
+        _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through, size, keep_size)
     finally:
         sys.stdout, sys.stderr = old_out, old_err
         with open(os.path.join(out, 'prepare.txt'), 'w', encoding='utf8') as fh:
             fh.write(buf.getvalue())
 
 
-def _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through):
+def _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_through, size=None, keep_size=False):
     ref_grid = os.path.join(out, 'ref.grid.json')
     used = None
     if png.lower().endswith('.json'):          # đã có lưới (.grid.json): dùng thẳng, không qua ảnh
@@ -655,6 +931,18 @@ def _prepare(png, tier, out, resample, colors, boxes, bg_colors, show_mask, bg_t
     print('\n' + L.names_table())
     print('\nMẢNG LỚN CỦA MẪU:\n' + list_regions(g))
     print('\n' + _suggest_reframe(mask, tier))
+    try:
+        import contextlib
+        import io
+        L2 = Layered(g, mask, 'outpaint')
+        with contextlib.redirect_stdout(io.StringIO()) as _b:
+            plan = L2.outpaint_auto(tier, size=size, keep=keep_size)
+        print('\nMỞ RỘNG CẢNH TỰ ĐỘNG (outpaint — nên dùng thay cho vẽ nền mới): ' + _b.getvalue().strip().replace('\n', ' | '))
+        if any(plan.values()):
+            L2.compose().save('outpaint', out)
+            print('  Bản xem trước: %s/outpaint.png. Trong draw.py: L = Layered(g, mask, NAME); L.outpaint_auto(TIER%s)  (hoặc L.outpaint(left=, top=, right=, bottom=) để tự chọn phía). Phần mới đã liền mạch với mẫu — CHỈ tinh chỉnh, không vẽ lại nền.' % (out, (', size=(%d, %d)' % size) if size else ''))
+    except Exception as e:  # noqa: BLE001
+        print('\n(outpaint xem trước lỗi: %s)' % e)
 
 
 if __name__ == '__main__':
@@ -667,6 +955,8 @@ if __name__ == '__main__':
     ap.add_argument('--resample', help='WxH hoặc auto: ảnh minh hoạ / độ phân giải cao (không phải pixel-art phẳng màu) → thu về lưới này (auto = theo bậc)')
     ap.add_argument('--colors', type=int, default=12)
     ap.add_argument('--box', action='append', help='x0,y0,x1,y1: hộp quanh chủ thể (lặp được)')
+    ap.add_argument('--size', help='WxH: khung mong muốn (mở rộng đúng tới cỡ này bằng outpaint; chiều nào đã ≥ thì giữ nguyên)')
+    ap.add_argument('--keep-size', action='store_true', help='giữ nguyên kích thước mẫu (không outpaint)')
     ap.add_argument('--show-mask', action='store_true', help='in mặt nạ chủ thể dạng chữ (# / .)')
     ap.add_argument('--bg-colors', help='#rrggbb,#rrggbb: các màu là nền (trời, đất…)')
     ap.add_argument('--bg-through', help='#rrggbb,#rrggbb: nền lan từ biên khung qua các màu này (hợp khi nền và chủ thể dùng chung màu / khung trang trí cùng màu nền)')
@@ -674,4 +964,5 @@ if __name__ == '__main__':
     boxes = [tuple(int(v) for v in b.split(',')) for b in a.box] if a.box else None
     bgc = a.bg_colors.split(',') if a.bg_colors else None
     bgt = a.bg_through.split(',') if a.bg_through else None
-    prepare(a.png, a.tier, a.out, a.resample, a.colors, boxes, bgc, a.show_mask, bgt)
+    sz = tuple(int(v) for v in a.size.lower().split('x')) if a.size else None
+    prepare(a.png, a.tier, a.out, a.resample, a.colors, boxes, bgc, a.show_mask, bgt, sz, a.keep_size)

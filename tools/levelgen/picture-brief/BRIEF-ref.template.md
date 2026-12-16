@@ -34,7 +34,7 @@ Các tiêu chí đánh dấu "cảnh báo" (feed14, openColors, hueFamilies) kh�
 - **Chủ thể bị cắt ở mép khung của mẫu** (đỉnh hoa, cánh chạm mép): viền hở ở mép; khép lại bằng `L.fg.outline([màu_chủ_thể], 'vien', diag=True)` sau `reframe` / `extend` (khung mới có chỗ cho viền).
 - **Tỉ lệ chủ thể / khung** không được bộ kiểm chấm: chủ thể > 60 % khung vẫn ĐẠT nhưng nền thưa — `L.report(c)` in lưu ý; xem bằng mắt.
 - **Đường tròn bán kính nhỏ** vẽ ra mảnh vụn: dùng `ellipse` với rx, ry ≥ 2.
-- **`ramp` hai bậc quá gần** sau khi kẹp màu: luôn chạy `palette_report`.
+- **`ramp` hai bậc quá gần** sau khi kẹp màu: luôn chạy `palette_report`. **Rule màu dễ nhầm (`colorRule`)**: cặp cùng họ sắc cần ≥ 10 L* chênh và ΔE ≥ 15,7 (khác họ sắc luôn đạt); ramp 3–4 bậc phải cách nhau rõ, hoặc dùng `plan_palette`. Tranh mẫu có màu vi phạm: `node $PACK/picture_color.cjs fix --grid … --out …` đổi màu (giữ hình) hoặc khoá màu chủ thể `--lock #hex`.
 - **`patches(over=…)`** in cảnh báo khi không ô nào khớp `over` và trả về số ô đã vẽ; `outline(over=…)` chỉ có tác dụng với `side='outside'`. `patches` ra khối bầu dục; vệt nắng / bọt sóng nên dùng `c.dashes(y, x0, x1, màu)`.
 - **`picture_check.cjs --waves`** in từng sóng mở khoá (để hiểu `minCutW`), **`--slices`** in từng lát ngang và Jaccard với lát dưới (để sửa `sliceOverlap`).
 - **Nhiều vệt cùng màu trên một dải** làm tăng `sameNb3CellShare`; ít vệt LỚN tốt hơn nhiều vệt nhỏ. Cân bằng với `top1` / `maxRegShare`.

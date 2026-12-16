@@ -29,6 +29,9 @@ mask = segment(g)
 #   segment(g, fg_colors=['#ffffff'], fg_boxes=[(14, 14, 24, 23, ['#1daa45'])])   # ép vào chủ thể; exclude_boxes=[…] loại ô lạc (loại luôn thắng)
 L = Layered(g, mask, NAME)
 
+# 2a) MỞ RỘNG CẢNH (mẫu cỡ 32×32 trở lên, GD 16/12): L.outpaint_auto(TIER) — tự chọn phía thoáng và kéo dài dải màu sát mép ra ngoài, liền mạch với mẫu
+#     (xem DIR/outpaint.png). Rồi CHỈ tinh chỉnh tối thiểu: thêm vài vật HỮU CƠ của chính cảnh (mây, đồi, sóng, ánh sáng… biên lượn, 2–3 tông; màu tông = L.tone('tên'))
+#     hoặc L.stamp(...) sao nét vẽ của mẫu; CẤM rect() / dải / ô chữ nhật ở phần mới (bộ kiểm `boxy` chặn); đừng vẽ nền mới ghép vào.
 # 2) KHUNG — mẫu nhỏ (20–30 ô): đặt chủ thể (phóng nguyên k lần) vào khung đúng ô của bậc; dùng gợi ý do `prepare` in ra
 # L.reframe(33, 44, scale=1, anchor=(0.5, 0.6), bg='flat', bg_fill='tên_màu')   # khung mới 33×44; anchor = (tâm_x / W, tâm_y / H) của hộp chủ thể trong khung mới;
 #                                                            # bg='flat' + bg_fill = TÊN màu có sẵn (an toàn khi nền mẫu phẳng / trong suốt),

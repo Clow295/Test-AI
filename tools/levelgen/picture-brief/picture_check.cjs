@@ -2,7 +2,7 @@
 'use strict';
 /* Kiểm tra một tranh Crystal Fill theo bậc độ khó. Ngưỡng nằm ở picture-spec.json (nguồn duy nhất).
  *
- *   node picture_check.cjs --grid ten.grid.json --tier easy|normal|hard|super [--json kq.json] [--quiet] [--waves] [--slices] [--nb3]
+ *   node picture_check.cjs --grid ten.grid.json --tier easy|normal|hard|super [--json kq.json] [--quiet] [--waves] [--slices] [--nb3] [--color-rule off]
  *
  * File lưới (.grid.json): { "name": "...", "w": 30, "h": 42, "palette": ["#rrggbb", ...], "rows": ["abc…", …] }
  *   rows = h chuỗi, mỗi chuỗi w ký tự, đọc TRÊN → DƯỚI; ký tự là chỉ số màu theo thứ tự a–z rồi A–Z (a = palette[0]).
@@ -30,7 +30,11 @@ let G;
 try { G = JSON.parse(fs.readFileSync(gridFile, 'utf8')); } catch (e) { die('không đọc được ' + gridFile + ': ' + e.message); }
 if (!G.name) G.name = path.basename(gridFile);
 let result, P;
-try { ({ result, P } = evaluate(G, tierKey)); } catch (e) { die(String(e.message).replace(/^LỖI ĐẦU VÀO: /, '')); }
+// tranh mẫu cần giữ chủ thể: --subject-ref ref.grid.json, hoặc tự nhận file subject-ref.grid.json nằm cạnh lưới (picture_gen ghi khi bật "giữ chủ thể")
+let subjectRef = null;
+{ const sr = arg('subject-ref') || (fs.existsSync(path.join(path.dirname(path.resolve(gridFile)), 'subject-ref.grid.json')) ? path.join(path.dirname(path.resolve(gridFile)), 'subject-ref.grid.json') : null);
+  if (sr && arg('subject-ref') !== 'off') { try { subjectRef = JSON.parse(fs.readFileSync(sr, 'utf8')); } catch (e) { subjectRef = null; } } }
+try { ({ result, P } = evaluate(G, tierKey, { colorRule: arg('color-rule', 'on') !== 'off', subjectRef })); } catch (e) { die(String(e.message).replace(/^LỖI ĐẦU VÀO: /, '')); }
 const { w, h, verdict, code, checks } = result;
 const must = checks.filter((c) => c.grp === 'must'), sh = checks.filter((c) => c.grp === 'should');
 const mustFail = must.filter((c) => !c.ok), shOk = sh.filter((c) => c.ok).length;

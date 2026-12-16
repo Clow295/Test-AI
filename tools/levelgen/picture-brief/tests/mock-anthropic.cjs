@@ -21,6 +21,15 @@ const srv = http.createServer((req, res0) => {
     if (req.method === 'GET' && req.url.startsWith('/v1/models')) return send(200, { data: [{ id: 'claude-haiku-5-5' }, { id: 'claude-sonnet-5-5' }, { id: 'claude-opus-4-1' }, { id: 'claude-opus-5-5' }] });
     if (req.method === 'POST' && req.url === '/v1/messages') {
       const j = JSON.parse(body);
+      // như API thật: mỗi tool_use phải có tool_result ở tin nhắn kế
+      for (let i = 0; i < j.messages.length; i++) {
+        const m = j.messages[i]; if (m.role !== 'assistant' || !Array.isArray(m.content)) continue;
+        const ids = m.content.filter((x) => x.type === 'tool_use').map((x) => x.id); if (!ids.length) continue;
+        const nx = j.messages[i + 1]; const got = new Set(((nx && Array.isArray(nx.content)) ? nx.content : []).filter((x) => x.type === 'tool_result').map((x) => x.tool_use_id));
+        if (!ids.every((id) => got.has(id))) return send(400, { type: 'error', error: { type: 'invalid_request_error', message: `messages.${i}: tool_use ids were found without tool_result blocks` } });
+      }
+      const cutOnce = /MOCKCUT/.test(JSON.stringify(j.messages[0].content)) && !JSON.stringify(j.messages).includes('Bị cắt giữa chừng');
+      if (cutOnce) return send(200, { id: 'm', type: 'message', role: 'assistant', model: j.model, stop_reason: 'max_tokens', content: [{ type: 'tool_use', id: 'tu_cut', name: 'write_file', input: { path: 'draw.py', content: 'x' } }], usage: { input_tokens: 10, output_tokens: 10 } });
       const isHuman = (msg) => msg.role === 'user' && (typeof msg.content === 'string' || (Array.isArray(msg.content) && msg.content.some((x) => x.type === 'text')));
       const humans = j.messages.map((msg, i) => (isHuman(msg) ? i : -1)).filter((i) => i >= 0);
       const lastHuman = humans[humans.length - 1];

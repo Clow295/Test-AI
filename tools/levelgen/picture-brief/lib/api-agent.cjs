@@ -17,11 +17,11 @@ const TOOLS = [
   { name: 'read_file', description: 'Đọc file văn bản trong thư mục làm việc hoặc thư mục bộ công cụ (PACK). Trả tối đa ~200 dòng mỗi lần; dùng offset/limit (dòng, tính từ 1) để đọc tiếp.', input_schema: { type: 'object', properties: { path: { type: 'string' }, offset: { type: 'integer' }, limit: { type: 'integer' } }, required: ['path'] } },
   { name: 'list_dir', description: 'Liệt kê thư mục (trong WORK hoặc PACK).', input_schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } },
   { name: 'run', description: 'Chạy MỘT script: argv = ["python3", "-I", "đường/dẫn/script.py", ...tham số] hoặc ["node", "đường/dẫn/script.cjs", ...tham số]. Script phải nằm trong WORK hoặc PACK. Không shell / đường ống / chuyển hướng. Thư mục chạy = WORK. Hết giờ sau 180 s.', input_schema: { type: 'object', properties: { argv: { type: 'array', items: { type: 'string' } } }, required: ['argv'] } },
-  { name: 'edit_file', description: 'Sửa file trong WORK bằng thay thế đúng một đoạn: old phải xuất hiện ĐÚNG MỘT lần. Dùng cho chỉnh nhỏ (rẻ hơn ghi lại cả file).', input_schema: { type: 'object', properties: { path: { type: 'string' }, old: { type: 'string' }, new: { type: 'string' } }, required: ['path', 'old', 'new'] } },
+  { name: 'edit_file', description: 'Sửa file trong WORK bằng thay thế: mỗi mục old phải xuất hiện ĐÚNG MỘT lần. Gom NHIỀU chỉnh sửa vào một lần gọi (edits[]), hoặc dùng path/old/new cho một chỗ. Tất cả hoặc không gì cả.', input_schema: { type: 'object', properties: { path: { type: 'string' }, old: { type: 'string' }, new: { type: 'string' }, edits: { type: 'array', items: { type: 'object', properties: { path: { type: 'string' }, old: { type: 'string' }, new: { type: 'string' } }, required: ['old', 'new'] } } } } },
   { name: 'view_image', description: 'Xem một ảnh PNG/JPG trong thư mục làm việc (ví dụ final.png) để nhìn lại tranh bằng mắt.', input_schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } },
 ];
 
-const BUILD_TOOL = { name: 'build', description: 'MỘT lượt làm cả chu trình: chạy script vẽ (mặc định draw.py), kiểm bằng picture_check theo bậc + ràng buộc cứng của người dùng, dựng final.png và trả về: kết luận gọn, các mục ✘ kèm cách sửa, và ảnh. Dùng sau MỖI lần sửa mã vẽ thay cho run + check + view_image.', input_schema: { type: 'object', properties: { script: { type: 'string' } } } };
+const BUILD_TOOL = { name: 'build', description: 'MỘT lượt làm cả chu trình: chạy script vẽ (mặc định draw.py), kiểm bằng picture_check theo bậc + ràng buộc cứng của người dùng, dựng final.png và trả về: kết luận gọn, các mục ✘ kèm cách sửa, và ảnh. Dùng sau MỖI lần sửa mã vẽ thay cho run + check + view_image.', input_schema: { type: 'object', properties: { script: { type: 'string' }, edits: { type: 'array', description: 'Chỉnh sửa áp dụng TRƯỚC khi chạy (cùng dạng edit_file.edits): sửa + chạy + kiểm + xem ảnh trong MỘT lượt.', items: { type: 'object', properties: { path: { type: 'string' }, old: { type: 'string' }, new: { type: 'string' } }, required: ['old', 'new'] } } } } };
 
 function pythonExe() {
   for (const c of ['python3', 'python', 'py']) { try { if (cp.spawnSync(c, ['--version'], { encoding: 'utf8' }).status === 0) return c; } catch (e) { /* thử tiếp */ } }
@@ -70,17 +70,26 @@ function makeExec(WORK, PACK, log, hooks) {
       const body = clip((r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : ''));
       return `mã thoát ${r.status === null ? 'hết giờ/bị ngắt' : r.status}\n${body}`;
     }
+    const applyEdits = (list, defPath) => {
+      const plan = new Map();
+      for (const e of list) {
+        const f = resolveIn(e.path || defPath || 'draw.py', [WORK]);
+        const cur = plan.has(f) ? plan.get(f) : fs.readFileSync(f, 'utf8');
+        const n = cur.split(String(e.old)).length - 1;
+        if (n !== 1) throw new Error(`"old" xuất hiện ${n} lần trong ${path.relative(WORK, f)} (cần đúng 1; chưa sửa gì) — thêm ngữ cảnh quanh đoạn: ${String(e.old).slice(0, 60).replace(/\n/g, '⏎')}…`);
+        plan.set(f, cur.replace(String(e.old), () => String(e.new)));
+      }
+      for (const [f, text] of plan) fs.writeFileSync(f, text);
+      log(`✎ sửa ${[...plan.keys()].map((f) => path.relative(WORK, f)).join(', ')} (${list.length} chỗ)`);
+      return [...plan.keys()].map((f) => path.relative(WORK, f)).join(', ');
+    };
     if (name === 'edit_file') {
-      const f = resolveIn(input.path, [WORK]);
-      const cur = fs.readFileSync(f, 'utf8');
-      const n = cur.split(String(input.old)).length - 1;
-      if (n !== 1) throw new Error(`"old" xuất hiện ${n} lần (cần đúng 1) — thêm ngữ cảnh quanh đoạn cần sửa`);
-      fs.writeFileSync(f, cur.replace(String(input.old), () => String(input.new)));
-      log(`✎ sửa ${path.relative(WORK, f)} (−${String(input.old).length} +${String(input.new).length} ký tự)`);
-      return 'đã sửa ' + path.relative(WORK, f);
+      const list = Array.isArray(input.edits) && input.edits.length ? input.edits : [{ path: input.path, old: input.old, new: input.new }];
+      return 'đã sửa ' + applyEdits(list, input.path);
     }
     if (name === 'build') {
       if (!hooks || !hooks.build) throw new Error('công cụ build không có');
+      if (Array.isArray(input.edits) && input.edits.length) applyEdits(input.edits, input.script);
       const script = resolveIn(input.script || 'draw.py', [WORK]);
       if (!fs.existsSync(script)) throw new Error('chưa có ' + path.relative(WORK, script) + ' — write_file trước');
       log(`▶ build ${path.relative(WORK, script)}`);
@@ -140,21 +149,33 @@ async function runApiAgent(opts) {
   // tiếp hội thoại của vòng trước (giữ cache + ngữ cảnh) nếu có: opts.messages = mảng cũ, userContent = tin nhắn mới
   const messages = opts.messages ? [...opts.messages, { role: 'user', content: userContent }] : [{ role: 'user', content: userContent }];
   const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-  const maxTurns = opts.maxTurns || 40;
+  const maxTurns = opts.maxTurns || 28;
   let text = '';
   for (let turn = 1; turn <= maxTurns; turn++) {
-    const data = await callApi({ baseUrl, apiKey, signal, body: { model, max_tokens: opts.maxTokens || 16000, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], tools, messages } });
+    const data = await callApi({ baseUrl, apiKey, signal, body: Object.assign({ model, max_tokens: opts.maxTokens || 16000, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], tools, messages }, opts.thinkingBudget > 0 ? { thinking: { type: 'enabled', budget_tokens: opts.thinkingBudget } } : { thinking: { type: 'disabled' } }) });
     const u = data.usage || {};
     usage.input += u.input_tokens || 0; usage.output += u.output_tokens || 0; usage.cacheRead += u.cache_read_input_tokens || 0; usage.cacheWrite += u.cache_creation_input_tokens || 0;
     const content = Array.isArray(data.content) ? data.content : [];
+    // trần token (quy đổi: vào + cache đọc × 0,1 + cache ghi × 1,25 + ra × 5): chạm thì dừng ngay sau lượt này, giữ bản đang có
+    if (opts.maxEq > 0 && usage.input + usage.cacheRead * 0.1 + usage.cacheWrite * 1.25 + usage.output * 5 >= opts.maxEq) {
+      log(`■ chạm trần token của tranh (~${Math.round(opts.maxEq / 1000)}k quy đổi): dừng agent, giữ bản hiện có`);
+      messages.push({ role: 'assistant', content });
+      return { text, usage, turns: turn, ok: false, budget: true, error: 'BUDGET: chạm trần token của tranh', messages };
+    }
     messages.push({ role: 'assistant', content });
     const said = content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+    if (said.length > 1500 && data.stop_reason === 'tool_use') log(`⚠ lượt ${turn}: viết ${said.length} ký tự giải thích giữa các lượt (tốn output)`);
+    if (opts.transcript) opts.transcript.push({ turn, said: said.slice(0, 4000), tools: content.filter((b) => b.type === 'tool_use').map((b) => ({ name: b.name, bytes: JSON.stringify(b.input).length })), out: (data.usage || {}).output_tokens });
     if (said) text = said;
     const uses = content.filter((b) => b.type === 'tool_use');
-    if (data.stop_reason !== 'tool_use' || !uses.length) {
-      if (data.stop_reason === 'max_tokens') { messages.push({ role: 'user', content: 'Bạn bị cắt giữa chừng (max_tokens). Tiếp tục: nếu chưa ghi file thì ghi từng phần nhỏ hơn.' }); continue; }
-      return { text, usage, turns: turn, ok: true, messages };
+    if (data.stop_reason === 'max_tokens') {
+      // bị cắt giữa chừng: mọi tool_use (nếu có) đều hỏng / thiếu → phải trả tool_result lỗi cho từng cái, nếu không API từ chối tin nhắn kế
+      const msg = 'Bị cắt giữa chừng (max_tokens): lệnh KHÔNG được thực hiện. Chia nhỏ: ghi draw.py thành hàm / phần ngắn hơn (vd write_file phần 1, rồi edit_file thêm phần sau) hoặc rút gọn.';
+      messages.push({ role: 'user', content: uses.length ? [...uses.map((b) => ({ type: 'tool_result', tool_use_id: b.id, is_error: true, content: msg })), { type: 'text', text: msg }] : msg });
+      log('… bị cắt (max_tokens), yêu cầu chia nhỏ');
+      continue;
     }
+    if (data.stop_reason !== 'tool_use' || !uses.length) return { text, usage, turns: turn, ok: true, messages };
     const results = [];
     for (const b of uses) {
       let out; let isErr = false;

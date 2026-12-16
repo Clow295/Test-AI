@@ -62,6 +62,7 @@ NÊN (cần ≥ 5/8 để ĐẠT):
 - Mọi cặp màu: RGB L1 ≥ 60 và OKLab ≥ 0,06 — Level Studio gộp hai màu có RGB L1 ≤ 40 làm một khi nhập ảnh; chừa lề lên 60; game gộp hai màu cách nhau < 0,05 OKLab; chừa lề lên 0,06.
 - Không mảng ≤ 2 ô; ô thuộc mảng ≤ 3 ô ≤ 5 % — mảnh ≤ 3 ô không có xe riêng (xe ≥ 5 gem): bộ sinh / người dùng phải 'Tô trước chấm lẻ' (Level Studio): trần 5 % số ô và ≤ 48 ô (vượt 8 % lint bắt vẽ lại).
 - Mỗi màu có ≥ 8 ô — màu chỉ vài ô là nhiễu, không phải màu thật của tranh.
+- **Rule màu dễ nhầm (BẮT BUỘC, mức tạm ổn)**: hai màu KHÁC họ sắc (lệch sắc LCh ≥ 25°) luôn đạt. Hai màu CÙNG họ sắc phải cách xa đủ phân biệt: ΔE2000 ≥ 15.7 VÀ chênh độ sáng L* ≥ 10 (xám / trắng / đen so với nhau ≥ 15). Mù màu chỉ cảnh báo. Mức KHUYẾN NGHỊ (cảnh báo `colorStrict`, không bắt buộc) là config đã siết của game: họ sắc rộng 60°, ΔE 32→20 theo số màu, L* ≥ 25. Vì vậy ramp "tối / vừa / sáng" của một màu cần cách nhau rõ về độ sáng (≥ 10 L*, nên ≥ 15–25). Lập bảng màu mới bằng `plan_palette(K, seeds)` (đạt cả mức khuyến nghị) hoặc `node $PACK/picture_color.cjs plan --k K`; kiểm bằng `palette_report(PAL)`.
 
 Khác biệt cần nhớ: bảng màu khai báo ≤ 16 màu (giới hạn của bước nhập ảnh Level Studio) còn số màu CÓ MẶT K của bậc là 8–14 (Khó) / 9–15 (Siêu khó) — hai giới hạn khác nhau.
 Các tiêu chí đánh dấu "cảnh báo" (feed14, openColors, hueFamilies) không tính điểm; chúng là khuyến nghị.
@@ -88,7 +89,7 @@ Các tiêu chí đánh dấu "cảnh báo" (feed14, openColors, hueFamilies) kh�
 - **Chủ thể bị cắt ở mép khung của mẫu** (đỉnh hoa, cánh chạm mép): viền hở ở mép; khép lại bằng `L.fg.outline([màu_chủ_thể], 'vien', diag=True)` sau `reframe` / `extend` (khung mới có chỗ cho viền).
 - **Tỉ lệ chủ thể / khung** không được bộ kiểm chấm: chủ thể > 60 % khung vẫn ĐẠT nhưng nền thưa — `L.report(c)` in lưu ý; xem bằng mắt.
 - **Đường tròn bán kính nhỏ** vẽ ra mảnh vụn: dùng `ellipse` với rx, ry ≥ 2.
-- **`ramp` hai bậc quá gần** sau khi kẹp màu: luôn chạy `palette_report`.
+- **`ramp` hai bậc quá gần** sau khi kẹp màu: luôn chạy `palette_report`. **Rule màu dễ nhầm (`colorRule`)**: cặp cùng họ sắc cần ≥ 10 L* chênh và ΔE ≥ 15,7 (khác họ sắc luôn đạt); ramp 3–4 bậc phải cách nhau rõ, hoặc dùng `plan_palette`. Tranh mẫu có màu vi phạm: `node $PACK/picture_color.cjs fix --grid … --out …` đổi màu (giữ hình) hoặc khoá màu chủ thể `--lock #hex`.
 - **`patches(over=…)`** in cảnh báo khi không ô nào khớp `over` và trả về số ô đã vẽ; `outline(over=…)` chỉ có tác dụng với `side='outside'`. `patches` ra khối bầu dục; vệt nắng / bọt sóng nên dùng `c.dashes(y, x0, x1, màu)`.
 - **`picture_check.cjs --waves`** in từng sóng mở khoá (để hiểu `minCutW`), **`--slices`** in từng lát ngang và Jaccard với lát dưới (để sửa `sliceOverlap`).
 - **Nhiều vệt cùng màu trên một dải** làm tăng `sameNb3CellShare`; ít vệt LỚN tốt hơn nhiều vệt nhỏ. Cân bằng với `top1` / `maxRegShare`.

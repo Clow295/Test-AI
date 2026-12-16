@@ -99,7 +99,36 @@ def palette_report(palette, rgb_l1_min=60, oklab_min=0.06, verbose=True):
             print('  gần nhau: %s ~ %s (RGB L1 %d, OKLab %s)' % (n1, n2, l1, dk))
         for n in forb:
             print('  màu cấm (#1f1f1f là tường): %s' % n)
+        color_rule_report(palette)
     return bad, forb
+
+
+def color_rule_report(palette, quiet=False):
+    """Kiểm bảng màu (dict tên→hex) theo RULE MÀU DỄ NHẦM của game (cặp cùng họ sắc cần ΔE2000 ≥ ngưỡng theo số màu và chênh L* ≥ 25; xem picture_color.cjs).
+    In các cặp vi phạm kèm TÊN màu; trả số cặp vi phạm (None nếu không chạy được node). Màu không dùng tới cũng tính — chỉ khai những màu sẽ vẽ."""
+    names = list(palette)
+    r = subprocess.run(['node', os.path.join(HERE, 'picture_color.cjs'), 'pairs', '--colors', ','.join(palette[n].lower() for n in names)],
+                       capture_output=True, text=True)
+    if r.returncode == 3 or not r.stdout:
+        print('(không chạy được rule màu: %s)' % (r.stderr or r.stdout).strip()[:120])
+        return None
+    out = r.stdout
+    for n in names:
+        out = out.replace(palette[n].lower(), '%s(%s)' % (palette[n].lower(), n))
+    if not quiet:
+        print(out.rstrip())
+    return len([l for l in r.stdout.split('\n') if l.startswith('  ✘')])
+
+
+def plan_palette(k, seeds=None):
+    """Lập bảng K màu ĐẠT rule màu dễ nhầm, giữ nguyên các màu trong seeds (list hex hoặc dict tên→hex). Trả list hex; bớt màu / đổi seeds nếu không thêm nổi."""
+    sd = list(seeds.values()) if isinstance(seeds, dict) else list(seeds or [])
+    cmd = ['node', os.path.join(HERE, 'picture_color.cjs'), 'plan', '--k', str(k)] + (['--seeds', ','.join(sd)] if sd else [])
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    cols = r.stdout.strip().split()
+    if r.stderr.strip():
+        print(r.stderr.strip())
+    return cols
 
 
 # ---------------------------------------------------------------- khung vẽ

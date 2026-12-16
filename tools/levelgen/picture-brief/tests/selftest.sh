@@ -2,6 +2,8 @@
 # Tự kiểm bộ công cụ: chạy  bash tests/selftest.sh   (từ thư mục picture-brief). In PASS / FAIL từng mục; mã thoát 0 nếu đủ.
 cd "$(dirname "$0")/.." || exit 1
 fail=0
+# các lưới mẫu / ví dụ cũ vẽ TRƯỚC khi có rule màu dễ nhầm: kiểm với rule tắt; các mục "rule màu" bên dưới bật lại bằng PICTURE_COLOR_RULE=on
+export PICTURE_COLOR_RULE=off
 ok()  { echo "PASS  $1"; }
 bad() { echo "FAIL  $1"; fail=1; }
 chk() { # chk <grid> <tier> <mã thoát mong đợi> <nhãn>
@@ -229,6 +231,294 @@ assert c0['hasImage'] and 'có cả tranh mẫu lẫn yêu cầu' in c0['prompt'
 PY
 unset PICTURE_GEN_BASE_URL
 kill $mpid 2>/dev/null; rm -rf "$ad"
+# rule màu dễ nhầm: bản chép trùng khớp tool gốc của game; tranh vi phạm → KHÔNG ĐẠT; bản đã sửa màu → ĐẠT; plan / fix chạy được
+node tests/color-rule-parity.mjs >/tmp/crp.txt 2>&1 && ok "rule màu: trùng khớp tools/color-confusion-core.mjs của game ($(tail -1 /tmp/crp.txt))" || bad "rule màu: lệch tool gốc ($(tail -2 /tmp/crp.txt | tr '\n' ' '))"
+PICTURE_COLOR_RULE=on node picture_check.cjs --grid tests/fixtures/ca-koi-ho-sen.grid.json --tier hard --quiet; [ $? = 2 ] && ok "rule màu: tranh koi gốc có cặp màu dễ nhầm → KHÔNG ĐẠT" || bad "rule màu: koi gốc phải KHÔNG ĐẠT"
+PICTURE_COLOR_RULE=on node picture_check.cjs --grid tests/fixtures/ca-koi-ho-sen.rule.grid.json --tier hard --quiet; [ $? = 0 ] && ok "rule màu: koi đã sửa màu (picture_color fix) → ĐẠT" || bad "rule màu: koi đã sửa màu phải ĐẠT"
+node picture_check.cjs --grid tests/fixtures/ca-koi-ho-sen.grid.json --tier hard --color-rule off --quiet; [ $? = 0 ] && ok "rule màu: --color-rule off tắt được" || bad "rule màu: --color-rule off"
+python3 - <<'PY' && ok "rule màu: plan 8 / 12 màu đạt rule; fix không đổi hình; palette_report liệt kê cặp vi phạm" || bad "rule màu: plan / fix / palette_report"
+import json, subprocess, sys
+sys.path.insert(0, '.')
+from picture_kit import plan_palette, color_rule_report
+for k in (8, 12):
+    pal = plan_palette(k)
+    assert len(pal) == k, (k, pal)
+    assert subprocess.run(['node', 'picture_color.cjs', 'pairs', '--colors', ','.join(pal)], capture_output=True, text=True).returncode == 0, pal
+a = json.load(open('tests/fixtures/ca-koi-ho-sen.grid.json')); b = json.load(open('tests/fixtures/ca-koi-ho-sen.rule.grid.json'))
+assert a['rows'] == b['rows'] and a['palette'] != b['palette'], 'fix phải giữ nguyên hình, chỉ đổi màu'
+assert color_rule_report({'a': '#34b454', 'b': '#3fbf5f'}, quiet=True) == 1   # cùng hue, gần nhau → vi phạm
+assert color_rule_report({'a': '#34b454', 'b': '#fae42f'}, quiet=True) == 0   # khác hue (≥ 25°) → đạt
+PY
+# giữ chủ thể mẫu + tự sửa màu (máy chủ Anthropic giả; rule màu bật)
+fd=$(mktemp -d)
+MOCK_LOG="$fd/mock.log" node tests/mock-anthropic.cjs > "$fd/port.txt" 2>&1 &
+fpid=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do grep -q PORT "$fd/port.txt" 2>/dev/null && break; sleep 0.3; done
+export PICTURE_GEN_BASE_URL="http://127.0.0.1:$(sed -n 's/^PORT //p' "$fd/port.txt")"
+PICTURE_COLOR_RULE=on PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --prompt "x MOCKGOOD" --tier hard --out "$fd/cf" --rounds 1 >/dev/null 2>&1; rc=$?
+python3 - "$fd" "$rc" <<'PY' && ok "picture_gen: chỉ trượt rule màu → tự đổi màu (giữ nguyên hình) → ĐẠT, ghi vết trước khi đổi" || bad "picture_gen: tự sửa màu"
+import json, sys, os
+fd, rc = sys.argv[1], int(sys.argv[2])
+r = json.load(open(fd + '/cf/result.json'))
+assert rc == 0 and r['status'] == 'ĐẠT', (rc, r['status'], r['rounds'])
+assert r['colorFix']['changes'] > 0 and r['colorFix']['art'] >= 60, r.get('colorFix')
+a = json.load(open(fd + '/cf/rounds/r1.before-colorfix.grid.json')); b = json.load(open(fd + '/cf/final.grid.json'))
+assert a['rows'] == b['rows'] and a['palette'] != b['palette']
+PY
+: > "$fd/mock.log"
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --ref examples/modeB-ref/deer/ref.png --tier hard --out "$fd/fid" --rounds 1 >/dev/null 2>&1; rc=$?
+python3 - "$fd" "$rc" <<'PY' && ok "picture_gen: ảnh mẫu pixel-art → prepare sẵn, lời nhắc BẢO TOÀN CHỦ THỂ, bản cuối phá chủ thể → KHÔNG ĐẠT (giữ chủ thể)" || bad "picture_gen: giữ chủ thể"
+import json, sys
+fd, rc = sys.argv[1], int(sys.argv[2])
+r = json.load(open(fd + '/fid/result.json'))
+assert rc == 1 and r['status'] == 'KHÔNG ĐẠT', (rc, r['status'])
+assert r['keepMode'] == 'strict' and any('GIỮ CHỦ THỂ MẪU' in x for x in r['final']['consFail']), r['final']
+c0 = json.loads(open(fd + '/mock.log').readline())
+assert 'BẢO TOÀN CHỦ THỂ' in c0['prompt'] and 'NGUỒN LƯỚI' not in c0['prompt']
+PY
+python3 - <<'PY' && ok "fidelity: mẫu so với chính nó = 100 %, sửa 1 vùng thì tụt, đổi màu không tính là sửa, dời chỗ vẫn nhận ra" || bad "fidelity"
+import json, subprocess
+ref = json.load(open('examples/modeB-ref/deer/ref.grid.json'))
+def run(code):
+    return subprocess.run(['node', '-e', "const F=require('./lib/fidelity.cjs');const ref=JSON.parse(require('fs').readFileSync('examples/modeB-ref/deer/ref.grid.json','utf8'));" + code], capture_output=True, text=True).stdout.strip()
+assert float(run("console.log(F.subjectFidelity(ref,ref).fid)")) == 1
+# đổi màu: hoán đổi hex trong bảng màu, hình giữ nguyên
+assert float(run("const f=JSON.parse(JSON.stringify(ref));f.palette=f.palette.map((h,i)=>'#'+((parseInt(h.slice(1),16)^0x0f0f0f)>>>0).toString(16).padStart(6,'0'));console.log(F.subjectFidelity(ref,f).fid)")) == 1
+# dời chỗ: bản cuối cao hơn 8 hàng, chủ thể ở dưới
+assert float(run("const f=JSON.parse(JSON.stringify(ref));f.h+=8;f.rows=[...Array(8).fill(f.rows[0]),...f.rows];console.log(F.subjectFidelity(ref,f).fid)")) >= 0.99
+# sửa: tô đè 12 hàng giữa bằng một màu
+assert float(run("const f=JSON.parse(JSON.stringify(ref));for(let y=14;y<26;y++)f.rows[y]=f.rows[y][0].repeat(f.w);console.log(F.subjectFidelity(ref,f).fid)")) < 0.85
+PY
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --prompt "x MOCKGOOD MOCKCUT" --tier hard --out "$fd/cut" --rounds 1 >/dev/null 2>&1; rc=$?
+python3 - "$fd" "$rc" <<'PY' && ok "picture_gen api: bị cắt max_tokens giữa lệnh → trả tool_result lỗi (không bị API từ chối 400) rồi làm tiếp" || bad "picture_gen api: max_tokens"
+import json, sys
+r = json.load(open(sys.argv[1] + '/cut/result.json'))
+assert int(sys.argv[2]) == 0 and r['status'] == 'ĐẠT', (sys.argv[2], r['status'], r.get('error'), r['rounds'])
+PY
+# trần token mỗi tranh (--budget-eq): chạm trần thì dừng agent ngay sau lượt đó, không chạy vòng tiếp, chẩn đoán "budget" (không thử lại mù)
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --prompt "x MOCKGOOD" --tier hard --out "$fd/cap" --rounds 3 --budget-eq 9000 >/dev/null 2>&1
+python3 - "$fd" <<'PY' && ok "picture_gen: --budget-eq dừng agent khi chạm trần token, không chạy thêm vòng, chẩn đoán budget (retry none)" || bad "picture_gen: --budget-eq"
+import json, sys
+r = json.load(open(sys.argv[1] + '/cap/result.json')); t = r['tokens']
+eq = t['input'] + t['cacheRead'] * 0.1 + t['cacheWrite'] * 1.25 + t['output'] * 5
+assert r.get('budgetHit') and len(r['rounds']) == 1 and eq < 13000, (r.get('budgetHit'), len(r['rounds']), eq)
+assert r['diagnosis']['code'] == 'budget' and r['diagnosis']['retry'] == 'none', r['diagnosis']
+PY
+# sửa theo feedback từ bản trước (revise) + chẩn đoán lỗi
+: > "$fd/mock.log"
+printf 'Nền nhạt quá, thêm một bông sen hồng ở góc phải' > "$fd/fb.txt"
+PICTURE_GEN_API_KEY=test-key PICTURE_COLOR_RULE=off node picture_gen.cjs --backend api --prompt "x MOCKGOOD" --tier hard --out "$fd/rv1" --rounds 1 >/dev/null 2>&1
+PICTURE_GEN_API_KEY=test-key PICTURE_COLOR_RULE=off node picture_gen.cjs --backend api --prompt "x MOCKGOOD" --tier hard --out "$fd/rv2" --rounds 1 --revise-dir "$fd/rv1" --feedback-file "$fd/fb.txt" --attempt 2 >/dev/null 2>&1; rc=$?
+python3 - "$fd" "$rc" <<'PY' && ok "picture_gen: --revise-dir sửa từ bản trước (draw.py + ảnh + feedback vào lời nhắc, đường dẫn đổi sang thư mục mới, bản cũ không bị đụng, đo % không đổi)" || bad "picture_gen: revise"
+import json, sys, os
+fd, rc = sys.argv[1], int(sys.argv[2])
+r = json.load(open(fd + '/rv2/result.json'))
+assert rc == 0 and r['status'] == 'ĐẠT' and r['reviseMode'] == 'edit' and r['attempt'] == 2, (rc, r['status'], r.get('reviseMode'))
+assert r['final']['unchangedPct'] == 100, r['final']
+dp = open(fd + '/rv2/draw.py', encoding='utf8').read()
+assert fd + '/rv1' not in dp and fd + '/rv2' in dp, 'draw.py chưa đổi đường dẫn sang thư mục mới'
+calls = [json.loads(l) for l in open(fd + '/mock.log')]
+first = [c for c in calls if c['turn'] == 1 and 'ĐÂY LÀ LẦN SỬA' in (c.get('prompt') or '')]
+assert first and 'bông sen hồng' in first[0]['prompt'] and first[0]['hasImage'], 'lời nhắc sửa thiếu feedback / ảnh bản hiện tại'
+PY
+PICTURE_GEN_API_KEY=sai-key node picture_gen.cjs --backend api --prompt "x" --tier hard --out "$fd/dg1" --rounds 1 >/dev/null 2>&1
+PICTURE_COLOR_RULE=off PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --prompt "x" --tier normal --out "$fd/dg2" --rounds 1 --max-side 20 >/dev/null 2>&1
+python3 - "$fd" <<'PY' && ok "chẩn đoán: khoá sai → auth (không thử lại); trượt ràng buộc / bắt buộc → revise có feedback cụ thể" || bad "chẩn đoán lỗi"
+import json, sys
+fd = sys.argv[1]
+a = json.load(open(fd + '/dg1/result.json'))['diagnosis']; b = json.load(open(fd + '/dg2/result.json'))['diagnosis']
+assert a['code'] == 'auth' and a['retry'] == 'none', a
+assert b['retry'] == 'revise' and b['code'] in ('constraint', 'must') and len(b['feedback']) > 20, b
+PY
+unset PICTURE_GEN_BASE_URL
+kill $fpid 2>/dev/null; rm -rf "$fd"
+python3 - <<'PY' && ok "phong cách: styleBalance báo nền nghèo chi tiết / thiếu viền; detailEvenness bắt vùng trống" || bad "phong cách"
+import json, subprocess
+code = """const F=require('./lib/fidelity.cjs');const fs=require('fs');const L=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+const ref=L('examples/modeB-ref/deer/ref.grid.json');
+// bản cuối = mẫu đặt ở đáy khung cao hơn 20 hàng, nền mới là MỘT màu phẳng
+const fin=JSON.parse(JSON.stringify(ref));const pad='a'.repeat(ref.w);fin.h+=20;fin.rows=[...Array(20).fill(pad),...ref.rows];
+const sb=F.styleBalance(ref,fin);const ev=F.detailEvenness(fin);
+console.log(JSON.stringify({ratio:sb.ratio,adv:sb.advice.length,even:ev.evenness,worst:ev.worstBlock}));"""
+o = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True).stdout)
+assert o['ratio'] < 0.75 and o['adv'] >= 1, o
+assert o['even'] < 0.35 and o['worst'] in (0, 1, 2), o
+PY
+python3 - <<'PY' && ok "mảng vụn: Khó / Siêu khó BẮT BUỘC fragSmall ≤ 8 % (rắc mảng 6 ô → KHÔNG ĐẠT; Thường chỉ cảnh báo; tranh sạch không bị phạt)" || bad "mảng vụn fragSmall"
+import json, subprocess, os, tempfile
+g = json.load(open('tests/fixtures/ca-koi-ho-sen.grid.json'))
+rows = [list(r) for r in g['rows']]
+# rắc các cụm 2×3 (6 ô) màu của hàng trên cùng lên nền, cách xa nhau → nhiều mảng ≤ 6 ô nhưng không phải mảng ≤ 3 ô
+pal = g['palette']; base = rows[0][0]; alt = 'a' if base != 'a' else 'b'
+n = 0
+for y in range(1, g['h'] - 3, 4):
+    for x in range(1, g['w'] - 4, 4):
+        for j in range(3):
+            for i in range(2): rows[y + j][x + i] = alt
+        n += 1
+g2 = dict(g); g2['rows'] = [''.join(r) for r in rows]
+d = tempfile.mkdtemp(); f = os.path.join(d, 'vun.grid.json'); json.dump(g2, open(f, 'w'))
+def run(grid, tier):
+    out = os.path.join(d, 'o.json')
+    rc = subprocess.run(['node', 'picture_check.cjs', '--grid', grid, '--tier', tier, '--quiet', '--json', out], capture_output=True).returncode
+    return rc, {c['id']: c for c in json.load(open(out))['checks']}
+rc0, c0 = run('tests/fixtures/ca-koi-ho-sen.grid.json', 'hard')
+assert c0['fragSmall']['ok'] and rc0 == 0, c0['fragSmall']
+rc1, c1 = run(f, 'hard')
+assert n >= 6, n
+assert c1['fragSmall']['grp'] == 'must' and not c1['fragSmall']['ok'] and rc1 == 2, (n, c1['fragSmall'])
+rc2, c2 = run(f, 'normal')
+assert 'fragSmall' not in c2 or c2['fragSmall']['grp'] != 'must'
+assert c2['fragSmallClean']['grp'] == 'warn' and not c2['fragSmallClean']['ok']
+PY
+ok_sz=1; sd=$(mktemp -d)
+python3 -I -c "import sys; sys.path.insert(0,'.'); from picture_kit import Canvas; Canvas.load('tests/fixtures/extend-eye/subject-ref.grid.json').save('ref', '$sd')"
+for mode in "--keep-size" "--size 40x44" ""; do
+  rm -rf "$sd/o"; PICTURE_GEN_API_KEY=x PICTURE_GEN_BASE_URL=http://127.0.0.1:9 node picture_gen.cjs --backend api --ref "$sd/ref.png" --tier hard $mode --rounds 1 --out "$sd/o" >/dev/null 2>&1
+  t="$sd/o/rounds/r1.task.md"; [ -f "$t" ] || { ok_sz=0; continue; }
+  case "$mode" in
+    "--keep-size") grep -q "GIỮ NGUYÊN KÍCH THƯỚC MẪU 32×32" "$t" && ! grep -q "outpaint_auto(TIER" "$t" || ok_sz=0;;
+    "--size 40x44") grep -q "outpaint_auto(TIER, size=(40, 44))" "$t" && grep -q "ĐÚNG cỡ 40×44" "$t" || ok_sz=0;;
+    *) grep -q "outpaint_auto(TIER)" "$t" && ! grep -q "GIỮ NGUYÊN KÍCH THƯỚC" "$t" || ok_sz=0;;
+  esac
+done
+[ "$ok_sz" = 1 ] && ok "cỡ khung: --keep-size (giữ cỡ mẫu, không outpaint) / --size WxH (outpaint tới đúng cỡ) / mặc định (theo bậc) vào đúng lời nhắc" || bad "cỡ khung (--keep-size / --size)"
+python3 - <<'PY' && ok "outpaint: mở rộng liền mạch (mẫu giữ nguyên từng ô, đường nối liền màu ≥ 80 %, không viền mỏng sát mép); phía bị chủ thể kín mép không mở rộng; plan theo bậc" || bad "outpaint"
+import json, os, re, subprocess, sys, tempfile
+sys.path.insert(0, '.')
+from picture_layers import Layered, load_grid, segment
+g = load_grid('tests/fixtures/extend-eye/subject-ref.grid.json')
+L = Layered(g, segment(g), 'op')
+plan = L.outpaint_auto('hard')
+assert any(plan.values()) and L.w <= 48 and L.h <= 48 and L.w * L.h >= 1300, (plan, L.w, L.h)
+c = L.compose(); d = tempfile.mkdtemp(); c.save('final', d)
+shutil = __import__('shutil'); shutil.copy('tests/fixtures/extend-eye/subject-ref.grid.json', os.path.join(d, 'subject-ref.grid.json'))
+out = os.path.join(d, 'o.json')
+subprocess.run(['node', 'picture_check.cjs', '--grid', os.path.join(d, 'final.grid.json'), '--tier', 'hard', '--quiet', '--json', out], capture_output=True)
+ck = {k['id']: k for k in json.load(open(out))['checks']}
+assert ck['seamJoin']['ok'] and float(ck['seamJoin']['value'].split(' %')[0].replace(',', '.')) >= 80, ck['seamJoin']   # nét mảnh sát mép nhường mảng dài hơn → < 100 %
+assert ck['edgeStrip']['ok'], ck['edgeStrip']
+# mẫu giữ nguyên từng ô (so theo hex) tại vị trí cũ
+fin = json.load(open(os.path.join(d, 'final.grid.json'))); A = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+hx = lambda G, x, y: G['palette'][A.index(G['rows'][y][x])].lower()
+ox, oy = plan['left'], plan['top']
+assert all(hx(fin, ox + x, oy + y) == hx(g, x, y) for y in range(g['h']) for x in range(g['w']))
+# giữ nguyên cỡ mẫu / cỡ do người dùng nhập
+Lk = Layered(g, segment(g), 'k'); assert not any(Lk.outpaint_auto('hard', keep=True).values()) and (Lk.w, Lk.h) == (g['w'], g['h'])
+Ls = Layered(g, segment(g), 's'); Ls.outpaint_auto('hard', size=(40, 36)); assert (Ls.w, Ls.h) == (40, 36), (Ls.w, Ls.h)
+pl = Layered(g, segment(g), 'p').outpaint_plan('hard', size=(40, 36)); assert sum(1 for v in pl.values() if v) == 2, pl   # mỗi chiều một phía, không bao bốn phía
+Lt = Layered(g, segment(g), 't'); Lt.outpaint_auto('hard', size=(20, 20)); assert (Lt.w, Lt.h) == (g['w'], g['h'])   # nhỏ hơn mẫu: không cắt chủ thể
+# chủ thể kín mép mọi phía → không mở rộng
+g2 = json.loads(json.dumps(g)); g2['rows'] = ['a' * g['w']] * g['h']; g2['palette'] = [g['palette'][0]]; g2['colorNames'] = [g['colorNames'][0]]
+mask = [[True] * g['w'] for _ in range(g['h'])]
+L2 = Layered(g2, mask, 'blocked'); assert not any(L2.outpaint_auto('hard').values())
+PY
+python3 - <<'PY' && ok "mở rộng cảnh, không dựng khung: khung ảnh (hoàng hôn: viền mỏng 33 %, đường nối 0 %) → edgeStrip + seamJoin BẮT BUỘC rớt ở Khó; cảnh kéo dài (mắt tam giác: 11 % / 54 %) đạt; Dễ / Thường không bắt buộc" || bad "mở rộng cảnh / khung"
+import json, subprocess, os, tempfile
+d = tempfile.mkdtemp()
+def run(grid, tier):
+    out = os.path.join(d, 'o.json')
+    subprocess.run(['node', 'picture_check.cjs', '--grid', grid, '--tier', tier, '--quiet', '--json', out], capture_output=True)
+    return {c['id']: c for c in json.load(open(out))['checks']}
+fr = run('tests/fixtures/frame-sunset/final.grid.json', 'hard')
+for k in ('edgeStrip', 'seamJoin'): assert fr[k]['grp'] == 'must' and not fr[k]['ok'], (k, fr[k])
+ex = run('tests/fixtures/extend-eye/final.grid.json', 'hard')
+for k in ('edgeStrip', 'seamJoin'): assert ex[k]['grp'] == 'must' and ex[k]['ok'], (k, ex[k])
+assert fr['fragMid']['grp'] == 'warn' and not fr['fragMid']['ok'], fr['fragMid']   # 15,9 % ô nền trong mảng ≤ 12 ô > 10 %
+nm = run('tests/fixtures/frame-sunset/final.grid.json', 'normal')
+for k in ('edgeStrip', 'seamJoin'): assert nm[k]['grp'] == 'warn' and not nm[k]['ok'], (k, nm[k])
+PY
+python3 - <<'PY' && ok "khối hộp trong phần mở rộng: bản agent vẽ rect() (3 hộp, 10,9 % ô thêm) → boxy BẮT BUỘC rớt ở Khó (warn ở Thường); outpaint thô 0 %; L.stamp chỉ ghi phần mở rộng; L.tone trả màu hợp luật; rect() trong phần mở rộng có cảnh báo" || bad "boxy / stamp / tone"
+import json, subprocess, os, tempfile, shutil, sys, io, contextlib
+sys.path.insert(0, '.')
+d = tempfile.mkdtemp()
+shutil.copy('tests/fixtures/boxy-cats/subject-ref.grid.json', os.path.join(d, 'subject-ref.grid.json'))
+def run(grid, tier):
+    out = os.path.join(d, 'o.json')
+    shutil.copy('tests/fixtures/boxy-cats/subject-ref.grid.json', os.path.join(os.path.dirname(grid), 'subject-ref.grid.json')) if os.path.dirname(grid) != d else None
+    subprocess.run(['node', 'picture_check.cjs', '--grid', grid, '--tier', tier, '--quiet', '--json', out], capture_output=True)
+    return {c['id']: c for c in json.load(open(out))['checks']}
+shutil.copy('tests/fixtures/boxy-cats/final.grid.json', os.path.join(d, 'final.grid.json'))
+shutil.copy('tests/fixtures/boxy-cats/raw.grid.json', os.path.join(d, 'raw.grid.json'))
+fin = run(os.path.join(d, 'final.grid.json'), 'hard')
+assert fin['boxy']['grp'] == 'must' and not fin['boxy']['ok'], fin['boxy']
+assert 'vị trí khối hộp' in fin['boxy']['detail'], fin['boxy']
+raw = run(os.path.join(d, 'raw.grid.json'), 'hard')
+assert raw['boxy']['ok'] and raw['edgeStrip']['ok'], (raw['boxy'], raw['edgeStrip'])
+nm = run(os.path.join(d, 'final.grid.json'), 'normal')
+assert nm['boxy']['grp'] == 'warn', nm['boxy']
+from picture_layers import Layered, load_grid, segment
+g = load_grid('tests/fixtures/extend-eye/subject-ref.grid.json')
+L = Layered(g, segment(g), 'st')
+L.outpaint_auto('hard')
+x0, y0, x1, y1 = L.sample_box()
+assert (x1 - x0 + 1, y1 - y0 + 1) == (g['w'], g['h']), (x0, y0, x1, y1)
+before = [[L.bg.get(x, y) for x in range(L.w)] for y in range(L.h)]
+ext = set(L.ext_cells)
+n = L.stamp(x0, y0, x0 + 5, y0 + 5, 0, 0, flip=True)
+assert n >= 0
+changed = [(x, y) for y in range(L.h) for x in range(L.w) if L.bg.get(x, y) != before[y][x]]
+assert all(p in ext for p in changed), 'stamp ghi ngoài phần mở rộng'
+t = L.tone(L.name(g['palette'][0]))
+assert t is None or t in L.pal
+buf = io.StringIO()
+ex = sorted(ext)
+with contextlib.redirect_stdout(buf):
+    xs = [p[0] for p in ex]; ys = [p[1] for p in ex]
+    L.bg.rect(min(xs), min(ys), min(xs) + 3, min(ys) + 3, next(iter(L.pal)))
+assert 'khối hộp' in buf.getvalue().lower() or 'KHỐI HỘP' in buf.getvalue(), buf.getvalue()
+PY
+python3 - <<'PY' && ok "chuỗi mở khoá: nền 'mở một lượt' (tầng 63 % số ô, 29 mảng, đáy 6,6 %) bị cảnh báo startBlock / waveSpread / waveWidth; tranh chuỗi tầng (ca-koi) đạt cả ba; Dễ không bị đo" || bad "chuỗi mở khoá"
+import json, subprocess, os, tempfile
+d = tempfile.mkdtemp()
+def run(grid, tier):
+    out = os.path.join(d, 'o.json')
+    subprocess.run(['node', 'picture_check.cjs', '--grid', grid, '--tier', tier, '--quiet', '--json', out], capture_output=True)
+    return {c['id']: c for c in json.load(open(out))['checks']}
+ok_ = run('tests/fixtures/ca-koi-ho-sen.grid.json', 'hard')
+for k in ('startBlock', 'waveSpread', 'waveWidth'): assert ok_[k]['grp'] == 'warn' and ok_[k]['ok'], (k, ok_[k])
+bad_ = run('tests/fixtures/flat-bg-sunset.grid.json', 'hard')
+for k in ('startBlock', 'waveSpread', 'waveWidth'): assert bad_[k]['grp'] == 'warn' and not bad_[k]['ok'], (k, bad_[k])
+assert 'tầng' in bad_['waveSpread']['detail'], bad_['waveSpread']
+easy = run('tests/fixtures/flat-bg-sunset.grid.json', 'easy')
+assert 'waveSpread' not in easy
+PY
+python3 - <<'PY' && ok "chủ thể to: mặt nạ trong khung bản cuối; bối cảnh dẫn đường làm chủ thể mở muộn (subjL0, subjMean); mảng chủ thể không bị tính vụn; check nhận subject-ref" || bad "chủ thể to / đường mở khoá"
+import json, subprocess, os, tempfile
+code = r"""
+const F=require('./lib/fidelity.cjs'), R=require('./lib/route.cjs'); const fs=require('fs'), path=require('path'), cp=require('child_process');
+const tile=['aaaaaaaaaa','abbbbbbbba','abccbbccba','abccbbccba','abbbbbbbba','abbddddbba','abbddddbba','abbbbbbbba','abccbbccba','aaaaaaaaaa'];
+const ref={name:'ref',w:10,h:10,palette:['#cfd8dc','#2c5aa0','#e0a030','#a03030'],rows:tile};
+const PAL=['#cfd8dc','#2c5aa0','#e0a030','#a03030','#87ceeb','#6b4f2a','#8fbf5a','#3d7a3a','#b8a07a','#5a3e1b','#2f6f5f','#c9d6a0'];
+const A='abcdefghijkl';
+function blank(w,h,c){return Array.from({length:h},()=>Array(w).fill(c));}
+function rect(g,x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)g[y][x]=c;}
+function put(g,ox,oy){for(let y=0;y<10;y++)for(let x=0;x<10;x++)g[oy+y][ox+x]=tile[y][x];}
+const W=24,H=32;
+// phẳng: chủ thể đứng sát đáy, nền một màu
+const flat=blank(W,H,'e'); put(flat,7,H-10);
+// dẫn đường: đất 2 dải ở đáy, cột trái, cột phải, tán trên đỉnh; chủ thể ở giữa cao
+const dsg=blank(W,H,'e'); rect(dsg,0,H-3,W-1,H-1,'f'); rect(dsg,0,H-5,W-1,H-4,'i'); rect(dsg,0,4,4,H-6,'g'); rect(dsg,2,6,3,H-8,'h'); rect(dsg,W-5,4,W-1,H-6,'j'); rect(dsg,W-4,7,W-3,H-9,'k'); rect(dsg,0,0,W-1,3,'l'); rect(dsg,6,1,16,2,'k'); put(dsg,7,12);
+const mk=(g)=>({name:'t',w:W,h:H,palette:PAL,rows:g.map(r=>r.join(''))});
+const out={};
+for(const [k,g] of [['flat',flat],['dsg',dsg]]){
+  const fin=mk(g); const a=F.subjectFidelity(ref,fin); const m=F.subjectMaskInFinal(ref,fin,a);
+  out[k]={fid:a.fid,route:R.route(fin,m.mask)};
+  // mảng chủ thể không bị tính vụn: 'dd' của chủ thể (2×2=4 ô, tổng 8 ô) và các đốm 'cc' 4 ô là mảng nhỏ của chủ thể
+  const fr1=R.fragSmall(fin,null,6), fr2=R.fragSmall(fin,m.mask,6); out[k].frag=[fr1.cells,fr2.cells];
+  fs.mkdirSync('/tmp/rt-selftest-'+k,{recursive:true}); fs.writeFileSync('/tmp/rt-selftest-'+k+'/final.grid.json',JSON.stringify(fin)); fs.writeFileSync('/tmp/rt-selftest-'+k+'/subject-ref.grid.json',JSON.stringify(ref));
+  const r=cp.spawnSync('node',['picture_check.cjs','--grid','/tmp/rt-selftest-'+k+'/final.grid.json','--tier','hard','--quiet','--json','/tmp/rt-selftest-'+k+'/c.json'],{encoding:'utf8'});
+  out[k].ids=JSON.parse(fs.readFileSync('/tmp/rt-selftest-'+k+'/c.json','utf8')).checks.map(c=>c.id);
+}
+console.log(JSON.stringify(out));"""
+r = subprocess.run(['node', '-e', code], capture_output=True, text=True); assert r.returncode == 0, r.stderr
+o = json.loads(r.stdout)
+for k in ('flat', 'dsg'): assert o[k]['fid'] >= 0.99, o[k]
+assert o['flat']['route']['subjL0'] > 0.5 and o['dsg']['route']['subjL0'] <= 0.02, (o['flat']['route'], o['dsg']['route'])
+assert o['dsg']['route']['subjMean'] > o['flat']['route']['subjMean'], o
+assert o['dsg']['frag'][1] < o['dsg']['frag'][0], o['dsg']['frag']     # bỏ qua mảng chủ thể → số ô vụn giảm
+assert 'fragSmall' in o['dsg']['ids'], o['dsg']['ids']
+PY
 # mọi ví dụ chế độ B (trừ khung trống) chạy từ bộ công cụ và phải ĐẠT; thêm các ví dụ nội bộ (private/) nếu thư mục đó có mặt
 for f in examples/modeB-*.py ../../../private/picture-brief-paint-examples/modeB-*.py; do
   [ -f "$f" ] || continue
