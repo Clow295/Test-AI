@@ -54,7 +54,13 @@
       "super"
     ],
     "fragMidSize": 12,
-    "fragMidClean": 0.1
+    "fragMidClean": 0.1,
+    "spreadTopMax": 0.22,
+    "spreadColsMin": 7,
+    "spreadPatchMax": 0.3,
+    "dupLayerMax": 0.5,
+    "bigL0Max": 0.35,
+    "bigMeanMin": 0.35
   },
   "tiers": {
     "easy": {
@@ -567,10 +573,10 @@
     "palette": "xoá màu không dùng khỏi dict palette; ≤ 16 màu",
     "forbiddenHex": "đổi màu #1f1f1f sang #23262e (hoặc màu khác) trong dict palette",
     "colorDistance": "palette_report(PAL) trước khi vẽ; thay màu gần bằng ramp(base, dark=1, light=1, step=0.11) hoặc gộp hai màu làm một",
-    "fragments": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)",
+    "fragments": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio) · hoặc gộp THÔNG MINH: python3 $PACK/picture_simplify.py vao.grid.json ra.grid.json (giữ mắt / đốm sáng có song sinh, gộp vào màu gần nhất, trần 6 % ô đổi)",
     "minColourCells": "tăng diện tích màu đó (c.patches / c.ellipse lớn hơn) hoặc bỏ màu",
     "area": "đổi cỡ khung và nhân toạ độ thiết kế với hệ số S (xem ví dụ)",
-    "K": "thêm biến thể: ramp(màu_chính) cho 2–3 màu lớn nhất + 2–3 màu nhấn nhỏ; hoặc bớt màu nếu quá nhiều",
+    "K": "thêm biến thể: ramp(màu_chính) cho 2–3 màu lớn nhất + 2–3 màu nhấn nhỏ; hoặc bớt màu nếu quá nhiều · tranh có nền phẳng: L.enrich_bg(TIER) thêm tông nền (tia / sọc / chấm) + lấp lánh",
     "R3": "c.patches(màu_khác, n, area=…, over=[màu_nền]) để rắc mảng; thêm bóng c.shade(…); thêm chi tiết lớn hơn",
     "top1": "c.patches(biến_thể, 10–14, size=(3,6), height=(2,3), area=vùng_của_màu_lớn, over=[màu_lớn]) — chuyển ≥ 20 % diện tích của nó sang biến thể (ví dụ nước_vừa → nước_xanh)",
     "top3": "như top1 cho từng màu trong 3 màu lớn nhất; hoặc thêm vật phụ chiếm diện tích bằng màu khác",
@@ -591,7 +597,7 @@
     "fragmentsClean": "c.cleanup(min_region=4) rồi vẽ lại chi tiết lấp lánh bằng khối ≥ 2×2 / dấu cộng 5 ô; hoặc giữ ≤ 5 % ô làm chấm lẻ (sẽ phải tô trước trong Studio)",
     "colorRule": "node $PACK/picture_color.cjs plan --k K [--seeds #hex,…] (bảng màu đạt rule) · palette_report(PAL) liệt kê cặp vi phạm · node $PACK/picture_color.cjs fix --grid final.grid.json --out sua.grid.json (tự đổi màu, giữ nguyên hình)",
     "colorManyNeutral": "đổi bớt màu xám sang màu có sắc",
-    "fragSmall": "c.cleanup(min_region=7) gộp mảng ≤ 6 ô vào mảng kề (CHỈ ở nền / vật phụ, không ở chủ thể mẫu); vẽ chi tiết nền bằng khối ≥ 3×3 (≥ 7 ô), lá / đá / mây là cụm lớn, không rắc chấm; số mảng mới ít mà to thay vì nhiều mảng nhỏ",
+    "fragSmall": "c.cleanup(min_region=7) gộp mảng ≤ 6 ô vào mảng kề (CHỈ ở nền / vật phụ, không ở chủ thể mẫu); vẽ chi tiết nền bằng khối ≥ 3×3 (≥ 7 ô), lá / đá / mây là cụm lớn, không rắc chấm; số mảng mới ít mà to thay vì nhiều mảng nhỏ · hoặc python3 $PACK/picture_simplify.py vao ra (gộp thông minh)",
     "subjectLate": "chủ thể phải mở SAU nền: không để mảng chủ thể chạm 2 hàng đáy — thêm dải đất / nước / cỏ ≥ 3 hàng dưới chân chủ thể (đổi màu theo từng lớp), bao quanh chủ thể ≥ 2 lớp nền (khung cảnh → vật → chủ thể)",
     "routeWinding": "dựng bối cảnh thành ĐƯỜNG ĐI: đất ở đáy → cột / cây / tường một bên (đi LÊN) → tán / dây / mây ở trên đỉnh (đi NGANG sang bên kia) → vật bên kia (đi XUỐNG) → chủ thể mở cuối; mỗi chặng là mảng LỚN, khác màu nhau, kề nhau",
     "startBlock": "vẽ lại 2–4 mảng ĐÁY LỚN sát hai hàng đáy (mỗi mảng ≥ 16 ô, dày ≥ 4 ô, tổng ≥ 8 % số ô): đất / nước / sàn / bậc thềm là khối to, không phải dải mỏng hay nhiều mảng nhỏ",
@@ -600,7 +606,10 @@
     "seamJoin": "kéo dài vật / nền đang chạm mép mẫu ra ngoài bằng ĐÚNG màu của chúng (đường chân trời, sóng, mây, tường, đồi, tóc, váy…), rồi mới đổi dần sang vật mới cách mép ≥ 4 ô; bỏ viền / ô trắng / đổi màu nền đột ngột đúng ở mép mẫu",
     "boxy": "xoá khối chữ nhật / hộp / ô vuông trong phần mở rộng (vẽ bằng rect()): thay bằng vật có biên lượn nối tiếp cảnh — mây (cloud), đồi / sóng (band wobble ≥ 1,5 hoặc ellipse chồng), lưỡi lửa (leaf / ellipse_rot), đá / cỏ (patches), hoặc sao chép nét vẽ của mẫu bằng L.stamp(…); màu mới là tông cùng họ (L.tone('tên'))",
     "edgeStrip": "xoá dải viền mỏng và hàng ô vuông sát mép tranh: thay bằng vài mảng TO dày ≥ 5 ô đi ra từ mép mẫu (thân cây, cột, bậc đá, đồi, mây); chỉ mở rộng phía thật cần (1–3 phía, không đối xứng), không bao đủ bốn phía",
-    "fragMid": "gộp mảng nền ≤ 12 ô vào mảng kề hoặc vẽ thành khối ≥ 16 ô: hoa văn lặp (ô cửa sổ, gạch, ô vuông màu, họa tiết viền, bảng màu) dùng ÍT mảng to; c.cleanup(min_region=12) cho NỀN rồi vẽ lại chỗ cần chi tiết bằng khối ≥ 4×4"
+    "fragMid": "gộp mảng nền ≤ 12 ô vào mảng kề hoặc vẽ thành khối ≥ 16 ô: hoa văn lặp (ô cửa sổ, gạch, ô vuông màu, họa tiết viền, bảng màu) dùng ÍT mảng to; c.cleanup(min_region=12) cho NỀN rồi vẽ lại chỗ cần chi tiết bằng khối ≥ 4×4",
+    "colourSpread": "nền đổi nhiều màu để TÁCH mảng, đừng spam vài màu chính: chạy L.balance_bg(TIER) (đổi màu các mảng nền, giữ nguyên hình / tầng mở khoá: mỗi mảng khác mọi mảng kề, ít trùng màu với mảng cùng tầng, không màu nào quá 22 % ô); số mảng của mỗi màu nên gần nhau; màu VIỀN không tính",
+    "sameLayerDup": "hai mảng CÙNG MÀU không được mở cùng một tầng (xe cùng màu tô cả hai → dễ): L.balance_bg(TIER) đổi màu mảng nền cho khác nhau trong mỗi tầng; còn trùng nhiều thì thêm vài mảng TO màu khác chen giữa để che mảng cùng màu liền kề",
+    "bigDeep": "mảng TO (chủ thể to, hoặc mảng nền ≥ 3 % khung) phải mở SAU: bọc nó bằng 1–2 lớp mảng to màu khác (đồi / mây / dải lượn) để muốn tới nó phải đi qua vài mảng; không để mảng to chạm hai hàng đáy (trừ vài mảng tô tự do ở đáy); chủ thể thêm chi tiết NHẸ (đường / đốm lớn ≥ 4 ô) để chia mảng, hạn chế"
   },
   "genGate": {
     "note": "Cổng \"đạt chuẩn\" khi gen thật bằng v5-RDT (v5-batch-pictures.mjs, trial) — picture_gen.cjs --verify-gen dùng. Ngưỡng dò trên 13 tranh (n nhỏ, thang bot). easy = null: chưa đo.",

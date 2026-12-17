@@ -125,6 +125,14 @@ try {
     const fmSpots = fm.spots.length ? 'vị trí (x,y từ góc trái-trên): ' + fm.spots.map((q) => `${palette[ALPHA.indexOf(q.ch)] || '?'} ${q.size}ô @${q.x},${q.y}`).join('; ') : '';
     add('warn', 'fragMid', fm.share <= L.fragMidClean, `chi tiết không quá vụn: ô nền thuộc mảng ≤ ${L.fragMidSize} ô ≤ ${Math.round(L.fragMidClean * 100)} %`, `${f(fm.share * 100)} % = ${fm.cells} ô trong ${fm.n} mảng ≤ ${L.fragMidSize} ô` + (subjMask ? ' (không tính chủ thể mẫu)' : ''), SPEC.kit_actions.fragMid, fmSpots);
   }
+  // NỀN NHIỀU MÀU + MẢNG TO CẤT SÂU (GD 17/12; cảnh báo, PHẢI xử lý trong lượt chỉnh): màu viền không tính
+  if ((L.chainTiers || []).includes(tierKey) && L.spreadTopMax) {
+    const cs = RT.colourSpread(Gf, info, {});
+    const cx = `màu lớn nhất ${f(cs.topShare * 100)} % · ${cs.nCols} màu ≥ 3 % · một màu chiếm ${f(cs.patchTop * 100)} % số mảng` + (cs.outline.length ? ` (không tính màu viền ${cs.outline.join(' ')})` : '');
+    add('warn', 'colourSpread', cs.topShare <= L.spreadTopMax && cs.nCols >= L.spreadColsMin && cs.patchTop <= L.spreadPatchMax, `nền nhiều màu, không spam vài màu chính: màu lớn nhất ≤ ${Math.round(L.spreadTopMax * 100)} % ô, ≥ ${L.spreadColsMin} màu ≥ 3 % ô, không màu nào chiếm > ${Math.round(L.spreadPatchMax * 100)} % số mảng`, cx, SPEC.kit_actions.colourSpread);
+    add('warn', 'sameLayerDup', cs.dupLayer <= L.dupLayerMax, `hai mảng cùng màu không mở cùng tầng: ô thuộc mảng trùng màu với mảng khác CÙNG TẦNG ≤ ${Math.round(L.dupLayerMax * 100)} %`, `${f(cs.dupLayer * 100)} %`, SPEC.kit_actions.sameLayerDup);
+    if (cs.nBig >= 2) add('warn', 'bigDeep', cs.bigL0 <= L.bigL0Max && cs.bigMean >= L.bigMeanMin, `mảng to (≥ ${cs.bigMin} ô) cất sâu: mở ngay từ đầu ≤ ${Math.round(L.bigL0Max * 100)} % ô mảng to, tầng TB ≥ ${f(L.bigMeanMin)} × Lmax`, `${cs.nBig} mảng to (${f(cs.bigCells * 100)} % ô): mở ngay ${f(cs.bigL0 * 100)} %, tầng TB ${f(cs.bigMean)} × Lmax`, SPEC.kit_actions.bigDeep);
+  }
   // chủ thể to: đường mở khoá tới chủ thể (chỉ khi có mặt nạ chủ thể); chỉ cảnh báo
   const B = SPEC.bigSubject;
   if (B && subjMask && opts.subjectRef) {

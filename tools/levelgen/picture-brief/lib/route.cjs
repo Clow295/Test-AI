@@ -17,7 +17,7 @@ function regionInfo(G) {
   const colors = new Int8Array(W * H).fill(-1);
   for (let yt = 0; yt < H; yt++) for (let x = 0; x < W; x++) { const k = A.indexOf(G.rows[yt][x]); colors[(H - 1 - yt) * W + x] = k >= 0 && k < pal.length ? k : -1; }
   const dag = RD.analyzeRegionDAG({ W, H, colors, palette: pal, openRows: 2, diagonal: true }, { locks: 'pure' });
-  const regions = dag.regions.map((r) => ({ id: r.id, size: r.size, layer: r.layer < 0 ? 0 : r.layer }));
+  const regions = dag.regions.map((r) => ({ id: r.id, size: r.size, layer: r.layer < 0 ? 0 : r.layer, color: r.color, adj: r.adj }));
   const layerAt = (x, yTop) => { const c = dag.comp[(H - 1 - yTop) * W + x]; return c >= 0 && regions[c] ? regions[c].layer : -1; };
   const sizeAt = (x, yTop) => { const c = dag.comp[(H - 1 - yTop) * W + x]; return c >= 0 && regions[c] ? regions[c].size : 0; };
   return { W, H, Lmax: dag.metrics.maxRegLayer || 0, regions, layerAt, sizeAt, comp: dag.comp, cellsTotal: dag.metrics.area };
@@ -171,9 +171,43 @@ function boxy(G, ext, info, opt) {
   }
   return { share: extAll ? bc / extAll : 0, cells: bc, n: nb, spots };
 }
+/** NỀN NHIỀU MÀU + MẢNG TO CẤT SÂU (GD 17/12). Màu VIỀN (tối, chạm ≥ 4 màu khác) không tính. Số đo trên các ô còn lại:
+ *   topShare   màu lớn nhất chiếm bao nhiêu % ô        (spam vài màu chính → cao)
+ *   nCols      số màu có ≥ 3 % ô                         (nhiều màu để tách mảng → cao)
+ *   patchTop   một màu chiếm bao nhiêu % SỐ MẢNG ≥ 3 ô   (số mảng mỗi màu không đều → cao)
+ *   dupLayer   % ô thuộc mảng có màu trùng với mảng khác CÙNG TẦNG mở khoá (hai mảng cùng màu mở một lúc → xe cùng màu tô cả hai → dễ)
+ *   bigL0      % ô của mảng to (≥ bigMin ô) mở ngay từ đầu (tầng 0)   ·  bigMean  tầng TB của mảng to / Lmax (1 = cuối cùng) */
+function colourSpread(G, info, o) {
+  o = o || {};
+  const I = info || regionInfo(G); const pal = (G.palette || G.colors || []).map((c) => String(c).toLowerCase());
+  const { hexToOklab } = require('./profile.cjs');
+  const R = I.regions; const area = R.reduce((s, r) => s + r.size, 0) || 1;
+  const touch = new Map(); const cellsOf = new Map();
+  for (const r of R) {
+    cellsOf.set(r.color, (cellsOf.get(r.color) || 0) + r.size);
+    const t = touch.get(r.color) || new Set(); for (const q of r.adj || []) if (R[q] && R[q].color !== r.color) t.add(R[q].color); touch.set(r.color, t);
+  }
+  const outline = new Set();
+  for (const [c, n] of cellsOf) { const L = hexToOklab(pal[c] || '#888888').L; if (L < 0.36 && (touch.get(c) || new Set()).size >= 4 && n <= 0.35 * area) outline.add(c); }
+  const keep = R.filter((r) => !outline.has(r.color));
+  const cells = keep.reduce((s, r) => s + r.size, 0) || 1;
+  const byCol = new Map(); for (const r of keep) byCol.set(r.color, (byCol.get(r.color) || 0) + r.size);
+  const topShare = Math.max(0, ...byCol.values()) / cells;
+  const nCols = [...byCol.values()].filter((n) => n >= 0.03 * cells).length;
+  const r3 = keep.filter((r) => r.size >= 3);
+  const pc = new Map(); for (const r of r3) pc.set(r.color, (pc.get(r.color) || 0) + 1);
+  const patchTop = r3.length ? Math.max(0, ...pc.values()) / r3.length : 0;
+  const key = new Map(); for (const r of r3) { const k = r.layer + ':' + r.color; key.set(k, (key.get(k) || 0) + 1); }
+  let dup = 0, r3cells = 0; for (const r of r3) { r3cells += r.size; if (key.get(r.layer + ':' + r.color) > 1) dup += r.size; }
+  const bigMin = o.bigMin || Math.max(30, Math.round(0.03 * area));
+  const big = keep.filter((r) => r.size >= bigMin); const bigCells = big.reduce((s, r) => s + r.size, 0);
+  const bigL0 = bigCells ? big.filter((r) => r.layer === 0).reduce((s, r) => s + r.size, 0) / bigCells : 0;
+  const bigMean = bigCells && I.Lmax ? big.reduce((s, r) => s + r.size * r.layer, 0) / bigCells / I.Lmax : 1;
+  return { outline: [...outline].map((c) => pal[c]), topShare, nCols, patchTop, dupLayer: r3cells ? dup / r3cells : 0, bigMin, nBig: big.length, bigCells: bigCells / cells, bigL0, bigMean, topColour: [...byCol.entries()].sort((a, b) => b[1] - a[1])[0] };
+}
 /** Số mảng ≥ 3 ô và số màu của một lưới (để lập "ngân sách chi tiết" khi chủ thể to). */
 function budgetBasis(G) {
   const I = regionInfo(G);
   return { R3: I.regions.filter((r) => r.size >= 3).length, K: new Set(G.rows.join('')).size, Lmax: I.Lmax };
 }
-module.exports = { regionInfo, fragSmall, route, chain, seam, edgeStrip, boxy, budgetBasis };
+module.exports = { regionInfo, fragSmall, route, chain, seam, edgeStrip, boxy, budgetBasis, colourSpread };

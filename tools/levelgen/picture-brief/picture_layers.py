@@ -21,6 +21,7 @@ Trong mã sửa (xem examples/modeB-template.py):
 import json
 import math
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -508,7 +509,7 @@ class Layered:
         cands = []
         for dark in ((darker0, not darker0) if level == 1 else (darker0,)):
             if C > 0.02:
-                pref = (-22 if 55 <= h < 150 else (14 if 150 <= h < 340 else -18)) if dark else max(-14, min(14, (95 - h + 180) % 360 - 180))
+                pref = (-22 if 55 <= h < 115 else (12 if 115 <= h < 340 else -18)) if dark else max(-14, min(14, (95 - h + 180) % 360 - 180))   # vàng→cam; lục chanh→lục thật (không olive)
             else:
                 pref = 0
             for step in (0.12, 0.15, 0.18, 0.21, 0.25, 0.29):
@@ -565,6 +566,389 @@ class Layered:
                 n += 1
         print('stamp: sao mảnh nền (%d,%d)-(%d,%d)%s → (%d,%d), %d ô ghi vào phần mở rộng' % (sx0, sy0, sx1, sy1, ' lật' if flip else '', dx, dy, n))
         return n
+
+    # ---- HOẠ TIẾT NỀN (nghiên cứu 1.000 tranh SandyJam, 16/12): tranh thương mại nâng số màu / mảng bằng hoạ tiết NỀN đều tay
+    # (tia, sọc chéo, chấm, lấp lánh) bằng các TÔNG của màu nền + màu có sẵn trong tranh, KHÔNG bằng khối hộp hay vật lạ.
+    def _subject_centre(self):
+        pts = [(x, y) for y in range(self.h) for x in range(self.w) if self.fg.get(x, y) != EMPTY]
+        if not pts:
+            return (self.w / 2.0, self.h / 2.0)
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
+
+    def _dist_subject(self):
+        """Khoảng cách Chebyshev từ mỗi ô tới ô chủ thể gần nhất (BFS 8 hướng)."""
+        INF = 10 ** 6
+        d = [[INF] * self.w for _ in range(self.h)]
+        dq = deque()
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.fg.get(x, y) != EMPTY:
+                    d[y][x] = 0
+                    dq.append((x, y))
+        while dq:
+            x, y = dq.popleft()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    a, b = x + dx, y + dy
+                    if (dx or dy) and 0 <= a < self.w and 0 <= b < self.h and d[b][a] > d[y][x] + 1:
+                        d[b][a] = d[y][x] + 1
+                        dq.append((a, b))
+        return d
+
+    def _visible(self, x, y):
+        v = self.fg.get(x, y)
+        return v if v != EMPTY else self.bg.get(x, y)
+
+    def _prune_pattern(self, cols, min_cell=5):
+        """Gộp mảng hoạ tiết < min_cell ô (4 hướng, chỉ ô nền nhìn thấy) vào màu láng giềng nhiều nhất trong `cols` — không để lại ô vụn."""
+        changed = 0
+        for _ in range(4):
+            seen, fix = set(), []
+            for y in range(self.h):
+                for x in range(self.w):
+                    if (x, y) in seen:
+                        continue
+                    c = self._visible(x, y)
+                    comp, st = [], [(x, y)]
+                    seen.add((x, y))
+                    while st:
+                        p = st.pop()
+                        comp.append(p)
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            q = (p[0] + dx, p[1] + dy)
+                            if 0 <= q[0] < self.w and 0 <= q[1] < self.h and q not in seen and self._visible(*q) == c:
+                                seen.add(q)
+                                st.append(q)
+                    if c in cols and len(comp) < min_cell and all(self.fg.get(*p) == EMPTY for p in comp):
+                        nb = Counter_()
+                        for p in comp:
+                            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                                q = (p[0] + dx, p[1] + dy)
+                                if 0 <= q[0] < self.w and 0 <= q[1] < self.h and q not in comp:
+                                    v = self._visible(*q)
+                                    if v in cols and v != c:
+                                        nb[v] += 1
+                        if nb:
+                            fix.append((comp, nb.most_common(1)[0][0]))
+            if not fix:
+                break
+            for comp, col in fix:
+                for p in comp:
+                    self.bg.set(p[0], p[1], col)
+                    changed += 1
+        return changed
+
+    def _comp_of(self, seeds, col):
+        """Thành phần liên thông (4 hướng) của các ô nền nhìn thấy màu `col` chứa ô trong `seeds`."""
+        seen, st = set(), [s for s in seeds if self.fg.get(*s) == EMPTY and self.bg.get(*s) == col]
+        seen.update(st)
+        while st:
+            x, y = st.pop()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if 0 <= q[0] < self.w and 0 <= q[1] < self.h and q not in seen and self.fg.get(*q) == EMPTY and self.bg.get(*q) == col:
+                    seen.add(q)
+                    st.append(q)
+        return seen
+
+    def pattern(self, kind, base, cols, where='all', pitch=7, width=5, n=8, seed=1, min_cell=5, cells=None):
+        """Phủ HOẠ TIẾT lên vùng nền phẳng màu `base` (chỉ ô nền nhìn thấy, không đụng chủ thể). `cols` = danh sách TÊN màu hoạ tiết (vd [L.tone(base), L.tone(base, 2)]).
+        kind: 'rays' = tia toả từ tâm chủ thể (n múi, biên lượn nhẹ; mảng TO, hợp nền hào quang / hoàng hôn), 'stripes' = sọc chéo bản rộng `width` ô (biên lượn),
+        'dots' = chấm dấu cộng 5 ô so le, bước `pitch` (hợp nền kẹo / dễ thương). Các múi / sọc xoay vòng base → cols[0] → cols[1]…
+        where='all' (cả nền mẫu + phần mở rộng, tự nhiên nhất) | 'ext' (chỉ phần mở rộng). Mảng hoạ tiết < min_cell ô được gộp lại. Trả số ô đổi màu.
+        KHÔNG có ô vuông / bàn cờ: bộ kiểm `boxy` chặn khối hộp."""
+        cols = [cols] if isinstance(cols, str) else list(cols)
+        for c in [base] + cols:
+            if c not in self.pal:
+                raise KeyError('màu %r chưa có trong bảng màu (L.tone / L.add_colours trước)' % c)
+        ext = self.ext_cells
+        ok = lambda x, y: self.fg.get(x, y) == EMPTY and self.bg.get(x, y) == base and (where == 'all' or (x, y) in ext) and (cells is None or (x, y) in cells)  # noqa: E731
+        cx, cy = self._subject_centre()
+        cycle = [base] + cols
+        mark = {}
+        if kind == 'gradient':
+            pts = [(x, y) for y in range(self.h) for x in range(self.w) if ok(x, y)]
+            if pts:
+                y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+                nb_ = len(cols) + 1
+                span = max(1.0, (y1 - y0 + 1) / float(nb_))
+                for x, y in pts:
+                    k = int(math.floor((y - y0 + 1.6 * _vnoise(seed, x / 6.0, y / 4.0)) / span))
+                    k = max(0, min(nb_ - 1, k))
+                    mark[(x, y)] = (cols[::-1] + [base])[k]
+        elif kind in ('rays', 'stripes'):
+            for y in range(self.h):
+                for x in range(self.w):
+                    if not ok(x, y):
+                        continue
+                    if kind == 'rays':
+                        ang = math.atan2(y - cy, x - cx) + 0.16 * _vnoise(seed, x / 9.0, y / 9.0)
+                        idx = int(math.floor((ang + math.pi) / (2 * math.pi) * n))
+                    else:
+                        idx = (x - y + int(round(1.3 * _vnoise(seed, x / 7.0, y / 7.0)))) // max(2, width)
+                    mark[(x, y)] = cycle[idx % len(cycle)]
+        elif kind == 'dots':
+            rng = random.Random(seed)
+            off = rng.randrange(pitch)
+            j = -1
+            while j * pitch < self.h + pitch:
+                j += 1
+                for i in range(-1, self.w // pitch + 2):
+                    px, py = i * pitch + (pitch // 2 if j % 2 else 0) + off % pitch, j * pitch + off % pitch
+                    blob = [(px, py), (px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1), (px - 1, py - 1), (px + 1, py - 1)]   # 7 ô: không thành mảng vụn ≤ 6 ô
+                    if all(0 <= a < self.w and 0 <= b < self.h and ok(a, b) for a, b in blob):
+                        c = cols[(i + j) % len(cols)]
+                        for a, b in blob:
+                            mark[(a, b)] = c
+        else:
+            raise ValueError("pattern(kind): 'rays' | 'stripes' | 'dots' | 'gradient'")
+        for (x, y), c in mark.items():
+            self.bg.set(x, y, c)
+        pr = self._prune_pattern(set(cycle), min_cell)
+        n_ch = sum(1 for (x, y), c in mark.items() if c != base)
+        print('pattern %s: nền %s → %s, %d ô đổi màu (gộp %d ô vụn)' % (kind, base, '/'.join(cols), n_ch, pr))
+        return n_ch
+
+    def sparkles(self, col, n=6, arm=2, seed=1, where='all', avoid=2, gap=8):
+        """Rải `n` ngôi sao lấp lánh dấu cộng (tâm + 4 nhánh dài `arm` ô = 1 + 4·arm ô) bằng MỘT màu `col` (nên là màu đã có trong tranh: trắng, vàng nhạt…) lên nền
+        phẳng: cách chủ thể ≥ avoid ô, cách nhau ≥ gap ô, mọi ô sao nằm trên cùng một màu nền. Vị trí do `seed`. Trả số sao đặt được."""
+        if col not in self.pal:
+            raise KeyError('màu %r chưa có trong bảng màu' % col)
+        ext = self.ext_cells
+        dist = self._dist_subject()
+        cells_of = lambda x, y: [(x, y)] + [(x + s * k * dx, y + s * k * dy) for k in range(1, arm + 1) for dx, dy in ((1, 0), (0, 1)) for s in (1, -1)]  # noqa: E731
+        cand = []
+        for y in range(self.h):
+            for x in range(self.w):
+                cs = cells_of(x, y)
+                if not all(0 <= a < self.w and 0 <= b < self.h and self.fg.get(a, b) == EMPTY and dist[b][a] > avoid for a, b in cs):
+                    continue
+                if where != 'all' and not all((a, b) in ext for a, b in cs):
+                    continue
+                if len({self.bg.get(a, b) for a, b in cs}) != 1:
+                    continue
+                cand.append((x, y))
+        random.Random(seed).shuffle(cand)
+        placed = []
+        for x, y in cand:
+            if len(placed) >= n:
+                break
+            if all(max(abs(x - a), abs(y - b)) >= gap for a, b in placed):
+                placed.append((x, y))
+        for x, y in placed:
+            for a, b in cells_of(x, y):
+                self.bg.set(a, b, col)
+        print('sparkles: %d/%d sao %s (arm=%d, cách chủ thể ≥ %d ô, cách nhau ≥ %d ô)' % (len(placed), n, col, arm, avoid + 1, gap))
+        return len(placed)
+
+    def enrich_bg(self, tier='hard', style='auto', seed=1, sparkle=True, k_target=None):
+        """Nâng số màu / số mảng của tranh bằng HOẠ TIẾT NỀN theo công thức của tranh thương mại (không đụng chủ thể):
+        • nền PHẲNG lớn (một màu chiếm ≥ 45 % ô nền, mảng lớn nhất ≥ 12 % khung — hợp tranh vật thể giữa nền một màu): tia / sọc / chấm bằng các tông của chính màu nền
+          (L.tone) + vài ngôi sao lấp lánh màu sáng có sẵn trong tranh. style: dots | rays | stripes (auto: xoay theo seed).
+        • nền CẢNH nhiều lớp (trời / biển / núi): KHÔNG rải hoạ tiết (nhìn như dán) mà chuyển tông dần (gradient lượn) trong mảng nền lớn nhất chạm mép trên.
+        Trả dict mô tả, hoặc None nếu không có mảng nền đủ rộng."""
+        K0 = len({self._visible(x, y) for y in range(self.h) for x in range(self.w)})
+        kt = k_target or {'easy': 4, 'normal': 7, 'hard': 9, 'super': 10}.get(tier, 9)
+        A = float(self.w * self.h)
+        if K0 >= kt:
+            print('enrich_bg: tranh đã có %d màu ≥ %d (mục tiêu của bậc) → không cần thêm hoạ tiết nền' % (K0, kt))
+            return None
+        cnt = Counter_(self.bg.get(x, y) for y in range(self.h) for x in range(self.w) if self.fg.get(x, y) == EMPTY)
+        if not cnt:
+            return None
+        tot = float(sum(cnt.values()))
+        base, nb = cnt.most_common(1)[0]
+        comp = self._comp_of([(x, y) for y in range(self.h) for x in range(self.w)], base)
+        nbg = sum(1 for c, n in cnt.items() if n >= 0.03 * A)          # số màu nền đáng kể: nền PHẲNG ≤ 2 màu; nhiều lớp (trời + mây + đất…) là CẢNH
+        flat = nb / tot >= 0.45 and len(comp) >= 0.12 * A and nbg <= 2
+        cells = None
+        if not flat:   # cảnh: mảng nền lớn nhất chạm mép trên
+            best = None
+            seen = set()
+            for x in range(self.w):
+                if (x, 0) in seen or self.fg.get(x, 0) != EMPTY:
+                    continue
+                c = self._comp_of([(x, 0)], self.bg.get(x, 0))
+                seen |= c
+                if best is None or len(c) > len(best[0]):
+                    best = (c, self.bg.get(x, 0))
+            if not best or len(best[0]) < 0.08 * A:
+                print('enrich_bg: không có mảng nền đủ rộng (phẳng %.0f %%, mảng trên cùng %d ô) → bỏ qua' % (100 * nb / tot, len(best[0]) if best else 0))
+                return None
+            cells, base = best
+        need = max(1, min(4 if flat else 3, kt - K0))
+        cols, src = [], base
+        for _ in range(need):
+            t = self.tone(src, 1)
+            if not t or t in cols:
+                break
+            cols.append(t)
+            src = t
+        if not cols:
+            print('enrich_bg: không tìm được tông hợp lệ của %s' % base)
+            return None
+        if flat:
+            style = style if style != 'auto' else ['dots', 'rays', 'stripes'][seed % 3]
+        else:
+            style = 'gradient'
+        n_pat = self.pattern(style, base, cols, seed=seed, cells=cells)
+        out = {'base': base, 'style': style, 'tones': cols, 'cells': n_pat, 'flat': flat}
+        if sparkle and flat:
+            used = {self._visible(x, y) for y in range(self.h) for x in range(self.w)}
+            light = sorted((c for c in used if c != base and c not in cols and c != EMPTY), key=lambda c: -hex_to_oklab(self.pal[c])[0])
+            if light:
+                out['sparkles'] = self.sparkles(light[0], n=max(3, int(nb / 110)), seed=seed)
+                out['sparkle_col'] = light[0]
+        # màu tông dùng < 10 ô là nhiễu (luật minColourCells ≥ 8 ô): trả về tông liền trước (hoặc màu nền) rồi bỏ khỏi bảng màu
+        cnt2 = Counter_(self._visible(x, y) for y in range(self.h) for x in range(self.w))
+        chain = [base] + cols
+        for i in range(len(cols), 0, -1):
+            c = chain[i]
+            if cnt2.get(c, 0) < 10:
+                for y in range(self.h):
+                    for x in range(self.w):
+                        if self.fg.get(x, y) == EMPTY and self.bg.get(x, y) == c:
+                            self.bg.set(x, y, chain[i - 1])
+                out['tones'] = [t for t in out['tones'] if t != c]
+        print('enrich_bg: %s trên %s (+%d màu tông)' % (style, base, len(out['tones'])))
+        return out
+
+    def balance_bg(self, tier='hard', seed=1, max_share=0.22, passes=4, min_size=3, dup_w=3.0, only_bg=True):
+        """NỀN NHIỀU MÀU, KHÔNG SPAM VÀI MÀU CHÍNH (GD 17/12). ĐỔI MÀU các mảng NỀN (không đụng chủ thể, không đụng màu viền) mà KHÔNG đổi cấu trúc mảng / tầng mở khoá:
+        mỗi mảng nền chọn màu SAO CHO (1) khác màu mọi mảng kề 8 hướng (không bị dính thành một mảng), (2) ít trùng với mảng CÙNG TẦNG mở khoá (hai mảng cùng màu mở cùng lúc
+        → xe cùng màu tô cả hai → dễ), (3) không màu nào quá max_share số ô (không spam), (4) màu ít dùng được ưu tiên; đổi ít nhất có thể (giữ độ sáng / sắc gần màu cũ).
+        Màu lấy từ bảng màu SẴN CÓ của tranh (không thêm màu mới → luật màu giữ nguyên). Trả dict số đo trước / sau."""
+        import random
+        rnd = random.Random(seed)
+        w, h = self.w, self.h
+        cur = [[(self.fg.get(x, y) if self.fg.get(x, y) != EMPTY else self.bg.get(x, y)) for x in range(w)] for y in range(h)]
+        isfg = [[self.fg.get(x, y) != EMPTY for x in range(w)] for y in range(h)]
+        comp = [[-1] * w for _ in range(h)]
+        regs = []
+        for y0 in range(h):
+            for x0 in range(w):
+                if comp[y0][x0] >= 0:
+                    continue
+                col = cur[y0][x0]
+                cells, dq = [], deque([(x0, y0)])
+                comp[y0][x0] = len(regs)
+                while dq:
+                    x, y = dq.popleft()
+                    cells.append((x, y))
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            a, b = x + dx, y + dy
+                            if 0 <= a < w and 0 <= b < h and comp[b][a] < 0 and cur[b][a] == col:
+                                comp[b][a] = len(regs)
+                                dq.append((a, b))
+                regs.append({'col': col, 'orig': col, 'cells': cells, 'fg': any(isfg[y][x] for x, y in cells)})
+        n = len(regs)
+        adj8 = [set() for _ in range(n)]
+        adj4 = [set() for _ in range(n)]
+        for y in range(h):
+            for x in range(w):
+                p = comp[y][x]
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        a, b = x + dx, y + dy
+                        if (dx or dy) and 0 <= a < w and 0 <= b < h and comp[b][a] != p:
+                            adj8[p].add(comp[b][a])
+                            if not (dx and dy):
+                                adj4[p].add(comp[b][a])
+        # tầng mở khoá: BFS 4 hướng từ các mảng chạm 2 hàng đáy (cùng định nghĩa với bộ kiểm)
+        layer = [-1] * n
+        dq = deque()
+        for i, r in enumerate(regs):
+            if any(y >= h - 2 for _, y in r['cells']):
+                layer[i] = 0
+                dq.append(i)
+        while dq:
+            i = dq.popleft()
+            for j in adj4[i]:
+                if layer[j] < 0:
+                    layer[j] = layer[i] + 1
+                    dq.append(j)
+        lum = {nm: hex_to_oklab(self.pal[nm])[0] for nm in self.pal if nm != EMPTY}
+        hue = {}
+        for nm in lum:
+            _, a_, b_ = hex_to_oklab(self.pal[nm])
+            hue[nm] = (math.degrees(math.atan2(b_, a_)) % 360) if math.hypot(a_, b_) > 0.03 else None
+        touch = {}
+        tot_cells = {}
+        for i, r in enumerate(regs):
+            tot_cells[r['col']] = tot_cells.get(r['col'], 0) + len(r['cells'])
+            touch.setdefault(r['col'], set()).update(regs[j]['col'] for j in adj8[i] if regs[j]['col'] != r['col'])
+        area = float(w * h)
+        outline = {c for c, nc in tot_cells.items() if lum[c] < 0.36 and len(touch.get(c, ())) >= 4 and nc <= 0.35 * area}
+        pool = [c for c in lum if c not in outline and lum[c] >= 0.30 and tot_cells.get(c, 0) > 0]
+        free = [i for i, r in enumerate(regs) if len(r['cells']) >= min_size and r['col'] not in outline and not (only_bg and r['fg'])]
+        keepc = {}
+        cells_of = {}
+        lc = {}
+        for i, r in enumerate(regs):
+            if r['col'] in outline:
+                continue
+            cells_of[r['col']] = cells_of.get(r['col'], 0) + len(r['cells'])
+            if len(r['cells']) >= 3:
+                k = (layer[i], r['col'])
+                lc[k] = lc.get(k, 0) + 1
+        tot = float(sum(cells_of.values())) or 1.0
+
+        def stats():
+            top = max(cells_of.values()) / tot if cells_of else 0
+            r3 = [(i, r) for i, r in enumerate(regs) if len(r['cells']) >= 3 and r['col'] not in outline]
+            dup = sum(len(r['cells']) for i, r in r3 if lc.get((layer[i], r['col']), 0) > 1)
+            allc = sum(len(r['cells']) for i, r in r3) or 1
+            return {'top': round(top, 3), 'dup': round(dup / allc, 3), 'ncols': sum(1 for v in cells_of.values() if v >= 0.03 * tot)}
+        before = stats()
+        changed = 0
+        for _ in range(passes):
+            moved = 0
+            order = sorted(free, key=lambda i: (layer[i], rnd.random()))
+            for i in order:
+                r = regs[i]
+                sz = len(r['cells'])
+                lay = layer[i]
+                old = r['col']
+                cells_of[old] -= sz
+                if sz >= 3:
+                    lc[(lay, old)] -= 1
+                forbid = {regs[j]['col'] for j in adj8[i]}
+                best, bc = old, None
+                for c in pool:
+                    if c in forbid and c != old:
+                        continue
+                    if c == old and c in forbid:
+                        continue
+                    share = (cells_of.get(c, 0) + sz) / tot
+                    cost = dup_w * lc.get((lay, c), 0) + 25.0 * max(0.0, share - max_share) + 4.0 * share
+                    if c != old:
+                        orig = r['orig']
+                        cost += 0.6 + 1.5 * abs(lum[c] - lum[orig])
+                        if hue[c] is not None and hue[orig] is not None:
+                            dh = abs((hue[c] - hue[orig] + 180) % 360 - 180)
+                            cost += 0.5 * dh / 180.0
+                    cost += rnd.random() * 0.01
+                    if bc is None or cost < bc:
+                        best, bc = c, cost
+                if best != old:
+                    moved += 1
+                    changed += 1
+                r['col'] = best
+                cells_of[best] = cells_of.get(best, 0) + sz
+                if sz >= 3:
+                    lc[(lay, best)] = lc.get((lay, best), 0) + 1
+            if not moved:
+                break
+        for r in regs:
+            if r['col'] != r['orig']:
+                for x, y in r['cells']:
+                    self.bg.set(x, y, r['col'])
+        after = stats()
+        print('balance_bg: đổi màu %d mảng nền (màu lớn nhất %.0f %% → %.0f %%, ô thuộc mảng trùng màu cùng tầng %.0f %% → %.0f %%, %d → %d màu ≥ 3 %%)' % (
+            sum(1 for r in regs if r['col'] != r['orig']), 100 * before['top'], 100 * after['top'], 100 * before['dup'], 100 * after['dup'], before['ncols'], after['ncols']))
+        return {'before': before, 'after': after, 'changed': sum(1 for r in regs if r['col'] != r['orig'])}
 
     def _clean_ext(self, ext, min_size=4):
         """Gộp mảng vụn (< min_size ô, 8 hướng) nằm hoàn toàn trong phần mới vào màu láng giềng nhiều nhất."""

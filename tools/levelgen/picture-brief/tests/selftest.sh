@@ -216,14 +216,14 @@ r = json.load(open(sys.argv[1] + '/badkey/result.json'))
 assert int(sys.argv[2]) == 1 and len(r['rounds']) == 1 and '401' in (r.get('error') or ''), (r['rounds'], r.get('error'))
 PY
 : > "$ad/mock.log"
-PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --ref examples/modeB-ref/umbrella/umbrella-smooth.png --tier hard --out "$ad/refonly" --rounds 1 >/dev/null 2>&1
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --seed none --ref examples/modeB-ref/umbrella/umbrella-smooth.png --tier hard --out "$ad/refonly" --rounds 1 >/dev/null 2>&1
 python3 - "$ad" <<'PY' && ok "picture_gen api: chỉ có ảnh mẫu → gửi ảnh + nhiệm vụ SỬA tranh mẫu (chế độ B)" || bad "picture_gen api (chỉ ảnh mẫu)"
 import json, sys
 c0 = json.loads(open(sys.argv[1] + '/mock.log').readline())
 assert c0['hasImage'] and 'chỉ có tranh mẫu' in c0['prompt'] and 'CHẾ ĐỘ B' in c0['prompt'], c0['prompt'][:400]
 PY
 : > "$ad/mock.log"
-PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --ref examples/modeB-ref/umbrella/umbrella-smooth.png --prompt "đổi nền thành biển đêm" --tier super --out "$ad/both" --rounds 1 >/dev/null 2>&1
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --seed none --ref examples/modeB-ref/umbrella/umbrella-smooth.png --prompt "đổi nền thành biển đêm" --tier super --out "$ad/both" --rounds 1 >/dev/null 2>&1
 python3 - "$ad" <<'PY' && ok "picture_gen api: có cả prompt + ảnh mẫu → lời nhắc cho phép sửa / vẽ thêm / vẽ mới theo phong cách" || bad "picture_gen api (cả hai)"
 import json, sys
 c0 = json.loads(open(sys.argv[1] + '/mock.log').readline())
@@ -266,7 +266,7 @@ a = json.load(open(fd + '/cf/rounds/r1.before-colorfix.grid.json')); b = json.lo
 assert a['rows'] == b['rows'] and a['palette'] != b['palette']
 PY
 : > "$fd/mock.log"
-PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --ref examples/modeB-ref/deer/ref.png --tier hard --out "$fd/fid" --rounds 1 >/dev/null 2>&1; rc=$?
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --seed none --ref examples/modeB-ref/deer/ref.png --tier hard --out "$fd/fid" --rounds 1 >/dev/null 2>&1; rc=$?
 python3 - "$fd" "$rc" <<'PY' && ok "picture_gen: ảnh mẫu pixel-art → prepare sẵn, lời nhắc BẢO TOÀN CHỦ THỂ, bản cuối phá chủ thể → KHÔNG ĐẠT (giữ chủ thể)" || bad "picture_gen: giữ chủ thể"
 import json, sys
 fd, rc = sys.argv[1], int(sys.argv[2])
@@ -374,7 +374,7 @@ PY
 ok_sz=1; sd=$(mktemp -d)
 python3 -I -c "import sys; sys.path.insert(0,'.'); from picture_kit import Canvas; Canvas.load('tests/fixtures/extend-eye/subject-ref.grid.json').save('ref', '$sd')"
 for mode in "--keep-size" "--size 40x44" ""; do
-  rm -rf "$sd/o"; PICTURE_GEN_API_KEY=x PICTURE_GEN_BASE_URL=http://127.0.0.1:9 node picture_gen.cjs --backend api --ref "$sd/ref.png" --tier hard $mode --rounds 1 --out "$sd/o" >/dev/null 2>&1
+  rm -rf "$sd/o"; PICTURE_GEN_API_KEY=x PICTURE_GEN_BASE_URL=http://127.0.0.1:9 node picture_gen.cjs --backend api --seed none --ref "$sd/ref.png" --tier hard $mode --rounds 1 --out "$sd/o" >/dev/null 2>&1
   t="$sd/o/rounds/r1.task.md"; [ -f "$t" ] || { ok_sz=0; continue; }
   case "$mode" in
     "--keep-size") grep -q "GIỮ NGUYÊN KÍCH THƯỚC MẪU 32×32" "$t" && ! grep -q "outpaint_auto(TIER" "$t" || ok_sz=0;;
@@ -519,6 +519,145 @@ assert o['dsg']['route']['subjMean'] > o['flat']['route']['subjMean'], o
 assert o['dsg']['frag'][1] < o['dsg']['frag'][0], o['dsg']['frag']     # bỏ qua mảng chủ thể → số ô vụn giảm
 assert 'fragSmall' in o['dsg']['ids'], o['dsg']['ids']
 PY
+python3 - <<'PY' && ok "hoạ tiết nền (L.pattern / L.sparkles / L.enrich_bg): nền phẳng → tông + lấp lánh, không đụng chủ thể; cảnh nhiều lớp → gradient; không đủ nền → bỏ qua" || bad "hoạ tiết nền"
+import io, contextlib, json, os, sys, tempfile
+sys.path.insert(0, '.')
+from picture_kit import Canvas
+from picture_layers import Layered, EMPTY
+W = H = 32
+def flat_pic():
+    c = Canvas(W, H, {'bg': '#b8f06a', 'box': '#f6a043', 'box2': '#c4622d', 'ink': '#2f2a3a', 'pink': '#f48fb1', 'white': '#ffffff'}, fill='bg')
+    c.rect(6, 16, 25, 29, 'box'); c.rect(18, 16, 25, 29, 'box2'); c.rect(11, 8, 20, 15, 'ink'); c.rect(12, 11, 13, 12, 'white'); c.rect(18, 11, 19, 12, 'pink')
+    d = tempfile.mkdtemp(); c.save('f', d)
+    g = json.load(open(os.path.join(d, 'f.grid.json')))
+    names = g.get('colorNames')
+    if not names:
+        names = ['c%d' % i for i in range(len(g['palette']))]; g['colorNames'] = names
+    inv = {ch: n for ch, n in zip('abcdefghijklmnopqrstuvwxyz', names)}
+    bgn = max(set(''.join(g['rows'])), key=''.join(g['rows']).count)
+    mask = [[ch != bgn for ch in row] for row in g['rows']]
+    return g, mask
+g, mask = flat_pic()
+K0 = len(set(''.join(g['rows'])))
+sub0 = {(x, y): g['rows'][y][x] for y in range(H) for x in range(W) if mask[y][x]}
+for style in ('rays', 'stripes', 'dots'):
+    L = Layered(g, mask, 'p')
+    with contextlib.redirect_stdout(io.StringIO()):
+        r = L.enrich_bg('hard', style=style, seed=1)
+    assert r and r['flat'] and r['style'] == style and len(r['tones']) >= 2, (style, r)
+    cp = L.compose(); G2 = json.load(open(cp.save('o', tempfile.mkdtemp()) or '/dev/null')) if False else None
+    d2 = tempfile.mkdtemp(); cp.save('o', d2); G2 = json.load(open(os.path.join(d2, 'o.grid.json')))
+    K1 = len(set(''.join(G2['rows'])))
+    assert K1 >= K0 + 2 and K1 >= 8, (style, K0, K1)
+    # chủ thể giữ nguyên TỪNG Ô (so theo hex)
+    hx0 = {k: g['palette'][__import__('picture_kit').ALPHA.index(v)] for k, v in sub0.items()}
+    for (x, y), hx in hx0.items():
+        ch = G2['rows'][y][x]
+        assert G2['palette'][__import__('picture_kit').ALPHA.index(ch)] == hx, (style, x, y)
+# nền phẳng nhưng tranh đã đủ màu → bỏ qua
+L = Layered(g, mask, 'p')
+with contextlib.redirect_stdout(io.StringIO()):
+    assert L.enrich_bg('hard', k_target=K0) is None
+# CẢNH nhiều lớp: gradient, không hoạ tiết rải
+cs = Canvas(W, H, {'sky': '#4aa3e8', 'cloud': '#f4f8ff', 'sea': '#1d5fa8', 'sand': '#f0d48a', 'rock': '#6a4a3a'}, fill='sky')
+cs.rect(0, 10, W - 1, 17, 'cloud'); cs.rect(0, 18, W - 1, 24, 'sea'); cs.rect(0, 25, W - 1, H - 1, 'sand'); cs.rect(12, 21, 20, 26, 'rock')
+d = tempfile.mkdtemp(); cs.save('s', d); gs = json.load(open(os.path.join(d, 's.grid.json')))
+if not gs.get('colorNames'): gs['colorNames'] = ['c%d' % i for i in range(len(gs['palette']))]
+ms = [[False] * W for _ in range(H)]
+for y in range(21, 27):
+    for x in range(12, 21): ms[y][x] = True
+L = Layered(gs, ms, 's')
+with contextlib.redirect_stdout(io.StringIO()):
+    r = L.enrich_bg('hard', seed=0)
+assert r is None or (r['style'] == 'gradient' and not r['flat']), r
+# sao lấp lánh chỉ trên nền phẳng, cách chủ thể ≥ avoid
+L = Layered(g, mask, 'p')
+with contextlib.redirect_stdout(io.StringIO()):
+    n = L.sparkles('white', n=4, seed=2, avoid=2, gap=8)
+assert 1 <= n <= 4
+PY
+python3 - <<'PY' && ok "picture_simplify: gộp ô vụn nhiễu, GIỮ cặp mắt (song sinh đối xứng, được bao kín) và tương phản cao; trần ô đổi; không làm mất màu dưới sàn" || bad "picture_simplify"
+import json, os, sys, tempfile
+sys.path.insert(0, '.')
+import picture_simplify as S
+W = H = 24
+pal = ['#f2c35b', '#8a5a2b', '#2a2233', '#ffffff', '#d96a6a']   # nền vàng, thân nâu, mắt tối, trắng, hồng
+g = [[0] * W for _ in range(H)]
+for y in range(6, 20):
+    for x in range(5, 19): g[y][x] = 1
+g[10][8] = 2; g[10][15] = 2                     # cặp mắt 1 ô, đối xứng qua trục dọc (x ↔ 23 − x)
+for (x, y) in ((3, 2), (20, 5), (2, 21), (21, 18), (12, 23), (6, 8), (12, 15)):
+    g[y][x] = 4                                  # nhiễu 1 ô
+gg = [r[:] for r in g]
+st = S.simplify(gg, pal, small=3, small_share=0.0, mid=6, mid_share=1.0, max_change=0.06)   # mọi điểm lẻ KHÔNG phải mắt / mũi / miệng đều bị gộp
+assert gg[10][8] == 2 and gg[10][15] == 2, 'phải giữ cặp mắt (tương phản cao + song sinh đối xứng)'
+assert sum(1 for r in gg for v in r if v == 4) <= 1, 'nhiễu 1 ô phải được gộp (chỉ còn điểm lẻ trên trục giữa mắt = miệng / mũi)'
+assert st['merged'] >= 5 and st['cells'] / float(W * H) <= 0.06 and st['features'] >= 2, st
+# --no-features: cũng gộp được mắt
+gq = [r[:] for r in g]
+S.simplify(gq, pal, small=3, small_share=0.0, mid=6, mid_share=1.0, max_change=0.06, keep_features=False)
+assert gq[10][8] != 2, 'keep_features=False phải gộp được điểm lẻ mắt'
+# sàn số màu: không để một màu duy nhất biến mất khi đã chạm sàn
+gg2 = [r[:] for r in g]
+S.simplify(gg2, pal, small=3, small_share=0.0, mid=6, mid_share=0.0, max_change=0.06, min_colours=4)
+assert len({v for r in gg2 for v in r}) >= 4, 'sàn số màu bị phá'
+PY
+python3 - <<'PY' && ok "L.balance_bg: nền nhiều màu hơn / ít trùng màu cùng tầng, KHÔNG đổi cấu trúc mảng, không đụng chủ thể, không thêm màu" || bad "balance_bg"
+import io, contextlib, json, os, sys, tempfile
+sys.path.insert(0, '.')
+from picture_kit import Canvas
+from picture_layers import Layered, EMPTY, load_grid, segment, regions
+W = H = 32
+c = Canvas(W, H, {'bg': '#b8f06a', 'box': '#f6a043', 'box2': '#c4622d', 'ink': '#2f2a3a', 'pink': '#f48fb1', 'white': '#ffffff'}, fill='bg')
+c.rect(6, 16, 25, 29, 'box'); c.rect(18, 16, 25, 29, 'box2'); c.rect(11, 8, 20, 15, 'ink'); c.rect(12, 11, 13, 12, 'white'); c.rect(18, 11, 19, 12, 'pink')
+d = tempfile.mkdtemp(); c.save('f', d)
+g = load_grid(os.path.join(d, 'f.grid.json'))
+L = Layered(g, segment(g), 'f')
+with contextlib.redirect_stdout(io.StringIO()):
+    L.enrich_bg('hard', style='stripes', seed=1)
+def snap():
+    return [[(L.fg.get(x, y) if L.fg.get(x, y) != EMPTY else L.bg.get(x, y)) for x in range(W)] for y in range(H)]
+def struct(s):
+    # cấu trúc mảng: tập các ô của từng mảng (không phụ thuộc màu)
+    seen, out = {}, []
+    for y in range(H):
+        for x in range(W):
+            if (x, y) in seen: continue
+            col, st, comp = s[y][x], [(x, y)], []
+            seen[(x, y)] = 1
+            while st:
+                a, b = st.pop(); comp.append((a, b))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        p, q = a + dx, b + dy
+                        if 0 <= p < W and 0 <= q < H and (p, q) not in seen and s[q][p] == col:
+                            seen[(p, q)] = 1; st.append((p, q))
+            out.append(frozenset(comp))
+    return set(out)
+before = snap(); fg_before = {(x, y): L.fg.get(x, y) for y in range(H) for x in range(W) if L.fg.get(x, y) != EMPTY}
+cols_before = {v for r in before for v in r}
+with contextlib.redirect_stdout(io.StringIO()):
+    res = L.balance_bg('hard', seed=1)
+after = snap()
+assert struct(before) == struct(after), 'cấu trúc mảng (hình / tầng mở khoá) bị đổi: có mảng bị dính vào mảng kề cùng màu'
+assert {(x, y): L.fg.get(x, y) for y in range(H) for x in range(W) if L.fg.get(x, y) != EMPTY} == fg_before, 'chủ thể bị đụng'
+assert {v for r in after for v in r} <= cols_before, 'balance_bg không được thêm màu mới'
+assert res['after']['dup'] <= res['before']['dup'] and res['after']['top'] <= max(res['before']['top'], 0.22) + 1e-9 and res['after']['ncols'] >= res['before']['ncols'], res
+PY
+# bản khởi tạo tất định (picture_gen --seed-dry): dựng draw.py + final.grid.json từ tranh mẫu pixel-art mà không gọi agent
+sd=$(mktemp -d)
+PICTURE_GEN_API_KEY=test-key node picture_gen.cjs --backend api --ref examples/modeB-ref/deer/ref.png --tier hard --out "$sd/s" --seed-dry >/dev/null 2>&1
+python3 - "$sd" <<'PY' && ok "picture_gen --seed-dry: dựng bản khởi tạo tất định (draw.py + final.grid.json + kiểm), không gọi agent" || bad "picture_gen --seed-dry"
+import json, os, sys
+d = os.path.join(sys.argv[1], 's')
+r = json.load(open(os.path.join(d, 'result.json')))
+assert r.get('seed') and not r['seed'].get('failed'), r.get('seed')
+assert r['seed']['tries'] and r['seed']['sec'] < 120, r['seed']
+assert os.path.exists(os.path.join(d, 'draw.py')) and 'outpaint_auto' in open(os.path.join(d, 'draw.py')).read()
+assert os.path.exists(os.path.join(d, 'final.grid.json')) and os.path.exists(os.path.join(d, 'final.png'))
+assert r['rounds'] == [] and r['tokens']['output'] == 0, 'seed-dry không được gọi agent'
+PY
+rm -rf "$sd"
 # mọi ví dụ chế độ B (trừ khung trống) chạy từ bộ công cụ và phải ĐẠT; thêm các ví dụ nội bộ (private/) nếu thư mục đó có mặt
 for f in examples/modeB-*.py ../../../private/picture-brief-paint-examples/modeB-*.py; do
   [ -f "$f" ] || continue
