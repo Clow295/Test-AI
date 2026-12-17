@@ -3,9 +3,9 @@
 Đọc cùng: `RULES_GEN_TRANH.md` (mọi rule GD + ai thực thi), `README.md` (công cụ), memory `feedback-picture-gen-rules`, `crystalfill-picture-brief-pack`. WorkAI: GBR2-856 (In Progress).
 
 ## Trạng thái
-- **Đã commit (chưa push):** repo crystalfill `9e00e01` (picture-brief: bản khởi tạo `--seed`, nhiều phương án, balance_bg, picture_simplify, cảnh báo colourSpread / sameLayerDup / bigDeep); repo game `afa7fdb` (Studio nhiều phương án + bộ picture-brief đã sync).
-- **CHƯA commit / CHƯA sync (repo crystalfill, `tools/levelgen/picture-brief/`):** `picture_gen.cjs`, `picture_layers.py` (deepen_bg, game_colours, outpaint `subj_cap`/`big`, spread khung, tông cap), `picture-spec.json` (bigFrame, maxSquare, ngưỡng 17/12), `BRIEF*.md`/template, `README.md`, `tests/selftest.sh` (57 PASS), file mới `RULES_GEN_TRANH.md`, `game-palette.json`, `picture_compare.py`, `NOTE_SUA_GEN_TRANH.md`.
-- **CHƯA commit (repo game `tools/studio/`):** `lib/picture-batch.mjs` + `public/tab-picture-batch.js` (ghi chú khung chữ nhật trên thẻ + khi thêm vào kho ảnh); tab 🗺 Gán màn: `server.mjs` (+ `GET /api/pictures/:n/color-near`, `POST …/color-near/fix`), `public/tab-levels.js` (khối "Màu gần nhau" + 💡 Gợi ý + ✔ Áp dụng), `lib/color-near.mjs`, `test/color-near.test.mjs` (3 test PASS). Muốn sync bộ pack sang game: `bash sync-to-game.sh`. Studio 8130 chưa restart (cần restart để thấy tính năng mới). Không stage `tools/studio/args` và ~200 file khác.
+- **Đã commit, đã sync pack sang repo game, CHƯA push (17/12):** repo crystalfill `9e00e01` + `adc224e` (picture-brief: --seed, balance / deepen, khung vuông ≤ 42×42, palette game, đổi màu chủ thể có so sánh, gen thật làm trọng tài, RULES / NOTE); repo game `afa7fdb` + `9a7cb21` (Studio nhiều phương án, ghi chú khung chữ nhật, tab 🗺 Gán màn: kiểm + gợi ý + áp dụng sửa màu gần nhau `lib/color-near.mjs`, `test/color-near.test.mjs`).
+- Studio 8130 CHƯA restart (cần restart mới thấy tính năng mới). Repo game còn file của luồng khác chưa đụng: `tools/studio/public/tab-images.js`, `tools/studio/args`.
+- Chạy lại kiểm thử: `bash tests/selftest.sh` (57 PASS) + `node --test tools/studio/test/color-near.test.mjs` (3 PASS) + `node --test tools/studio/test/picture-batch.test.mjs`.
 
 ## Kết quả đo gần nhất (tranh GD 980 / 979 / 978 / 974, mức Khó)
 - Chạy thật `--verify-gen`: cả 4 qua cổng gen (D★ 0,85–0,94; 318–371 s); 980 + 974 chỉ bản khởi tạo (0 token); 979 tự chuyển khung chữ nhật 38×46 (ghi chú); 978 qua 2 vòng agent. 16 tranh seed-only: 7 ĐẠT / 6 CHẤP NHẬN / 3 KHÔNG ĐẠT.
