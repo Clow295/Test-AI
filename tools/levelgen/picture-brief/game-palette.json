@@ -1,0 +1,34 @@
+{
+ "_nguon": "GD 17/12: palette 26 màu của game (ảnh palette.png); được dùng THÊM làm nguồn màu tông / màu dải khi bảng màu tranh không đủ; mỗi màu thêm phải qua luật màu + không chìm vào màu kề. Chỉ số 25 (gần đen) KHÔNG dùng: #1f1f1f là màu tường.",
+ "colors": [
+  "#dd355d",
+  "#b1304e",
+  "#7b4017",
+  "#ab6c45",
+  "#ec7717",
+  "#ffb600",
+  "#a1d51d",
+  "#10bf22",
+  "#058228",
+  "#3accac",
+  "#1dcaed",
+  "#2c83f1",
+  "#2836ce",
+  "#6b1ec3",
+  "#a134e2",
+  "#fc80f0",
+  "#e437a1",
+  "#badbf2",
+  "#768ba4",
+  "#384f76",
+  "#ffcba7",
+  "#f3ecc4",
+  "#b067f1",
+  "#f8acc2",
+  "#ff5219",
+  "#1a1a1a"
+ ],
+ "exclude": [
+  25
+ ]
+}

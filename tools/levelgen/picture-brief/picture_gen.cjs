@@ -91,6 +91,7 @@ const CFG = {
   //   only: đạt / chấp nhận là dừng, không gọi agent · none: bỏ bước này (agent làm từ đầu như trước)
   seed: arg('seed', 'auto'),
   seedDry: has('seed-dry'),
+  deepen: !has('no-deepen'),                  // bản khởi tạo: chèn dải ngăn cách vào mảng nền to để cất sâu (L.deepen_bg)
   balance: !has('no-balance'),                // bản khởi tạo: đổi màu mảng nền cho nhiều màu / ít trùng cùng tầng (L.balance_bg)
   variantAgent: has('variant-agent'),
   seedTries: +arg('seed-tries', 4),         // số hạt (seed) hoạ tiết thử cho mỗi hướng, chọn bản kiểm tốt nhất
@@ -222,7 +223,7 @@ function buildTask(job, round, prev) {
         L.push(`GIỮ NGUYÊN KÍCH THƯỚC MẪU ${job.sizeFix.w}×${job.sizeFix.h} (người dùng chọn; công cụ kiểm cỡ khung): KHÔNG mở rộng, KHÔNG cắt, KHÔNG gọi outpaint. Mọi chi tiết / màu / mảng thêm cho đủ bậc phải nằm TRONG khung này, ở phần NỀN: thêm vài vật TỰ NHIÊN của chính cảnh (cùng loại vật đã có ở nền mẫu: mây, sóng, đồi, ánh sáng…) có biên lượn, lồng / chồng nhau, 2–3 tông cùng họ màu (\`L.tone('tên màu')\` trả màu tông đã thoả luật màu); CẤM rect() / dải chữ nhật / bậc / hộp / ô vuông, vật lạ, viền / khung / hàng ô vuông; mảng nền nhỏ ≤ ${SPEC.limits.fragMidSize} ô quá ${Math.round(SPEC.limits.fragMidClean * 100)} %. Nếu số ô của khung không đạt hẳn khoảng của bậc thì dừng ở CHẤP NHẬN và nói rõ — KHÔNG đổi cỡ.`);
       } else {
       L.push(`MỞ RỘNG CẢNH BẰNG OUTPAINT, KHÔNG VẼ NỀN MỚI GHÉP VÀO (GD 16/12; công cụ đã làm sẵn bước đầu; công cụ ĐO seamJoin / edgeStrip${['hard', 'super'].includes(job.tier) ? ', BẮT BUỘC ở bậc này' : ''}): tranh mẫu là mảnh cắt của một cảnh lớn hơn, nên phần thêm phải là PHẦN TIẾP THEO của chính cảnh đó, như "mở rộng ảnh" của Photoshop. Làm đúng 2 bước. ` +
-        `BƯỚC 1 (tự động, liền mạch tuyệt đối): trong draw.py gọi \`L = Layered(g, mask, NAME); L.outpaint_auto(TIER${job.sizeFix ? `, size=(${job.sizeFix.w}, ${job.sizeFix.h})` : ''})\` — công cụ phân tích mẫu (chủ thể / nền đã tách), chọn phía THOÁNG (ít chủ thể chạm mép) và kéo dài dải màu sát mép ra ngoài tới ${job.sizeFix ? `ĐÚNG cỡ ${job.sizeFix.w}×${job.sizeFix.h} do người dùng chọn (công cụ kiểm cỡ khung)` : 'cỡ khung của bậc'} (bản xem trước: ${path.join(job.dir, 'prep', 'outpaint.png')}; nếu chủ thể kín mép mọi phía thì không mở rộng). Nếu cần tự chọn: \`L.outpaint(left=, top=, right=, bottom=)\`. ` +
+        `BƯỚC 1 (tự động, liền mạch tuyệt đối): trong draw.py gọi \`L = Layered(g, mask, NAME); L.outpaint_auto(TIER${job.sizeFix ? `, size=(${job.sizeFix.w}, ${job.sizeFix.h})` : ''}${job.autoFrame && job.autoFrame.big ? ', big=True' : ''})\` — công cụ phân tích mẫu (chủ thể / nền đã tách), chọn phía THOÁNG (ít chủ thể chạm mép) và kéo dài dải màu sát mép ra ngoài tới ${job.sizeFix ? `ĐÚNG cỡ ${job.sizeFix.w}×${job.sizeFix.h} do người dùng chọn (công cụ kiểm cỡ khung)` : 'cỡ khung của bậc'} (bản xem trước: ${path.join(job.dir, 'prep', 'outpaint.png')}; nếu chủ thể kín mép mọi phía thì không mở rộng). Nếu cần tự chọn: \`L.outpaint(left=, top=, right=, bottom=)\`. ` +
         `BƯỚC 2 (tinh chỉnh TỐI THIỂU, như hoạ sĩ vẽ tiếp bức tranh; đừng vẽ lại, đừng dựng bố cục mới): phần mới đang là các mảng phẳng liền mạch. Để đủ số màu / mảng của bậc, THÊM vài vật TỰ NHIÊN của chính cảnh, nét HỮU CƠ: ` +
         `(a) NHÌN MẪU TRƯỚC xem cảnh có loại vật gì (mây, sóng nước, lưỡi lửa, lấp lánh, đồi, đá, ánh sáng…) rồi vẽ THÊM đúng loại đó ở phần mới, hoặc sao chép nét vẽ của mẫu bằng \`L.stamp(sx0,sy0,sx1,sy1,dx,dy,flip=,recolour=)\` (\`L.sample_box()\` cho khung mẫu); ` +
         `(b) dùng hình có BIÊN LƯỢN: cloud / ellipse / ellipse_rot / leaf / poly cong / band(wobble ≥ 1,5) / patches; ` +
@@ -447,12 +448,22 @@ function autoColorFix(job, ck, round) {
   const r = cp.spawnSync('node', [path.join(PACK, 'picture_color.cjs'), 'fix', '--grid', src, '--out', out, '--json', js], { encoding: 'utf8', timeout: 120000 });
   if (!fs.existsSync(out)) return null;
   let info = {}; try { info = JSON.parse(fs.readFileSync(js, 'utf8')); } catch (e) { /* thiếu */ }
-  if (info.after !== 0 || (info.art != null && info.art < 60)) { fs.rmSync(out, { force: true }); return { applied: false, info }; }
+  if (info.after !== 0 || (info.art != null && info.art < 50)) { fs.rmSync(out, { force: true }); return { applied: false, info }; }
+  // GD 17/12: ĐƯỢC đổi màu chủ thể khi có vấn đề, nhưng PHẢI so sánh nhanh trước / sau: (1) cấu trúc mảng không đổi (chỉ đổi màu), (2) chủ thể mẫu vẫn còn nguyên (đo giữ chủ thể),
+  // (3) bộ kiểm không tệ đi; ảnh trước | sau + danh sách màu đổi (ΔL, Δsắc) ghi vào rounds/ và result.colorFix.compare
+  const cmpPng = path.join(OUT, 'rounds', `r${round}.colorfix-compare.png`);
+  let cmp = null;
+  try { cmp = JSON.parse(cp.spawnSync(PY(), ['-I', path.join(PACK, 'picture_compare.py'), src, out, cmpPng], { encoding: 'utf8', timeout: 60000 }).stdout); } catch (e) { /* bỏ qua */ }
+  if (!cmp || cmp.error || !cmp.same_partition) { fs.rmSync(out, { force: true }); return { applied: false, info, why: 'so sánh: cấu trúc mảng bị đổi' }; }
+  if (job.fid && job.fid.min > 0) {
+    try { const f2 = FID.subjectFidelity(job.fid.ref, JSON.parse(fs.readFileSync(out, 'utf8'))); if (f2.fid < job.fid.min) { fs.rmSync(out, { force: true }); return { applied: false, info, why: `so sánh: giữ chủ thể ${(f2.fid * 100).toFixed(0)} % < ${(job.fid.min * 100).toFixed(0)} %` }; } } catch (e) { /* bỏ qua */ }
+  }
   const ck2 = runCheck(out, job.tier, path.join(OUT, 'check.json'));
-  if (ck2.code === 2) { fs.rmSync(out, { force: true }); return { applied: false, info }; }
+  if (ck2.code === 2 || ck2.mustFail.length > ck.mustFail.length - 1) { fs.rmSync(out, { force: true }); return { applied: false, info, why: 'so sánh: bộ kiểm không tốt hơn' }; }
   fs.copyFileSync(src, path.join(OUT, 'rounds', `r${round}.before-colorfix.grid.json`));
   fs.copyFileSync(out, src); fs.rmSync(out, { force: true });
-  return { applied: true, ck: ck2, info: { changes: (info.changes || []).length, art: Math.round(info.art), verdict: info.verdict, list: info.changes } };
+  const maxDh = Math.max(0, ...cmp.changes.map((c) => c.dh || 0)); const maxDL = Math.max(0, ...cmp.changes.map((c) => Math.abs(c.dL)));
+  return { applied: true, ck: ck2, info: { changes: (info.changes || []).length, art: Math.round(info.art), verdict: info.verdict, list: info.changes, compare: { changedCells: cmp.changed_cells, maxHueShift: maxDh, maxLightShift: +maxDL.toFixed(3), png: path.relative(OUT, cmpPng) } } };
 }
 
 // ---------- chi tiết vụn: gộp thông minh (picture_simplify.py) rồi kiểm lại ----------
@@ -485,7 +496,7 @@ function autoSimplify(job, ck, round) {
 // Nghiên cứu s10: phần lớn vòng agent chỉ làm việc cơ học (thêm hoạ tiết nền, gộp mảng vụn, đổi cặp màu) và hay phá chủ thể khi "vẽ lại".
 // Hướng nền theo PHƯƠNG ÁN k (Level Studio chạy 1..4 bản): 1 = tự chọn / không hoạ tiết · 2 = tia · 3 = sọc chéo · 4 = chấm. Mỗi hướng thử vài hạt (seed), lấy bản kiểm tốt nhất.
 const SEED_STYLES = [['auto', 'none'], ['rays'], ['stripes'], ['dots']];
-function seedDrawPy(job, style, seed, outDir) {
+function seedDrawPy(job, style, seed, outDir, deepen, order) {
   const sz = job.keepSize ? ', keep=True' : job.sizeFix ? `, size=(${job.sizeFix.w}, ${job.sizeFix.h})` : '';
   const q = (s) => JSON.stringify(s);
   return [
@@ -507,11 +518,21 @@ function seedDrawPy(job, style, seed, outDir) {
     'if os.path.exists(_fm):',
     '    import json',
     '    _m2 = json.load(open(_fm))',
-    '    mask = [[bool(a or b) for a, b in zip(r1, r2)] for r1, r2 in zip(mask, _m2)]',
+    '    # CHỦ THỂ = đúng mặt nạ của bộ đo "giữ chủ thể" (nền = vùng liền với viền khung); segment() tự động hay coi cả tranh là chủ thể khi nền tối / chủ thể chạm mép',
+    '    mask = [[bool(v) for v in r2] for r2 in _m2]',
     'L = Layered(g, mask, NAME)',
-    `L.outpaint_auto(TIER${sz})`,
-    style === 'none' ? '# (hướng này: không thêm hoạ tiết nền)' : `L.enrich_bg(TIER, style=${q(style)}, seed=${seed}, sparkle=True)`,
-    CFG.balance ? `L.balance_bg(TIER, seed=${seed})   # nền nhiều màu, không spam vài màu chính; hai mảng cùng màu không mở cùng tầng` : '# (tắt balance_bg)',
+    `L.outpaint_auto(TIER${sz}${job.autoFrame && job.autoFrame.big ? ', big=True' : ''})`,
+    ...(order === 'split' ? [
+      // GD 17/12: SỬA MÀU + CHIA MẢNG TRƯỚC, hoạ tiết / chi tiết thêm SAU và chỉ khi còn thiếu màu (enrich_bg tự bỏ qua nếu đủ)
+      `L.deepen_bg(TIER, seed=${seed})   # chia mảng nền to bằng dải ngăn cách → mảng to mở SAU`,
+      `L.balance_bg(TIER, seed=${seed})   # đổi màu: nền nhiều màu, hai mảng cùng màu không mở cùng tầng`,
+      style === 'none' ? '# (không thêm hoạ tiết nền)' : `L.enrich_bg(TIER, style=${q(style)}, seed=${seed}, sparkle=True)   # chi tiết thêm: chỉ khi còn thiếu màu`,
+      style === 'none' ? '' : `L.balance_bg(TIER, seed=${seed})`,
+    ] : [
+      style === 'none' ? '# (hướng này: không thêm hoạ tiết nền)' : `L.enrich_bg(TIER, style=${q(style)}, seed=${seed}, sparkle=True)`,
+      deepen ? `L.deepen_bg(TIER, seed=${seed})   # mảng nền to → chèn dải ngăn cách để mở SAU` : '# (không deepen_bg)',
+      CFG.balance ? `L.balance_bg(TIER, seed=${seed})   # nền nhiều màu, không spam vài màu chính; hai mảng cùng màu không mở cùng tầng` : '# (tắt balance_bg)',
+    ]),
     '# ---- TINH CHỈNH (agent sửa ở đây) ----',
     '',
     '# ---- hết tinh chỉnh ----',
@@ -523,19 +544,36 @@ function seedDrawPy(job, style, seed, outDir) {
     '',
   ].join('\n');
 }
+// khung CHỮ NHẬT cùng diện tích (phương án dự phòng khi khung vuông không qua cổng gen thật): vuông → tỉ lệ ~0,8 theo hướng của mẫu; mẫu chữ nhật → theo tỉ lệ mẫu
+function rectFrame(job) {
+  const af = job.autoFrame; const g = job.prep && job.prep.grid; if (!af || !g) return null;
+  const fm = SPEC.bigSubject.frameMax || 48; const cap = Math.min(fm, job.cons && job.cons.maxSide != null ? job.cons.maxSide : fm);
+  const areaMax = SPEC.tiers[job.tier].must.find((m) => m.id === 'area').max;
+  const ratio = g.w === g.h ? 0.8 : Math.min(g.w, g.h) / Math.max(g.w, g.h);
+  const wide = g.w > g.h;   // mẫu vuông → dọc
+  let sh = Math.min(cap, Math.round(Math.sqrt(af.area * ratio))); let lo = Math.max(sh, Math.min(g.w, g.h)); let hi = Math.min(cap, Math.round(af.area / lo));
+  while (lo * hi > areaMax && hi > Math.max(g.w, g.h)) hi--;
+  const W = wide ? hi : lo, H = wide ? lo : hi;
+  if (W < g.w || H < g.h || (W === af.w && H === af.h) || W === H) return null;
+  return { w: W, h: H };
+}
 function buildSeed(job) {
   const OUT = job.dir; const finalGrid = path.join(OUT, 'final.grid.json');
   const vk = job.variant || CFG.variant || 0;
   const styles = SEED_STYLES[vk > 0 ? (vk - 1) % SEED_STYLES.length : 0];
   const s0 = vk > 0 ? (vk - 1) * 7 : 0;
   const cands = [];
-  for (const st of styles) for (let i = 1; i <= Math.max(1, CFG.seedTries); i++) { if (st === 'none' && i > 1) break; cands.push({ style: st, seed: s0 + i }); }
+  for (const st of styles) for (let i = 1; i <= Math.max(1, CFG.seedTries); i++) {
+    if (st === 'none' && i > 1) break;
+    cands.push({ style: st, seed: s0 + i, order: 'split', deepen: true });   // chia mảng + đổi màu TRƯỚC (ưu tiên), hoạ tiết sau
+    if (i <= 2) cands.push({ style: st, seed: s0 + i, order: 'pattern', deepen: false });   // đối chứng: hoạ tiết trước (cách cũ) — để bộ kiểm chọn
+  }
   const t0 = Date.now(); const tries = []; let best = null;
   fs.mkdirSync(path.join(OUT, 'seed'), { recursive: true });
   cands.forEach((c, i) => {
     const dir = path.join(OUT, 'seed', 't' + i); fs.mkdirSync(dir, { recursive: true });
     const script = path.join(OUT, 'seed', `t${i}.py`);
-    const text = seedDrawPy(job, c.style, c.seed, dir);
+    const text = seedDrawPy(job, c.style, c.seed, dir, c.deepen, c.order);
     fs.writeFileSync(script, text);
     const r = cp.spawnSync(PY(), ['-I', script], { cwd: OUT, encoding: 'utf8', timeout: 90000 });
     const gf = path.join(dir, 'final.grid.json');
@@ -557,14 +595,14 @@ function buildSeed(job) {
   if (!best) { for (const f of ['final.grid.json']) fs.rmSync(path.join(OUT, f), { force: true }); return { ok: false, tries, sec: (Date.now() - t0) / 1000 }; }
   fs.writeFileSync(finalGrid, best.grid);
   // draw.py = đúng công thức của bản được chọn (OUT = thư mục tranh) để agent sửa tiếp bằng build(edits=…)
-  fs.writeFileSync(path.join(OUT, 'draw.py'), seedDrawPy(job, best.style, best.seed, OUT));
+  fs.writeFileSync(path.join(OUT, 'draw.py'), seedDrawPy(job, best.style, best.seed, OUT, best.deepen, best.order));
   const ck = runCheck(finalGrid, job.tier, path.join(OUT, 'check.json'));
   fs.writeFileSync(path.join(OUT, 'check.txt'), ck.text);
   let G = null; try { G = JSON.parse(best.grid); } catch (e) { /* hỏng */ }
   const cv = G ? checkConstraints(G, job.cons || {}, job) : [];
   pngOf(finalGrid, path.join(OUT, 'final.png'));
   fs.copyFileSync(finalGrid, path.join(OUT, 'rounds', 'r0.seed.grid.json'));
-  return { ok: true, style: best.style, seed: best.seed, ck, cv, tries, simplify: best.simplify, colorFix: best.colorFix, sec: (Date.now() - t0) / 1000 };
+  return { ok: true, style: best.style, seed: best.seed, deepen: best.deepen, order: best.order, ck, cv, tries, simplify: best.simplify, colorFix: best.colorFix, sec: (Date.now() - t0) / 1000 };
 }
 // bản khởi tạo có đủ tốt để bỏ qua agent không (chính sách --seed)
 function seedAccepted(job, sd) {
@@ -665,6 +703,25 @@ function setupFidelity(job) {
   job.sizeFix = null;
   if (pr.ok && job.keepSize) job.sizeFix = { w: pr.grid.w, h: pr.grid.h };                                   // giữ nguyên cỡ mẫu
   else if (pr.ok && job.size) job.sizeFix = { w: Math.max(job.size.w, pr.grid.w), h: Math.max(job.size.h, pr.grid.h) };   // không cắt chủ thể: chiều nào mẫu đã lớn hơn thì giữ cỡ mẫu
+  // KHUNG VUÔNG (GD 17/12: "cố gắng tạo tranh hình vuông; không đảm bảo được độ khó thì chữ nhật và NOTE"): người dùng không chọn cỡ / giữ nguyên → tự chọn khung VUÔNG theo diện tích mục tiêu
+  // (chủ thể to ≥ 50 % khung ở Khó / Siêu khó: ~1.764 ô = 42×42, bigSubject.bigFrame; Khó / Siêu khó thường: ~1.600; Thường: ~1.000); chỉ rơi về chữ nhật khi mẫu đã rộng / cao hơn cạnh vuông.
+  const BF = SPEC.bigSubject && SPEC.bigSubject.bigFrame;
+  if (pr.ok && !job.keepSize && !job.size && ['normal', 'hard', 'super'].includes(job.tier) && pr.profile) {
+    const W0 = pr.grid.w, H0 = pr.grid.h; const fm = SPEC.bigSubject.frameMax || 48; const sqMax = (BF && BF.maxSquare) || 42;
+    const big = !!(BF && BF.tiers.includes(job.tier) && pr.profile.share >= BF.shareMin);
+    const area = big ? BF.area : job.tier === 'normal' ? 1000 : 1600;
+    const cap = Math.min(fm, job.cons && job.cons.maxSide != null ? job.cons.maxSide : fm);
+    const areaMax = SPEC.tiers[job.tier].must.find((m) => m.id === 'area').max;
+    let S = Math.round(Math.sqrt(area)); S = Math.min(S, sqMax, cap);
+    let W, H, square = true, reason = '';
+    if (W0 <= S && H0 <= S) { W = S; H = S; }
+    else {   // mẫu lớn hơn cạnh vuông ở một chiều: vuông theo cạnh dài nếu còn trong trần, ngược lại chữ nhật theo tỉ lệ mẫu
+      const L = Math.max(W0, H0);
+      if (L <= Math.min(sqMax, cap) && L * L <= areaMax) { W = L; H = L; }
+      else { square = false; reason = `mẫu ${W0}×${H0} lớn hơn cạnh vuông ${S}`; W = Math.max(W0, Math.min(cap, Math.round(Math.sqrt(area * W0 / H0)))); H = Math.max(H0, Math.min(cap, Math.round(area / W))); while (W * H > areaMax && (W > W0 || H > H0)) { if (W >= H && W > W0) W--; else if (H > H0) H--; else W--; } }
+    }
+    if (W > W0 || H > H0) { job.sizeFix = { w: W, h: H }; job.autoFrame = { share: pr.profile.share, w: W, h: H, big, square, area, reason }; }
+  }
   if (pr.ok) {
     job.fid = { ref: pr.grid, min: KEEP_MIN[mode], mode, profile: pr.profile, style: FID.styleProfile(pr.grid, FID.subjectMask(pr.grid).mask) };
     if (job.fid.min > 0) {
@@ -709,15 +766,34 @@ async function runJob(job) {
   if (CFG.mode === 'prompt') { fs.writeFileSync(path.join(OUT, 'task.md'), buildTask(job, 1, null) + '\n'); res.status = 'ĐÃ GHI task.md'; return res; }
 
   if (CFG.mode === 'agent') { setupFidelity(job); prepareRevise(job); }
+  if (job.autoFrame) { res.autoFrame = job.autoFrame; log(`${job.name}: chủ thể to (${Math.round(job.autoFrame.share * 100)} % khung) → khung lớn ${job.autoFrame.w}×${job.autoFrame.h} để có chỗ dựng bối cảnh`, job); }
   if (CFG.mode === 'agent' && CFG.seed !== 'none' && job.ref && job.fid && job.fid.min > 0 && job.prep && job.prep.ok && !job.reviseDir && !job.feedback) {
     setStatus(job, { phase: 'seed', round: 0 });
     log(`${job.name}: dựng bản khởi tạo tất định (outpaint + hoạ tiết nền + gộp vụn + rule màu), không tốn token…`, job);
     let sd = null; try { sd = buildSeed(job); } catch (e) { log(`${job.name}: bản khởi tạo lỗi — ${e.message}`, job); }
+    // Khung VUÔNG không qua cổng gen thật → thử khung CHỮ NHẬT cùng diện tích (GD 17/12) và GHI CHÚ để xếp lại layout khi add vào level
+    if (sd && sd.ok && CFG.verifyGen && job.autoFrame && job.autoFrame.square && !sd.ck.mustFail.length && !sd.cv.length) {
+      const g1 = process.env.PICTURE_GEN_TEST_SQUARE_FAIL ? { ran: true, pass: false, reason: 'test' } : verifyGen(path.join(job.dir, 'final.grid.json'), job.tier);
+      job.sqGen = { ran: !!g1.ran, pass: !!g1.pass, reason: g1.reason || '' };
+      if (g1.ran && !g1.pass) {
+        const rf = rectFrame(job);
+        if (rf) {
+          const keep = job.sizeFix; job.sizeFix = rf;
+          log(`${job.name}: khung vuông ${keep.w}×${keep.h} chưa qua cổng gen thật → thử chữ nhật ${rf.w}×${rf.h}`, job);
+          const sd2 = buildSeed(job); let ok2 = false;
+          if (sd2.ok && !sd2.ck.mustFail.length && !sd2.cv.length) { const g2 = verifyGen(path.join(job.dir, 'final.grid.json'), job.tier); ok2 = !!(g2.ran && g2.pass); }
+          if (ok2) { sd = sd2; job.autoFrame = { ...job.autoFrame, w: rf.w, h: rf.h, square: false, reason: 'khung vuông chưa qua cổng gen thật (' + String(g1.reason || '').slice(0, 120) + ')' }; }
+          else { job.sizeFix = keep; sd = buildSeed(job); }
+        }
+      }
+    }
     if (sd && sd.ok) {
       job.seedInfo = sd; job.seedSkip = seedAccepted(job, sd);
+      // chủ thể TO + --verify-gen: số đo mềm (Lmax, sliceOverlap, minCutW…) không hiệu chỉnh cho tranh này, bot v5-RDT mới là trọng tài → mục BẮT BUỘC đạt thì để gen thử quyết định trước khi gọi agent
+      if (!job.seedSkip && CFG.verifyGen && job.fid.big && sd.ck.code === 2 && !sd.ck.mustFail.length && !sd.cv.length) job.seedSkip = true;
       // phương án 2..N chỉ là "bản để chọn": không đốt agent cho từng bản (bản 1 luôn được agent cứu nếu chưa đạt); muốn cứu cả các bản đó: --variant-agent
       if (CFG.seed === 'only' || (CFG.seed === 'auto' && (job.variant || CFG.variant) > 1 && !CFG.variantAgent)) { job.seedOnly = true; job.seedSkip = true; }
-      res.seed = { style: sd.style, seed: sd.seed, check: sd.ck.verdict, mustFail: sd.ck.mustFail, consFail: sd.cv, sec: Math.round(sd.sec * 10) / 10, skippedAgent: job.seedSkip, simplify: sd.simplify, colorFix: sd.colorFix ? { changes: sd.colorFix.changes } : null, tries: sd.tries };
+      res.seed = { style: sd.style, seed: sd.seed, deepen: sd.deepen, order: sd.order, check: sd.ck.verdict, mustFail: sd.ck.mustFail, consFail: sd.cv, sec: Math.round(sd.sec * 10) / 10, skippedAgent: job.seedSkip, simplify: sd.simplify, colorFix: sd.colorFix ? { changes: sd.colorFix.changes } : null, tries: sd.tries };
       log(`${job.name}: bản khởi tạo (${sd.style}, hạt ${sd.seed}; thử ${sd.tries.length}) → kiểm ${sd.ck.verdict}${sd.cv.length ? ' · vi phạm ràng buộc: ' + sd.cv.join(', ') : ''} · ${sd.sec.toFixed(1)} s${job.seedSkip ? ' → ĐỦ TỐT, bỏ qua agent' : ' → agent chỉ tinh chỉnh từ bản này'}`, job);
     } else if (sd) { log(`${job.name}: không dựng được bản khởi tạo (${(sd.tries || []).map((t) => t.err).filter(Boolean)[0] || 'lỗi'}) → agent làm từ đầu`, job); res.seed = { failed: true, tries: sd.tries }; }
   }
@@ -761,7 +837,8 @@ async function runJob(job) {
     const cv = checkConstraints(G0, job.cons || {}, job);
     Object.assign(rr, { check: ck.verdict, code: ck.code, mustFail: ck.mustFail, consFail: cv, checkSec: Math.round((Date.now() - tCheck0) / 100) / 10 });
     let genFail = '';
-    if ((ck.code === 0 || (ck.code === 1 && !CFG.strict)) && !cv.length && CFG.verifyGen) {
+    const softBig = !!(job.fid && job.fid.big && ck.code === 2 && !ck.mustFail.length && !cv.length);   // chủ thể to: mềm hụt nhưng mọi mục BẮT BUỘC đạt → gen thật quyết định
+    if ((ck.code === 0 || (ck.code === 1 && !CFG.strict) || softBig) && !cv.length && CFG.verifyGen) {
       setStatus(job, { phase: 'gen', round });
       log(`${job.name}: vòng ${round} kiểm = ${ck.verdict} → gen thử v5-RDT…`, job);
       const tGen0 = Date.now();
@@ -772,7 +849,7 @@ async function runJob(job) {
     }
     if (!res.rounds.includes(rr)) res.rounds.push(rr);
     log(`${job.name}: vòng ${round} → kiểm ${ck.verdict}${cv.length ? ' · VI PHẠM RÀNG BUỘC: ' + cv.join(', ') : ''}${rr.gen ? ' · gen ' + rr.gen : ''}`, job);
-    const accepted = (ck.code === 0 || (ck.code === 1 && !CFG.strict)) && !cv.length;
+    const accepted = ((ck.code === 0 || (ck.code === 1 && !CFG.strict)) && !cv.length) || (softBig && !genFail && res.gen && res.gen.ran && res.gen.pass);
     if (accepted && !genFail) break;
     if (res.budgetHit || (CFG.budgetEq > 0 && (job.spentEq || 0) >= CFG.budgetEq)) { res.budgetHit = true; log(`${job.name}: chạm trần token của tranh → không chạy thêm vòng`, job); break; }
     prevFeedback = compactFeedback(ck, cv, genFail, res);
@@ -797,7 +874,10 @@ async function runJob(job) {
     }
     if (job.prevGrid && job.reviseMode === 'edit') { try { res.final.unchangedPct = Math.round(100 * FID.subjectFidelity(job.prevGrid, G, { all: true }).fid); } catch (e) { /* bỏ qua */ } }
     if (job.fid) { try { const sb = FID.styleBalance(job.fid.ref, G, job.fid.last); res.final.styleRatio = +sb.ratio.toFixed(2); res.final.styleAdvice = sb.advice; } catch (e) { /* bỏ qua */ } }
-    if (res.status === 'ĐÃ HUỶ') { /* giữ */ } else if (cvF.length) res.status = 'KHÔNG ĐẠT'; else res.status = ck.code === 0 ? (genOk ? 'ĐẠT' : 'CHƯA ĐẠT CHUẨN GEN') : ck.code === 1 ? (genOk ? 'CHẤP NHẬN' : 'CHƯA ĐẠT CHUẨN GEN') : 'KHÔNG ĐẠT';
+    res.frame = { w: G && G.w, h: G && G.h, square: !!(G && G.w === G.h) };
+    if (G && G.w !== G.h) res.frame.note = `Khung CHỮ NHẬT ${G.w}×${G.h}${job.autoFrame && job.autoFrame.reason ? ' — ' + job.autoFrame.reason : ''}. GHI CHÚ: cần xếp lại layout khi add vào level (hình vuông là mặc định ưu tiên).`;
+    if (res.frame.note) log(`${job.name}: ${res.frame.note}`, job);
+    if (res.status === 'ĐÃ HUỶ') { /* giữ */ } else if (cvF.length) res.status = 'KHÔNG ĐẠT'; else if (job.fid && job.fid.big && ck.code === 2 && !ck.mustFail.length && res.gen && res.gen.ran && res.gen.pass) { res.status = 'CHẤP NHẬN'; res.softBigGen = true; } else res.status = ck.code === 0 ? (genOk ? 'ĐẠT' : 'CHƯA ĐẠT CHUẨN GEN') : ck.code === 1 ? (genOk ? 'CHẤP NHẬN' : 'CHƯA ĐẠT CHUẨN GEN') : 'KHÔNG ĐẠT';
   }
   if (CANCELLED) res.status = 'ĐÃ HUỶ';
   try { res.diagnosis = diagnose(res, job); } catch (e) { /* bỏ qua */ }
@@ -805,7 +885,7 @@ async function runJob(job) {
   res.costUsd = Math.round(res.costUsd * 100) / 100;
   fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(res, null, 2));
   fs.writeFileSync(path.join(OUT, 'report.md'), reportMd(res, OUT));
-  setStatus(job, { state: res.status === 'ĐÃ HUỶ' ? 'cancelled' : res.status === 'LỖI' ? 'error' : 'done', phase: 'end', result: { status: res.status, final: res.final, error: res.error || null, tokens: res.tokens, colorFix: res.colorFix || null, keepMode: res.keepMode || null, diagnosis: res.diagnosis || null } });
+  setStatus(job, { state: res.status === 'ĐÃ HUỶ' ? 'cancelled' : res.status === 'LỖI' ? 'error' : 'done', phase: 'end', result: { status: res.status, final: res.final, frame: res.frame || null, error: res.error || null, tokens: res.tokens, colorFix: res.colorFix || null, keepMode: res.keepMode || null, diagnosis: res.diagnosis || null } });
   return res;
 }
 
@@ -814,6 +894,7 @@ function reportMd(r, OUT) {
   if (r.final && r.final.mustFail.length) L.push(`Mục BẮT BUỘC còn trượt: ${r.final.mustFail.join(', ')}`, '');
   if (r.final && r.final.consFail && r.final.consFail.length) L.push(`Vi phạm ràng buộc: ${r.final.consFail.join('; ')}`, '');
   if (r.error) L.push(`Lỗi: ${r.error}`, '');
+  if (r.frame) L.push(`- Khung: ${r.frame.w}×${r.frame.h} (${r.frame.square ? 'vuông' : 'CHỮ NHẬT'})${r.frame.note ? ' — **' + r.frame.note + '**' : ''}`);
   if (r.seed) L.push(r.seed.failed ? '- Bản khởi tạo tất định: không dựng được → agent làm từ đầu.' : `- Bản khởi tạo tất định (${r.seed.style}, hạt ${r.seed.seed}; thử ${(r.seed.tries || []).length} bản, ${r.seed.sec} s, 0 token): kiểm ${r.seed.check}${r.seed.skippedAgent ? ' → đủ tốt, KHÔNG gọi agent' : ' → agent chỉ tinh chỉnh'}.`, '');
   L.push('| Vòng | Agent (s) | Kiểm (s) | Kiểm | Gen thật (s) |', '|---|---|---|---|---|');
   for (const x of r.rounds) L.push(`| ${x.round} | ${x.agentSec ?? '-'} | ${x.checkSec ?? '-'} | ${x.check || x.error || '-'} | ${x.gen ? x.gen + (x.genSec != null ? ' (' + x.genSec + ')' : '') : '-'} |`);

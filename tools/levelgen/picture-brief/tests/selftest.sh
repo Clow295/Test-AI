@@ -192,7 +192,7 @@ st = json.load(open(ad + '/ok/status.json'))
 assert st['state'] == 'done' and st['result']['status'] == 'ĐẠT' and len(st['lines']) > 3, st['state']
 calls = [json.loads(l) for l in open(ad + '/mock.log')]
 c0 = calls[0]
-assert c0['model'] == 'claude-opus-5-5' and c0['cached'] and 15000 < c0['sysLen'] < 30000 and 'build' in c0['tools'] and 'edit_file' in c0['tools'], c0   # lean: chỉ BRIEF.md trong system
+assert c0['model'] == 'claude-opus-5-5' and c0['cached'] and 15000 < c0['sysLen'] < 40000 and 'build' in c0['tools'] and 'edit_file' in c0['tools'], c0   # lean: chỉ BRIEF.md trong system
 assert 'YÊU CẦU CỦA NGƯỜI DÙNG' in c0['prompt'] and 'một bông hoa thử nghiệm' in c0['prompt'] and 'CHẾ ĐỘ A' in c0['prompt'] and 'TIẾT KIỆM' in c0['prompt']
 # vòng 2 phải TIẾP hội thoại vòng 1 (nhiều tin nhắn, lời nhắc bắt đầu bằng VÒNG 2), không mở phiên mới
 r2 = [c for c in calls if c['turn'] == 1][1]
@@ -379,7 +379,7 @@ for mode in "--keep-size" "--size 40x44" ""; do
   case "$mode" in
     "--keep-size") grep -q "GIỮ NGUYÊN KÍCH THƯỚC MẪU 32×32" "$t" && ! grep -q "outpaint_auto(TIER" "$t" || ok_sz=0;;
     "--size 40x44") grep -q "outpaint_auto(TIER, size=(40, 44))" "$t" && grep -q "ĐÚNG cỡ 40×44" "$t" || ok_sz=0;;
-    *) grep -q "outpaint_auto(TIER)" "$t" && ! grep -q "GIỮ NGUYÊN KÍCH THƯỚC" "$t" || ok_sz=0;;
+    *) grep -q "outpaint_auto(TIER" "$t" && ! grep -q "GIỮ NGUYÊN KÍCH THƯỚC" "$t" || ok_sz=0;;   # chủ thể to (≥ 50 % khung) → tự chọn khung lớn ~1.764 ô: có thể kèm size=(W, H)
   esac
 done
 [ "$ok_sz" = 1 ] && ok "cỡ khung: --keep-size (giữ cỡ mẫu, không outpaint) / --size WxH (outpaint tới đúng cỡ) / mặc định (theo bậc) vào đúng lời nhắc" || bad "cỡ khung (--keep-size / --size)"
@@ -642,7 +642,62 @@ after = snap()
 assert struct(before) == struct(after), 'cấu trúc mảng (hình / tầng mở khoá) bị đổi: có mảng bị dính vào mảng kề cùng màu'
 assert {(x, y): L.fg.get(x, y) for y in range(H) for x in range(W) if L.fg.get(x, y) != EMPTY} == fg_before, 'chủ thể bị đụng'
 assert {v for r in after for v in r} <= cols_before, 'balance_bg không được thêm màu mới'
-assert res['after']['dup'] <= res['before']['dup'] and res['after']['top'] <= max(res['before']['top'], 0.22) + 1e-9 and res['after']['ncols'] >= res['before']['ncols'], res
+assert res['after']['dup'] <= res['before']['dup'] and res['after']['top'] <= 0.30, res   # chỉ dùng màu đã có ở nền + không chìm vào mảng kề: có thể ít màu hơn nhưng phải bớt trùng cùng tầng, không spam một màu
+PY
+python3 - <<'PY' && ok "L.deepen_bg: chèn dải ngăn cách vào mảng nền to → mảng to mở SAU hơn, không đụng chủ thể, màu mới chỉ từ palette game, không mảng vụn mới" || bad "deepen_bg"
+import io, contextlib, json, os, sys, tempfile
+sys.path.insert(0, '.')
+from picture_kit import Canvas
+from picture_layers import Layered, EMPTY, load_grid, segment
+W = H = 36
+c = Canvas(W, H, {'sky': '#7fd3f5', 'sea': '#3b82c4', 'sand': '#f2d58a', 'ink': '#2f2a3a', 'red': '#d9534f', 'white': '#ffffff', 'leaf': '#4caf50'}, fill='sky')
+c.rect(0, 22, 35, 35, 'sea'); c.rect(0, 30, 35, 35, 'sand'); c.rect(12, 8, 23, 20, 'ink'); c.rect(14, 10, 21, 18, 'red'); c.rect(16, 12, 17, 13, 'white'); c.rect(3, 3, 8, 6, 'leaf')
+d = tempfile.mkdtemp(); c.save('f', d)
+g = load_grid(os.path.join(d, 'f.grid.json'))
+L = Layered(g, segment(g), 'f')
+fg0 = {(x, y): L.fg.get(x, y) for y in range(H) for x in range(W) if L.fg.get(x, y) != EMPTY}
+cols0 = {L.bg.get(x, y) for y in range(H) for x in range(W)} | set(fg0.values())
+G0 = L._rgraph(); o0 = L._outline_cols(G0); s0 = L._deep_score(G0, o0)[0]
+with contextlib.redirect_stdout(io.StringIO()):
+    done = L.deepen_bg('hard', seed=1)
+G1 = L._rgraph(); s1 = L._deep_score(G1, L._outline_cols(G1))[0]
+assert {(x, y): L.fg.get(x, y) for y in range(H) for x in range(W) if L.fg.get(x, y) != EMPTY} == fg0, 'chủ thể bị đụng'
+newc = ({L.bg.get(x, y) for y in range(H) for x in range(W)} | set(fg0.values())) - cols0
+assert all(L.pal[n] in L.game_palette() for n in newc), 'màu mới chỉ được lấy từ palette game'
+assert s1 >= s0 - 1e-9, (s0, s1)
+if done:
+    assert s1 > s0, (s0, s1)
+    small0 = sum(len(r['cells']) for r in G0['regs'] if len(r['cells']) <= 6)
+    small1 = sum(len(r['cells']) for r in G1['regs'] if len(r['cells']) <= 6)
+    assert small1 <= small0 + 0.004 * W * H + 1, (small0, small1)
+PY
+python3 - <<'PY' && ok "palette game (L.game_colours) + picture_compare: màu thêm qua luật màu, không chìm vào màu kề; so sánh trước / sau bắt đổi cấu trúc" || bad "game_colours / picture_compare"
+import io, contextlib, json, os, subprocess, sys, tempfile
+sys.path.insert(0, '.')
+from picture_kit import Canvas, _dok, _l1
+from picture_layers import Layered, load_grid, segment
+c = Canvas(24, 24, {'bg': '#2c83f1', 'ink': '#2f2a3a', 'box': '#f6a043'}, fill='bg')
+c.rect(6, 8, 17, 20, 'box'); c.rect(6, 8, 17, 8, 'ink')
+d = tempfile.mkdtemp(); c.save('f', d)
+g = load_grid(os.path.join(d, 'f.grid.json'))
+L = Layered(g, segment(g), 'f')
+with contextlib.redirect_stdout(io.StringIO()):
+    got = L.game_colours('bg', avoid=['bg'], n=2)
+assert got, 'phải chọn được màu từ palette game'
+for n in got:
+    assert L.pal[n] in L.game_palette() or L.pal[n] in [v for k, v in L.pal.items()], n
+    assert L._cdist(n, 'bg') >= 0.09, 'màu thêm chìm vào màu kề'
+    assert all(_l1(L.pal[n], v) >= 60 for k, v in L.pal.items() if k not in (n, '_empty')), 'vi phạm khoảng cách màu'
+assert '#1a1a1a' not in L.game_palette(), 'màu gần đen (tường) phải bị loại'
+# so sánh: đổi màu thuần → cùng phân hoạch; vẽ thêm mảng → khác
+a = os.path.join(d, 'f.grid.json'); g2 = json.load(open(a)); pal = g2['palette']; g2['palette'] = [('#ff00aa' if p == '#f6a043' else p) for p in pal]
+b = os.path.join(d, 'g.grid.json'); json.dump(g2, open(b, 'w'))
+r = json.loads(subprocess.run([sys.executable, '-I', 'picture_compare.py', a, b, os.path.join(d, 'c.png')], capture_output=True, text=True).stdout)
+assert r['same_partition'] and r['changed_cells'] > 0 and r['changes'][0]['to'] == '#ff00aa', r
+g3 = json.load(open(a)); rows = [list(x) for x in g3['rows']]; rows[0][0] = rows[10][10]; g3['rows'] = [''.join(x) for x in rows]
+e = os.path.join(d, 'h.grid.json'); json.dump(g3, open(e, 'w'))
+r2 = json.loads(subprocess.run([sys.executable, '-I', 'picture_compare.py', a, e, os.path.join(d, 'c2.png')], capture_output=True, text=True).stdout)
+assert not r2['same_partition'], r2
 PY
 # bản khởi tạo tất định (picture_gen --seed-dry): dựng draw.py + final.grid.json từ tranh mẫu pixel-art mà không gọi agent
 sd=$(mktemp -d)

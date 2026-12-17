@@ -392,7 +392,7 @@ class Layered:
         return {'left': sum(sub(0, y) for y in range(h)) / h, 'right': sum(sub(w - 1, y) for y in range(h)) / h,
                 'top': sum(sub(x, 0) for x in range(w)) / w, 'bottom': sum(sub(x, h - 1) for x in range(w)) / w}
 
-    def outpaint_plan(self, tier='hard', per_side_max=8, target=None, size=None):
+    def outpaint_plan(self, tier='hard', per_side_max=8, target=None, size=None, spread=False):
         """Chọn phía và số ô mở rộng. Mặc định: tới diện tích gợi ý của bậc, ưu tiên phía ÍT chủ thể chạm mép (nền thoáng → kéo dài liền mạch).
         size=(W, H): mở rộng ĐÚNG tới khung W×H (người dùng chọn cỡ); chiều nào đã ≥ cỡ yêu cầu thì giữ nguyên (không cắt chủ thể).
         Trả về {'left':n,'top':n,'right':n,'bottom':n} (có thể toàn 0)."""
@@ -406,6 +406,14 @@ class Layered:
                     continue
                 first = min(pair, key=lambda k: (round(cov[k], 2), 0 if k in ('top', 'right') else 1))
                 plan[first] = amount                         # mỗi chiều chỉ một phía (phía thoáng nhất): mở rộng lệch, không bao bốn phía
+                if spread and amount >= 6:
+                    # chủ thể TO: chia phần thêm cho CẢ HAI phía của chiều đó (phía thoáng hơn nhận nhiều hơn) để chủ thể nằm giữa khung, không bị đẩy xuống góc
+                    other = pair[1] if first == pair[0] else pair[0]
+                    if cov[other] <= 0.7:
+                        wf, wo = (1.0 - cov[first]) + 0.25, (1.0 - cov[other]) + 0.25
+                        n_first = int(round(amount * wf / (wf + wo)))
+                        n_first = max(2, min(amount - 2, n_first))
+                        plan[first], plan[other] = n_first, amount - n_first
             return plan
         lo, hi = SIZES[tier][4], SIZES[tier][5]
         tgt = target or max(lo, (lo + hi) // 2 - 50)
@@ -429,7 +437,7 @@ class Layered:
             need = tgt - w * h
         return plan
 
-    def outpaint(self, left=0, top=0, right=0, bottom=0, run_min=3):
+    def outpaint(self, left=0, top=0, right=0, bottom=0, run_min=3, subj_cap=None):
         """Mở rộng khung và TỰ điền phần mới sao cho LIỀN MẠCH với mẫu (như "mở rộng ảnh"): mỗi cột / hàng sát mép kéo dài MÀU của chính ô
         sát mép ra ngoài (dải trời, sóng, tường, thân, áo… chạy tiếp). Nét mảnh sát mép (mảng liền < run_min ô: viền, đốm) KHÔNG bị kéo
         thành sọc mà nhường cho mảng liền kề dài hơn → phần mới là các MẢNG TO. Phần mới nằm ở lớp NỀN; lớp chủ thể giữ nguyên.
@@ -457,6 +465,16 @@ class Layered:
                     line[t] = line[a2]
         Lc, Rc = clean([comp[y][0] for y in range(h0)]), clean([comp[y][w0 - 1] for y in range(h0)])
         Tc, Bc = clean(comp[0]), clean(comp[h0 - 1])
+        # subj_cap = n: ô CHỦ THỂ sát mép chỉ được kéo dài tối đa n ô ra ngoài (n = 0: không kéo; thay bằng màu NỀN gần nhất). Chủ thể to chạm mép thì kéo dài sẽ "quệt" viền / lá / vỏ thành sọc cao (hỏng chủ thể).
+        if subj_cap is not None:
+            bgl = [[self.bg.get(x, y) for x in range(w0)] for y in range(h0)]
+            Lb, Rb = clean([bgl[y][0] for y in range(h0)]), clean([bgl[y][w0 - 1] for y in range(h0)])
+            Tb, Bb = clean(bgl[0]), clean(bgl[h0 - 1])
+            Ls, Rs = [self.fg.get(0, y) != EMPTY for y in range(h0)], [self.fg.get(w0 - 1, y) != EMPTY for y in range(h0)]
+            Ts, Bs = [self.fg.get(x, 0) != EMPTY for x in range(w0)], [self.fg.get(x, h0 - 1) != EMPTY for x in range(w0)]
+            srcs = {'left': (Lc, Lb, Ls), 'right': (Rc, Rb, Rs), 'top': (Tc, Tb, Ts), 'bottom': (Bc, Bb, Bs)}
+        else:
+            srcs = None
         self.extend(left=left, top=top, right=right, bottom=bottom)
         seed = (w0 * 31 + h0 * 17 + left * 7 + top * 5 + right * 3 + bottom + len(self.pal) * 11) & 0xffff
         amounts = {'left': left, 'top': top, 'right': right, 'bottom': bottom}
@@ -477,7 +495,10 @@ class Layered:
                     side, s, lat, line, ln = 'right', x - w0 + 1, y, Rc, h0
                 # ranh giới mảng KHÔNG chạy thẳng tắp: càng xa mép mẫu càng lượn nhẹ (nhiễu trơn theo toạ độ dọc) → dải mềm như vẽ tay
                 dr = int(round(min(3.0, 0.45 * s) * _vnoise(seed, lat / 6.0, s / 5.0))) if self.OUTPAINT_ORGANIC else 0
-                self.bg.set(X, Y, line[min(max(lat + dr, 0), ln - 1)])
+                idx = min(max(lat + dr, 0), ln - 1)
+                if srcs is not None and s > subj_cap and srcs[side][2][idx]:
+                    line = srcs[side][1]                 # ô chủ thể sát mép: quá giới hạn kéo dài → màu nền
+                self.bg.set(X, Y, line[idx])
                 ext[(X, Y)] = (side, s, lat)
                 n += 1
         extra = ''
@@ -533,6 +554,66 @@ class Layered:
             self.add_colours({key: hx})
             return key
         return None
+
+    # ---- PALETTE MÀU CỦA GAME (GD 17/12): nguồn màu THÊM (tông nền, màu dải) khi bảng màu tranh không đủ; phải qua luật màu và không "chìm" vào màu kề
+    _GAME_PAL = None
+
+    @classmethod
+    def game_palette(cls):
+        if cls._GAME_PAL is None:
+            try:
+                j = json.load(open(os.path.join(HERE, 'game-palette.json'), encoding='utf8'))
+                ex = set(j.get('exclude') or [])
+                cls._GAME_PAL = [c.lower() for i, c in enumerate(j['colors']) if i not in ex]
+            except Exception:  # noqa: BLE001
+                cls._GAME_PAL = []
+        return cls._GAME_PAL
+
+    def _cdist(self, a, b):
+        """Khoảng cách OKLab giữa hai màu theo TÊN trong L.pal (< ~0,08 là "chìm vào nhau")."""
+        la, lb = hex_to_oklab(self.pal[a]), hex_to_oklab(self.pal[b])
+        return math.sqrt(sum((x - y) ** 2 for x, y in zip(la, lb)))
+
+    def game_colours(self, near, avoid=(), n=1, min_gap=0.09, hue_span=80.0, min_l=0.30):
+        """Chọn tối đa n màu TỪ PALETTE GAME gần họ sắc của `near` (tên màu), cách mọi màu trong `avoid` ≥ min_gap OKLab, cách mọi màu hiện có đủ phân biệt
+        (RGB L1 ≥ 60, OKLab ≥ 0,06, luật màu dễ nhầm). Màu đã có trong bảng thì dùng lại tên cũ. Trả danh sách TÊN màu (màu mới được thêm vào bảng màu)."""
+        from picture_kit import _dok, _l1
+        out = []
+        Ln, an, bn = hex_to_oklab(self.pal[near])
+        hn = math.degrees(math.atan2(bn, an)) % 360 if math.hypot(an, bn) > 0.03 else None
+        cands = []
+        for hx in self.game_palette():
+            L, a_, b_ = hex_to_oklab(hx)
+            if L < min_l:
+                continue
+            hh = math.degrees(math.atan2(b_, a_)) % 360 if math.hypot(a_, b_) > 0.03 else None
+            if hn is not None and hh is not None:
+                dh = abs((hh - hn + 180) % 360 - 180)
+                if dh > hue_span:
+                    continue
+            else:
+                dh = 0 if hn is None and hh is None else 60
+            cands.append((dh / 180.0 + abs(L - Ln) * 0.6 * (0 if abs(L - Ln) >= 0.10 else 2), hx))
+        cands.sort()
+        for _, hx in cands:
+            if len(out) >= n:
+                break
+            nm = next((k for k, v in self.pal.items() if v == hx and k != EMPTY), None)
+            if nm is None:
+                others = [v for k, v in self.pal.items() if k != EMPTY]
+                if hx in FORBIDDEN or any(_l1(hx, v) < 60 or _dok(hx, v) < 0.06 for v in others):
+                    continue
+                r = subprocess.run(['node', os.path.join(HERE, 'picture_color.cjs'), 'pairs', '--colors', ','.join(others + [hx])], capture_output=True, text=True)
+                if any(l.startswith('  ✘') and hx in l for l in r.stdout.split('\n')):
+                    continue
+                nm = 'g' + hx[1:]
+                self.add_colours({nm: hx})
+            if nm in out or nm in avoid:
+                continue
+            if any(self._cdist(nm, q) < min_gap for q in list(avoid) + out if q in self.pal and q != nm):
+                continue
+            out.append(nm)
+        return out
 
     def sample_box(self):
         """(x0, y0, x1, y1) khung TRANH MẪU trong khung hiện tại (sau outpaint / extend); trước đó = cả khung."""
@@ -779,12 +860,17 @@ class Layered:
             cells, base = best
         need = max(1, min(4 if flat else 3, kt - K0))
         cols, src = [], base
+        L_base = hex_to_oklab(self.pal[base])[0]
         for _ in range(need):
             t = self.tone(src, 1)
             if not t or t in cols:
                 break
+            if abs(hex_to_oklab(self.pal[t])[0] - L_base) > 0.42:   # tông quá xa màu nền (nền sáng → tông gần đen) làm nền "vỡ", tranh dễ thương bị nặng nề
+                break
             cols.append(t)
             src = t
+        if len(cols) < need:   # tông tính toán không đủ → bổ sung từ PALETTE GAME (gần họ sắc, cách nền và nhau đủ xa)
+            cols += self.game_colours(base, avoid=[base] + cols, n=need - len(cols))
         if not cols:
             print('enrich_bg: không tìm được tông hợp lệ của %s' % base)
             return None
@@ -814,15 +900,11 @@ class Layered:
         print('enrich_bg: %s trên %s (+%d màu tông)' % (style, base, len(out['tones'])))
         return out
 
-    def balance_bg(self, tier='hard', seed=1, max_share=0.22, passes=4, min_size=3, dup_w=3.0, only_bg=True):
-        """NỀN NHIỀU MÀU, KHÔNG SPAM VÀI MÀU CHÍNH (GD 17/12). ĐỔI MÀU các mảng NỀN (không đụng chủ thể, không đụng màu viền) mà KHÔNG đổi cấu trúc mảng / tầng mở khoá:
-        mỗi mảng nền chọn màu SAO CHO (1) khác màu mọi mảng kề 8 hướng (không bị dính thành một mảng), (2) ít trùng với mảng CÙNG TẦNG mở khoá (hai mảng cùng màu mở cùng lúc
-        → xe cùng màu tô cả hai → dễ), (3) không màu nào quá max_share số ô (không spam), (4) màu ít dùng được ưu tiên; đổi ít nhất có thể (giữ độ sáng / sắc gần màu cũ).
-        Màu lấy từ bảng màu SẴN CÓ của tranh (không thêm màu mới → luật màu giữ nguyên). Trả dict số đo trước / sau."""
-        import random
-        rnd = random.Random(seed)
+    def _rgraph(self, cur=None):
+        """Đồ thị mảng của bản ghép hiện tại (nền + chủ thể): mảng 8 hướng cùng màu, kề 4 / 8 hướng, tầng mở khoá (BFS 4 hướng từ các mảng chạm 2 hàng đáy)."""
         w, h = self.w, self.h
-        cur = [[(self.fg.get(x, y) if self.fg.get(x, y) != EMPTY else self.bg.get(x, y)) for x in range(w)] for y in range(h)]
+        if cur is None:
+            cur = [[(self.fg.get(x, y) if self.fg.get(x, y) != EMPTY else self.bg.get(x, y)) for x in range(w)] for y in range(h)]
         isfg = [[self.fg.get(x, y) != EMPTY for x in range(w)] for y in range(h)]
         comp = [[-1] * w for _ in range(h)]
         regs = []
@@ -869,6 +951,17 @@ class Layered:
                 if layer[j] < 0:
                     layer[j] = layer[i] + 1
                     dq.append(j)
+        return {'cur': cur, 'isfg': isfg, 'comp': comp, 'regs': regs, 'adj8': adj8, 'adj4': adj4, 'layer': layer, 'n': n}
+    def balance_bg(self, tier='hard', seed=1, max_share=0.22, passes=4, min_size=3, dup_w=3.0, only_bg=True):
+        """NỀN NHIỀU MÀU, KHÔNG SPAM VÀI MÀU CHÍNH (GD 17/12). ĐỔI MÀU các mảng NỀN (không đụng chủ thể, không đụng màu viền) mà KHÔNG đổi cấu trúc mảng / tầng mở khoá:
+        mỗi mảng nền chọn màu SAO CHO (1) khác màu mọi mảng kề 8 hướng (không bị dính thành một mảng), (2) ít trùng với mảng CÙNG TẦNG mở khoá (hai mảng cùng màu mở cùng lúc
+        → xe cùng màu tô cả hai → dễ), (3) không màu nào quá max_share số ô (không spam), (4) màu ít dùng được ưu tiên; đổi ít nhất có thể (giữ độ sáng / sắc gần màu cũ).
+        Màu lấy từ bảng màu SẴN CÓ của tranh (không thêm màu mới → luật màu giữ nguyên). Trả dict số đo trước / sau."""
+        import random
+        rnd = random.Random(seed)
+        w, h = self.w, self.h
+        G = self._rgraph()
+        cur, isfg, comp, regs, adj8, adj4, layer, n = (G[k] for k in ('cur', 'isfg', 'comp', 'regs', 'adj8', 'adj4', 'layer', 'n'))
         lum = {nm: hex_to_oklab(self.pal[nm])[0] for nm in self.pal if nm != EMPTY}
         hue = {}
         for nm in lum:
@@ -880,8 +973,17 @@ class Layered:
             tot_cells[r['col']] = tot_cells.get(r['col'], 0) + len(r['cells'])
             touch.setdefault(r['col'], set()).update(regs[j]['col'] for j in adj8[i] if regs[j]['col'] != r['col'])
         area = float(w * h)
-        outline = {c for c, nc in tot_cells.items() if lum[c] < 0.36 and len(touch.get(c, ())) >= 4 and nc <= 0.35 * area}
-        pool = [c for c in lum if c not in outline and lum[c] >= 0.30 and tot_cells.get(c, 0) > 0]
+        # màu dùng cho mảng nền = màu ĐÃ có ở nền (mảng nền ≥ 12 ô): không đưa màu nhấn của chủ thể (đỏ ruột dưa, cam mèo…) vào nền làm "vỡ" tranh
+        bgcnt = {}
+        for r in regs:
+            if not r['fg'] and len(r['cells']) >= 12:
+                bgcnt[r['col']] = bgcnt.get(r['col'], 0) + len(r['cells'])
+        # màu VIỀN = tối, chạm ≥ 4 màu, ≤ 35 % khung và KHÔNG có mảng nền to (nền tối kiểu trời đêm không phải viền)
+        outline = {c for c, nc in tot_cells.items() if lum[c] < 0.36 and len(touch.get(c, ())) >= 4 and nc <= 0.35 * area and bgcnt.get(c, 0) < 60}
+        pool = [c for c in lum if c not in outline and bgcnt.get(c, 0) >= 25]
+        if len(pool) < 2:
+            print('balance_bg: nền chỉ có %d màu → bỏ qua' % len(pool))
+            return {'before': {}, 'after': {}, 'changed': 0}
         free = [i for i, r in enumerate(regs) if len(r['cells']) >= min_size and r['col'] not in outline and not (only_bg and r['fg'])]
         keepc = {}
         cells_of = {}
@@ -921,6 +1023,8 @@ class Layered:
                         continue
                     if c == old and c in forbid:
                         continue
+                    if any(self._cdist(c, q) < 0.07 for q in forbid if q != c):   # chìm vào mảng kề (hai màu quá gần nhau)
+                        continue
                     share = (cells_of.get(c, 0) + sz) / tot
                     cost = dup_w * lc.get((lay, c), 0) + 25.0 * max(0.0, share - max_share) + 4.0 * share
                     if c != old:
@@ -949,6 +1053,153 @@ class Layered:
         print('balance_bg: đổi màu %d mảng nền (màu lớn nhất %.0f %% → %.0f %%, ô thuộc mảng trùng màu cùng tầng %.0f %% → %.0f %%, %d → %d màu ≥ 3 %%)' % (
             sum(1 for r in regs if r['col'] != r['orig']), 100 * before['top'], 100 * after['top'], 100 * before['dup'], 100 * after['dup'], before['ncols'], after['ncols']))
         return {'before': before, 'after': after, 'changed': sum(1 for r in regs if r['col'] != r['orig'])}
+
+    def _outline_cols(self, G):
+        """Màu VIỀN: tối (L < 0,36), chạm ≥ 4 màu khác, ≤ 35 % khung (cùng định nghĩa với bộ kiểm)."""
+        touch, cnt = {}, {}
+        for i, r in enumerate(G['regs']):
+            cnt[r['col']] = cnt.get(r['col'], 0) + len(r['cells'])
+            touch.setdefault(r['col'], set()).update(G['regs'][j]['col'] for j in G['adj8'][i] if G['regs'][j]['col'] != r['col'])
+        area = float(self.w * self.h)
+        bgc = {}
+        for r in G['regs']:
+            if not r['fg'] and len(r['cells']) >= 12:
+                bgc[r['col']] = bgc.get(r['col'], 0) + len(r['cells'])
+        return {c for c, n in cnt.items() if hex_to_oklab(self.pal[c])[0] < 0.36 and len(touch.get(c, ())) >= 4 and n <= 0.35 * area and bgc.get(c, 0) < 60}
+
+    def _deep_score(self, G, outline):
+        """Điểm "mảng to cất sâu": tầng TB của ô mảng to / Lmax − 0,6 × tỉ lệ ô mảng to mở ngay (cao = tốt). Mảng to = ≥ max(30 ô, 3 % khung), không phải màu viền."""
+        regs, layer = G['regs'], G['layer']
+        area = float(self.w * self.h)
+        bmin = max(30, int(round(0.03 * area)))
+        big = [(len(r['cells']), max(layer[i], 0)) for i, r in enumerate(regs) if len(r['cells']) >= bmin and r['col'] not in outline]
+        tot = float(sum(s for s, _ in big))
+        if not tot:
+            return 0.0, 0, 0.0, 0.0
+        lmax = max(1, max(max(l, 0) for l in layer))
+        l0 = sum(s for s, l in big if l == 0) / tot
+        mean = sum(s * l for s, l in big) / tot / lmax
+        return mean - 0.6 * l0, len(big), l0, mean
+
+    def _dup_share(self, G, outline):
+        """% ô (mảng ≥ 3 ô, không phải màu viền) thuộc mảng có màu trùng với mảng khác CÙNG TẦNG mở khoá."""
+        regs, layer = G['regs'], G['layer']
+        cnt = {}
+        for i, r in enumerate(regs):
+            if len(r['cells']) >= 3 and r['col'] not in outline:
+                k = (layer[i], r['col'])
+                cnt[k] = cnt.get(k, 0) + 1
+        tot = dup = 0
+        for i, r in enumerate(regs):
+            if len(r['cells']) >= 3 and r['col'] not in outline:
+                tot += len(r['cells'])
+                if cnt[(layer[i], r['col'])] > 1:
+                    dup += len(r['cells'])
+        return dup / float(tot or 1)
+
+    def deepen_bg(self, tier='hard', seed=1, rounds=3, width=3, gain=0.015):
+        """MẢNG TO CẤT SÂU (GD 17/12): chèn DẢI NGĂN CÁCH (rộng 3 ô, biên lượn) xuyên qua mảng nền to đang mở sớm, tách nó thành hai nửa; nửa xa đáy phải đi qua dải mới
+        tới được → mở SAU. Dải dùng màu khác mọi mảng kề (có sẵn trong bảng màu, hoặc tông mới L.tone nếu chưa vượt k_max màu). Thử nhiều hướng (ngang / chéo / dọc) và
+        vị trí, chỉ nhận cách cắt làm điểm "cất sâu" tăng ≥ gain, không để lại mảng < 8 ô (nuốt vào dải), không làm tăng mảng vụn. Tối đa `rounds` lần cắt.
+        Không đụng chủ thể / màu viền. Chạy SAU enrich_bg, TRƯỚC balance_bg (balance đổi màu dải cho ít trùng cùng tầng)."""
+        import random
+        rnd = random.Random(seed)
+        w, h = self.w, self.h
+        done = []
+        first = None
+        for _ in range(rounds):
+            G = self._rgraph()
+            outline = self._outline_cols(G)
+            base, nbig, l0, mean = self._deep_score(G, outline)
+            dup0 = self._dup_share(G, outline)
+            if first is None:
+                first = (base, nbig, l0, mean)
+            regs, layer = G['regs'], G['layer']
+            area = float(w * h)
+            bmin = max(30, int(round(0.03 * area)))
+            targets = [i for i, r in enumerate(regs) if len(r['cells']) >= max(bmin, 40) and not r['fg'] and r['col'] not in outline]
+            targets.sort(key=lambda i: (max(layer[i], 0), -len(regs[i]['cells'])))
+            used = {r['col'] for r in regs}
+            frag0 = sum(len(r['cells']) for r in regs if len(r['cells']) <= 6)
+            best = None
+            for ti in targets[:4]:
+                R = regs[ti]
+                cells = R['cells']
+                xs = [x for x, _ in cells]; ys = [y for _, y in cells]
+                cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+                adjc = {regs[j]['col'] for j in G['adj8'][ti]} | {R['col']}
+                bgcnt = {}
+                for r2 in regs:
+                    if not r2['fg'] and len(r2['cells']) >= 12:
+                        bgcnt[r2['col']] = bgcnt.get(r2['col'], 0) + len(r2['cells'])
+                # dải chỉ dùng màu ĐÃ có ở nền (không đưa màu nhấn của chủ thể — đỏ ruột dưa, cam mèo… — vào nền)
+                pool = [c for c in self.pal if c != EMPTY and c not in adjc and c in used and c not in outline and bgcnt.get(c, 0) >= 25 and hex_to_oklab(self.pal[c])[0] >= 0.30]
+                pool = [c for c in pool if all(self._cdist(c, regs[j]['col']) >= 0.07 for j in G['adj8'][ti])]   # dải không chìm vào mảng kề
+                if len(used) < 15:
+                    pool += [c for c in self.game_colours(R['col'], avoid=list(adjc), n=2) if c not in pool]   # màu dải thêm từ palette game
+                pool.sort(key=lambda c: abs(hex_to_oklab(self.pal[c])[0] - hex_to_oklab(self.pal[R['col']])[0]))
+                for ang in (0, 35, -35, 90):
+                    th = math.radians(ang)
+                    nx, ny = -math.sin(th), math.cos(th)
+                    ext = max(abs((x - cx) * nx + (y - cy) * ny) for x, y in cells)
+                    for frac in (-0.45, -0.2, 0.0, 0.2, 0.45):
+                        off = frac * ext
+                        band = set()
+                        for x, y in cells:
+                            d = (x - cx) * nx + (y - cy) * ny - off + (_vnoise(seed + 7, x * 0.6, y * 0.6) - 0.5) * 2.4
+                            if abs(d) <= width / 2.0:
+                                band.add((x, y))
+                        if len(band) < 10:
+                            continue
+                        rest = set(cells) - band
+                        # nuốt mảnh còn lại < 8 ô vào dải (không để mảng vụn)
+                        seen, pieces = set(), []
+                        for c0 in rest:
+                            if c0 in seen:
+                                continue
+                            st, comp = [c0], []
+                            seen.add(c0)
+                            while st:
+                                a, b = st.pop(); comp.append((a, b))
+                                for dx in (-1, 0, 1):
+                                    for dy in (-1, 0, 1):
+                                        q = (a + dx, b + dy)
+                                        if q in rest and q not in seen:
+                                            seen.add(q); st.append(q)
+                            pieces.append(comp)
+                        if len(pieces) < 2:
+                            continue
+                        small = [p for p in pieces if len(p) < 8]
+                        keep = [p for p in pieces if len(p) >= 8]
+                        if len(keep) < 2:
+                            continue
+                        full = set(band)
+                        for p in small:
+                            full |= set(p)
+                        for bc in pool[:3]:
+                            cur = [row[:] for row in G['cur']]
+                            for x, y in full:
+                                cur[y][x] = bc
+                            G2 = self._rgraph(cur)
+                            sc, nb2, l02, mean2 = self._deep_score(G2, outline)
+                            sc -= 0.5 * max(0.0, self._dup_share(G2, outline) - dup0)   # dải mới không được làm tăng số mảng trùng màu cùng tầng
+                            frag1 = sum(len(r['cells']) for r in G2['regs'] if len(r['cells']) <= 6)
+                            # dải phải là MỘT mảng riêng, đủ to, không dính mảng ngoài
+                            rid = G2['comp'][next(iter(band))[1]][next(iter(band))[0]]
+                            if {c for c in G2['regs'][rid]['cells']} != full or len(full) < 10:
+                                continue
+                            if frag1 > frag0 + 0.004 * area:
+                                continue
+                            if best is None or sc > best['sc']:
+                                best = {'sc': sc, 'cells': full, 'col': bc, 'ti': ti, 'ang': ang, 'frac': frac, 'l0': l02, 'mean': mean2}
+            if best is None or best['sc'] < base + gain:
+                break
+            for x, y in best['cells']:
+                self.bg.set(x, y, best['col'])
+            done.append({'at': best['ti'], 'ang': best['ang'], 'col': best['col'], 'cells': len(best['cells']), 'score': round(best['sc'], 3)})
+        sc_end = self._deep_score(self._rgraph(), self._outline_cols(self._rgraph()))
+        print('deepen_bg: chèn %d dải ngăn cách trong mảng nền to (điểm cất sâu %.2f → %.2f; mảng to mở ngay %.0f %% → %.0f %%)' % (len(done), first[0], sc_end[0], 100 * first[2], 100 * sc_end[2]))
+        return done
 
     def _clean_ext(self, ext, min_size=4):
         """Gộp mảng vụn (< min_size ô, 8 hướng) nằm hoàn toàn trong phần mới vào màu láng giềng nhiều nhất."""
@@ -993,20 +1244,20 @@ class Layered:
                     changed += 1
         return changed
 
-    def outpaint_auto(self, tier='hard', per_side_max=8, target=None, size=None, keep=False):
-        """outpaint_plan + outpaint: tự chọn phía thoáng và số ô. keep=True: GIỮ NGUYÊN kích thước mẫu (không mở rộng). size=(W, H): mở rộng đúng tới
+    def outpaint_auto(self, tier='hard', per_side_max=8, target=None, size=None, keep=False, big=False):
+        """outpaint_plan + outpaint: tự chọn phía thoáng và số ô. keep=True: GIỮ NGUYÊN kích thước mẫu (không mở rộng). big=True (chủ thể TO chạm mép): chia phần thêm cho cả hai phía của mỗi chiều (chủ thể nằm giữa khung) và KHÔNG kéo dài ô chủ thể ra ngoài (nền gần nhất thay vào). size=(W, H): mở rộng đúng tới
         W×H (người dùng chọn). In kế hoạch (tỉ lệ chủ thể chạm mép từng cạnh). Mẫu kín mép mọi phía + không có size → không mở rộng."""
         cov = self.border_cover()
         if keep:
             print('outpaint: GIỮ NGUYÊN kích thước mẫu %d×%d (người dùng chọn không mở rộng) — chỉ tinh chỉnh trong khung.' % (self.w, self.h))
             return {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}
-        plan = self.outpaint_plan(tier, per_side_max, target, size)
+        plan = self.outpaint_plan(tier, per_side_max, target, size, spread=big)
         print('outpaint kế hoạch (%s%s): chủ thể chạm mép trái %.0f %%, phải %.0f %%, trên %.0f %%, dưới %.0f %% → %s' % (
             tier, ', cỡ yêu cầu %dx%d' % (size[0], size[1]) if size else '', 100 * cov['left'], 100 * cov['right'], 100 * cov['top'], 100 * cov['bottom'],
             ', '.join('%s +%d' % (k, v) for k, v in plan.items() if v) or 'KHÔNG mở rộng (mọi phía bị chủ thể chạm mép hoặc đã đủ ô)'))
         if not any(plan.values()):
             return plan
-        self.outpaint(left=plan['left'], top=plan['top'], right=plan['right'], bottom=plan['bottom'])
+        self.outpaint(left=plan['left'], top=plan['top'], right=plan['right'], bottom=plan['bottom'], subj_cap=0 if big else None)
         return plan
 
     def reframe(self, W, H, scale=1, anchor=(0.5, 0.78), bg='stretch', bg_fill=None):
